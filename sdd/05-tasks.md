@@ -2,7 +2,7 @@
 
 ## CHG-04 — layout v2 e fluxo contextual aprovados em 24/12/2026
 
-[CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. Aprovação explícita “aprovo” registrada; T-57…T-60 concluídas, 78 testes aprovados localmente; T-61 aguarda confirmação da publicação. [Evidências](../validation/chg04.md).
+[CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. Aprovação explícita “aprovo” registrada; T-57…T-60 concluídas, 78 testes aprovados localmente; T-61 concluída; push em main confirmado em 24/12/2026. [Evidências](../validation/chg04.md).
 
 - [x] T-55 — Inspecionar v2 e sincronizar CHG-04/README/Spec/Plan/Contracts/Tasks, incluindo complemento solicitado para fluxo contextual. Commit docs(sdd).
 - [x] T-56 — Aprovação explícita do escopo completo em 24/12/2026: “aprovo”.
@@ -10,7 +10,7 @@
 - [x] T-58 — Implementar projeção contextual de etapas comprovadas, cache/recusas, origem externa e histórico. Depende de T-56. RF-33; CHG04-CA-04/06/07/09. Commit feat(ui).
 - [x] T-59 — Implementar cadeia de 120ms, cancelamento/identidade da interação, reconciliação de polling e movimento reduzido. Depende de T-58. RF-34; CHG04-CA-08/09/10. Commit feat(ui).
 - [x] T-60 — Validar dez BDD, substituir expectativas geométricas/contagens superadas, verificar cadência com relógio controlado, regressão e cinco resoluções. Depende de T-57/T-58/T-59. RF-28/32/33/34; CHG04-CA-01…10. Commit test(sdd).
-- [ ] T-61 — Registrar evidências reais, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60. RNF-01/03/12/13; CHG04-CA-06. Commit docs(demo).
+- [x] T-61 — Registrar evidências reais, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60. RNF-01/03/12/13; CHG04-CA-06. Commit docs(demo).
 
 Mapa: RF-32 → CA-32 / CHG04-CA-01…06 → T-57/T-60; RF-33 → CA-33 / CHG04-CA-07/09 → T-58/T-60; RF-34 → CA-34 / CHG04-CA-08/09/10 → T-59/T-60. T-55/56/61 cobrem documentação, gate e publicação. Constituição e contratos financeiros não mudam; os resultados anteriores permanecem históricos.
 

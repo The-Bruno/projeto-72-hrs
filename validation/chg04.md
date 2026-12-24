@@ -54,4 +54,4 @@ Somente HTML/CSS/JS e testes de interface foram alterados; regras financeiras, A
 
 Para abrir a atualização no Colab: reiniciar a sessão de execução, executar as quatro células principais e conferir o commit obtido na primeira célula; abrir a janela fornecida pela quarta. Se usar túnel público, sua execução é opcional e pode fornecer uma nova URL.
 
-Publicação em preparação, com commits separados de SDD, estilo, funcionalidade e testes; confirmação remota será registrada após o push.
+Publicação confirmada em 24/12/2026: push normal de `519e835` até `8ad24ef` em `origin/main`, remoto `https://github.com/jorgyan-lab/desafio-72-hrs-v2.git`. Commits separados: especificação `7a50399`, aprovação `ddde25c`, estilo `82f9b17`, funcionalidade `d167176`, testes `3899b85` e evidências `8ad24ef`. O hash remoto de main coincidiu com o local. Este registro adicional é documental e não altera o código testado.

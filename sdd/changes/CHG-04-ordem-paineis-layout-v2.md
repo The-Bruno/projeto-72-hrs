@@ -1,6 +1,6 @@
 # CHG-04 — Composição v2 e fluxo contextual em cadeia
 
-Data: 24/12/2026 · Estado: **aprovado e implementado; 78 testes aprovados localmente; publicação em preparação**.
+Data: 24/12/2026 · Estado: **aprovado e implementado; 78 testes aprovados localmente; push em main confirmado em 24/12/2026**.
 
 Aprovação do escopo completo registrada pela mensagem do usuário: “aprovo”. T-56 concluída antes de qualquer alteração da aplicação.
 
@@ -74,7 +74,7 @@ Nas larguras menores, adaptar a grade ou empilhar os painéis sem rolagem horizo
 - [x] **T-58** — Implementar fluxo contextual apenas com etapas participantes, cache/recusas e histórico correto. Depende de T-56.
 - [x] **T-59** — Implementar cadeia visual de 120ms, cancelamento, reconciliação de polling e movimento reduzido. Depende de T-58.
 - [x] **T-60** — Validar dez BDD, coordenadas, leitura/teclado, cinco resoluções, cadência/cancelamento e regressão integral. Depende de T-57/T-58/T-59.
-- [ ] **T-61** — Registrar evidências, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60.
+- [x] **T-61** — Registrar evidências, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60.
 
 Commits previstos: `docs(sdd): especifique layout v2 e fluxo contextual`, `style(ui): posicione o fluxo entre simulador e raio x`, `feat(ui): mostre etapas participantes em cadeia`, `test(sdd): valide fluxo contextual e layout v2`. O gate deste incremento foi atendido pela aprovação explícita “aprovo”.
 
