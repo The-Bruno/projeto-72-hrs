@@ -126,54 +126,181 @@ async function openEndpointDocumentation(opener,retrySnapshot=null){
     $('#inspector-content').innerHTML='<p role="status">Não foi possível carregar ou localizar o contrato desta operação.</p><button class="secondary" data-retry-doc>Tentar novamente</button><p><a href="docs" target="_blank" rel="noopener">Abrir documentação geral OpenAPI ↗</a></p>';
   }
 }
-function setFlow(value){state.flow=value;$('#flow').hidden=!value;$('.workspace').classList.toggle('with-flow',value);}
-function flowBlock(title,description,status){
-  const css={PASSOU:'active',ALERTA:'alert',BLOQUEADO:'blocked'}[status]||'';
-  const label={PASSOU:'Concluído',ALERTA:'Alerta',BLOQUEADO:'Bloqueado',NAO_APLICAVEL:'Não aplicável',NAO_AVALIADO:'Não avaliado'}[status]||status;
-  const path=status==='PASSOU'?'<path d="m3 8 3 3 7-7"/>':status==='BLOQUEADO'?'<path d="m4 4 8 8m0-8-8 8"/>':status==='ALERTA'?'<path d="M8 3v6m0 3v.1"/>':'';
-  return `<div class="flow-block ${css}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true"><svg viewBox="0 0 16 16">${path}</svg></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only">${esc(label)}. </span><small>${esc(description)}</small></div>`;
-}
 const screenTitles={login:'Login Banestes',desktop:'Área de Trabalho',accounts:'Seleção de conta',preferences:'Preferências de Ofertas',preferenceConfirmation:'Confirmação de preferências',home:'Home Banestes',menu:'Menu Banestes',loans:'Empréstimos',openFinance:'Consentimento Open Finance',debts:'Painel de Dívidas',credit:'Operação de crédito',simulation:'Simulação de crédito',denied:'Operação negada',success:'Operação concluída',contracts:'Contratos',installments:'Parcelas',pix:'Pix',recipient:'Destinatário Pix',payment:'Forma de pagamento',pixConfirm:'Confirmação Pix',notifications:'Notificações',sicoob:'Banco Sicoob'};
-function localFlow(action){
-  state.flowMode='LOCAL';state.localAction=action;state.activeCorrelation=null;state.events=[];state.flowResponse=null;
-  setFlow(true);paintFlow();
+// CHG-04: logical observations and visual timing are independent of business HTTP.
+const FLOW_STEP_DELAY_MS=120;
+const flowMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let flowGeneration=0,flowContext=null,presenterRevision=0;
+const flowPresentation={items:new Map(),order:[],timer:null,lastReveal:null};
+const flowStatusLabels={PASSOU:'Concluído',ALERTA:'Alerta',BLOQUEADO:'Bloqueado',EM_ANDAMENTO:'Em andamento'};
+const flowTitles={INTERNA:'API Interna Banestes',EXTERNA_BANCO_SICOOB:'Banco Sicoob · API Externa',EXTERNA_OPEN_FINANCE:'Open Finance · API Externa',EXTERNA_SCR:'SCR · API Externa',BRONZE:'Data Lake · Bronze',SILVER:'ETL · Silver',GOLD:'Camada Semântica · Gold',N1_GOVERNANCA:'Nó 1 · Governança / Opt-in',N2_VULNERABILIDADE:'Nó 2 · Vulnerabilidade',N3_FIT:'Nó 3 · Adequação PF',PRO_FORMA:'Avaliação prospectiva',AUDITORIA:'Auditoria · 5 anos'};
+function cancelFlowTimer(){clearTimeout(flowPresentation.timer);flowPresentation.timer=null;}
+function setFlow(value){
+  state.flow=value;$('#flow').hidden=!value;$('.workspace').classList.toggle('with-flow',value);
+  if(value&&flowContext)paintFlow();else cancelFlowTimer();
+}
+function beginFlow(mode,{action='',path='',correlation=null,response=null,historical=false}={}){
+  cancelFlowTimer();
+  flowContext={id:++flowGeneration,mode,action,path,correlation,historical,session:state.session,account:state.account,traceUnavailable:false,failure:null};
+  state.flowMode=mode;state.localAction=action;state.activeCorrelation=correlation;state.events=[];state.flowResponse=response;
+  flowPresentation.items.clear();flowPresentation.order=[];flowPresentation.lastReveal=null;
+  $('#flow-blocks').replaceChildren();setFlow(true);
+  return flowContext.id;
+}
+function localFlow(action){beginFlow('LOCAL',{action});}
+function flowCurrent(id,correlation){return flowContext?.id===id&&flowContext.mode==='HTTP'&&state.activeCorrelation===correlation;}
+function flowClass(status){return {PASSOU:'active',ALERTA:'alert',BLOQUEADO:'blocked',EM_ANDAMENTO:'pending'}[status]||'';}
+function flowSymbol(status){
+  const path={PASSOU:'<path d="m3 8 3 3 7-7"/>',BLOQUEADO:'<path d="m4 4 8 8m0-8-8 8"/>',ALERTA:'<path d="M8 3v6m0 3v.1"/>',EM_ANDAMENTO:'<circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/>'}[status]||'';
+  return `<svg viewBox="0 0 16 16">${path}</svg>`;
+}
+function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description">${esc(description)}</small></div>`;}
+function updateFlowElement(item){
+  const el=item.element,data=item.data;if(!el)return;
+  if(el.dataset.status!==data.status){
+    el.classList.remove('active','alert','blocked','pending');el.classList.add(flowClass(data.status));
+    el.dataset.status=data.status;el.querySelector('.flow-dot').innerHTML=flowSymbol(data.status);
+  }
+  el.querySelector('.flow-label').textContent=data.title;
+  el.querySelector('.flow-status').textContent=(flowStatusLabels[data.status]||data.status)+'. ';
+  el.querySelector('.flow-description').textContent=data.description;
+}
+function revealFlowItem(item,animate){
+  const holder=document.createElement('div');holder.innerHTML=flowBlock(item.data.title,item.data.description,item.data.status);
+  item.element=holder.firstElementChild;item.element.dataset.step=item.data.key;
+  if(animate)item.element.classList.add('entering');
+  const index=flowPresentation.order.indexOf(item.data.key);
+  const next=flowPresentation.order.slice(index+1).map(key=>flowPresentation.items.get(key)?.element).find(Boolean);
+  $('#flow-blocks').insertBefore(item.element,next||null);
+  flowPresentation.lastReveal=performance.now();
+}
+function scheduleFlow(){
+  if(!state.flow||!flowContext)return;
+  const pending=()=>flowPresentation.order.map(key=>flowPresentation.items.get(key)).filter(item=>item&&!item.element);
+  if(flowMotion.matches){cancelFlowTimer();pending().forEach(item=>revealFlowItem(item,false));return;}
+  if(flowPresentation.timer!==null||!pending().length)return;
+  if(flowPresentation.lastReveal===null){revealFlowItem(pending()[0],true);}
+  if(!pending().length)return;
+  const generation=flowContext.id;
+  const delay=Math.max(0,flowPresentation.lastReveal+FLOW_STEP_DELAY_MS-performance.now());
+  flowPresentation.timer=setTimeout(()=>{
+    flowPresentation.timer=null;
+    if(flowContext?.id!==generation||!state.flow)return;
+    const item=pending()[0];if(item)revealFlowItem(item,true);
+    scheduleFlow();
+  },delay);
+}
+function reconcileFlow(model){
+  const wanted=new Set(model.map(item=>item.key));
+  for(const [key,item] of flowPresentation.items)if(!wanted.has(key)){item.element?.remove();flowPresentation.items.delete(key);}
+  flowPresentation.order=model.map(item=>item.key);
+  for(const data of model){
+    const item=flowPresentation.items.get(data.key)||{element:null};
+    item.data=data;flowPresentation.items.set(data.key,item);updateFlowElement(item);
+  }
+  scheduleFlow();
+}
+function originForPath(path){
+  if(!path.replace(/^\//,'').startsWith('external/'))return 'INTERNA';
+  if(path.includes('/open-finance/'))return 'EXTERNA_OPEN_FINANCE';
+  if(path.includes('/scr/'))return 'EXTERNA_SCR';
+  return 'EXTERNA_BANCO_SICOOB';
+}
+function projectHTTPFlow(){
+  const context=flowContext,rootOrigin=state.flowResponse?.meta?.origem_api||originForPath(context.path);
+  const events=state.events.filter(e=>e.correlation_id===context.correlation&&(rootOrigin==='INTERNA'||e.origem_api===rootOrigin)).sort((a,b)=>a.sequencia-b.sequencia);
+  const rootEvent=events.filter(e=>e.etapa==='HTTP'&&e.detalhes?.endpoint===context.path.split('?')[0]&&e.origem_api===rootOrigin).at(-1);
+  const response=state.flowResponse||rootEvent?.detalhes?.response;
+  const cards=new Map(),end=(events.at(-1)?.sequencia||0)+1;
+  const add=(key,title,description,status,sequence)=>{
+    if(!flowStatusLabels[status])return;
+    const previous=cards.get(key);
+    cards.set(key,{key,title,description,status,sequence:previous?Math.min(previous.sequence,sequence):sequence});
+  };
+  add('APP','App bancário',context.historical?'Chamada selecionada no histórico.':'Ação enviada pelo simulador.','PASSOU',-2);
+  add('API:'+rootOrigin,flowTitles[rootOrigin]||'API Externa',context.failure||`${context.path} · ${response?'Resposta recebida':'Em andamento'}`,context.failure?'BLOQUEADO':response?(response.erro?'BLOQUEADO':'PASSOU'):'EM_ANDAMENTO',-1);
+  for(const event of events){
+    const d=event.detalhes||{},sequence=Number(event.sequencia);
+    if(event.etapa==='API_INTERNA'||event.etapa==='API_EXTERNA'){
+      const origin=event.origem_api;
+      if(!cards.has('API:'+origin))add('API:'+origin,flowTitles[origin]||'API Externa',`${d.endpoint||''} · Em andamento`,'EM_ANDAMENTO',sequence);
+    }else if(event.etapa==='HTTP'){
+      const origin=event.origem_api,status=Number(d.status_http);
+      add('API:'+origin,flowTitles[origin]||'API Externa',`${d.metodo||'GET'} ${d.endpoint||''} · HTTP ${status}`,status>=400?'BLOQUEADO':'PASSOU',sequence);
+    }else if(['BRONZE','SILVER','GOLD'].includes(event.etapa)){
+      add(event.etapa,flowTitles[event.etapa],event.estado==='FALHOU'?'Falha registrada nesta etapa.':({BRONZE:'Ingestão das fontes executada.',SILVER:'Normalização e deduplicação executadas.',GOLD:'Métricas consolidadas publicadas.'}[event.etapa]),event.estado==='FALHOU'?'BLOQUEADO':event.estado==='INICIADO'?'EM_ANDAMENTO':'PASSOU',sequence);
+    }else if(event.etapa==='AUDITORIA'&&d.evidencia_id){
+      add('AUDITORIA',flowTitles.AUDITORIA,'Evidência registrada · '+d.evidencia_id.slice(0,8),'PASSOU',sequence);
+    }else if(flowTitles[event.etapa]&&flowStatusLabels[d.status]){
+      add(event.etapa,flowTitles[event.etapa],d.motivo||flowStatusLabels[d.status],d.status,sequence);
+    }
+  }
+  // Explicit response results are a fallback, never proof of a new pipeline run.
+  for(const [index,call] of (response?.chamadas_externas||[]).entries()){
+    const origin=call.origem_api,status=Number(call.status_http);
+    if(origin&&Number.isFinite(status))add('API:'+origin,flowTitles[origin]||'API Externa',`${call.metodo} ${call.endpoint} · HTTP ${status}`,status>=400?'BLOQUEADO':'PASSOU',cards.get('API:'+origin)?.sequence??end+(index+1)/100);
+  }
+  for(const node of [...(response?.motor_decisao?.trilha_arvore||[])].sort((a,b)=>a.ordem-b.ordem)){
+    if(flowStatusLabels[node.status])add(node.no,flowTitles[node.no]||node.nome,node.motivo||flowStatusLabels[node.status],node.status,cards.get(node.no)?.sequence??end+1+(node.ordem||0)/100);
+  }
+  if(response?.auditoria?.registrada)add('AUDITORIA',flowTitles.AUDITORIA,`Evidência ${response.auditoria.evidencia_id.slice(0,8)} · guarda de 5 anos`,'PASSOU',cards.get('AUDITORIA')?.sequence??end+2);
+  return [...cards.values()].sort((a,b)=>a.sequence-b.sequence);
 }
 function paintLocalFlow(){
-  const steps=[['App bancário','Interação na interface do simulador.',true],['Ação local',state.localAction||'Abertura do simulador',true],['Interface atualizada',screenTitles[state.screen]||'Simulador',true],['API Interna','Não aplicável nesta interação local.',false],['APIs Externas','Open Finance · SCR · Sicoob: não chamados.',false],['Bronze → Silver → Gold','Não aplicável nesta interação local.',false],['Motor de decisão','Não aplicável nesta interação local.',false],['Auditoria · 5 anos','Sem nova evidência regulatória por navegação local.',false]];
-  $('#flow-blocks').innerHTML=steps.map(([title,description,active])=>flowBlock(title,description,active?'PASSOU':'NAO_APLICAVEL')).join('');
-  $('#flow-context-title').textContent='Interação local';
-  $('#flow-correlation').textContent='sem requisição HTTP';
+  reconcileFlow([
+    {key:'APP',title:'App bancário',description:'Interação na interface do simulador.',status:'PASSOU'},
+    {key:'LOCAL',title:'Ação local',description:state.localAction||'Abertura do simulador',status:'PASSOU'},
+    {key:'INTERFACE',title:'Interface atualizada',description:screenTitles[state.screen]||'Simulador',status:'PASSOU'}
+  ]);
+  $('#flow-context-title').textContent='Interação local';$('#flow-correlation').textContent='sem requisição HTTP';
 }
-const flowSteps=[['APP','App bancário'],['API_INTERNA','API Interna Banestes'],['SICOOB','Banco Sicoob · API Externa'],['OPEN_FINANCE','Open Finance · API Externa'],['SCR','SCR · API Externa'],['BRONZE','Data Lake · Bronze'],['SILVER','ETL · Silver'],['GOLD','Camada Semântica · Gold'],['N1_GOVERNANCA','Nó 1 · Governança / Opt-in'],['N2_VULNERABILIDADE','Nó 2 · Vulnerabilidade'],['N3_FIT','Nó 3 · Adequação PF'],['PRO_FORMA','Avaliação prospectiva'],['AUDITORIA','Auditoria · 5 anos']];
 function paintFlow(response=null){
+  if(!flowContext){localFlow('Abertura do simulador');return;}
   if(state.flowMode==='LOCAL'){paintLocalFlow();return;}
+  if(response&&response.meta?.correlation_id!==state.activeCorrelation)return;
   if(response)state.flowResponse=response;
-  response=response||state.flowResponse;
-  const nodes=response?.motor_decisao?.trilha_arvore||[];
-  $('#flow-blocks').innerHTML=flowSteps.map(([key,title])=>{
-    let event=state.events.filter(e=>e.etapa===key||((key==='OPEN_FINANCE'||key==='SCR'||key==='SICOOB')&&e.etapa==='HTTP'&&e.origem_api.includes(key))).at(-1);
-    let node=nodes.find(n=>n.no===key)||event?.detalhes;
-    let status=node?.status||((event?.estado==='FALHOU')?'BLOQUEADO':event?'PASSOU':'NAO_AVALIADO');
-    if(key==='APP')status='PASSOU';
-    if(response?.motor_decisao?.aplicavel===false&&(key.startsWith('N')||key==='PRO_FORMA'))status='NAO_APLICAVEL';
-    return flowBlock(title,node?.motivo||({'PASSOU':'Concluído','NAO_AVALIADO':'Não percorrido nesta ação','NAO_APLICAVEL':'Não aplicável nesta ação'}[status]||status),status);
-  }).join('');$('#flow-context-title').textContent='Interação via API';$('#flow-correlation').textContent=state.activeCorrelation?`Correlation-ID: ${state.activeCorrelation}`:'Aguardando correlação da chamada';
+  reconcileFlow(projectHTTPFlow());
+  $('#flow-context-title').textContent=flowContext.historical?'Chamada do histórico':'Interação via API';
+  $('#flow-correlation').textContent=`Correlation-ID: ${state.activeCorrelation}${flowContext.traceUnavailable?' · Rastro indisponível; somente etapas comprovadas.':''}`;
 }
-async function readEvents(correlation){
-  if(!state.session)return;
-  try{const response=await fetch(new URL(`api/v1/observabilidade/eventos?correlation_id=${correlation}&limite=500`,new URL('.',location.href)),{headers:{'X-Demo-Session-ID':state.session,'X-Conta-ID':state.account}});const body=await response.json();if(correlation!==state.activeCorrelation)return;state.events=body.dados?.itens||[];
-    for(const event of state.events){const d=event.detalhes;if(event.etapa==='HTTP'&&d?.response)remember({path:d.endpoint,method:d.metodo,request:d.request,response:d.response,status:d.status_http,elapsed:d.response.meta.duracao_ms});}paintFlow();
-  }catch(error){console.debug('Trace indisponível',error);}
+flowMotion.addEventListener('change',()=>{if(flowContext)paintFlow();});
+async function readEvents(correlation,generation=flowContext?.id){
+  if(!state.session||!flowCurrent(generation,correlation))return;
+  const context=flowContext;
+  try{
+    const response=await fetch(new URL(`api/v1/observabilidade/eventos?correlation_id=${correlation}&limite=500`,new URL('.',location.href)),{headers:{'X-Demo-Session-ID':context.session||state.session,'X-Conta-ID':context.account}});
+    if(!response.ok)throw new Error('Trace indisponível');
+    const body=await response.json();if(!Array.isArray(body.dados?.itens))throw new Error('Trace inválido');
+    if(!flowCurrent(generation,correlation))return;
+    const merged=new Map(state.events.map(e=>[e.evento_id,e]));
+    for(const event of body.dados.itens)if(event.correlation_id===correlation)merged.set(event.evento_id,event);
+    state.events=[...merged.values()].sort((a,b)=>a.sequencia-b.sequencia);context.traceUnavailable=false;
+    for(const event of state.events){const d=event.detalhes;if(event.etapa==='HTTP'&&d?.response)remember({path:d.endpoint,method:d.metodo,request:d.request,response:d.response,status:d.status_http,elapsed:d.response.meta.duracao_ms});}
+    paintFlow();
+  }catch(error){if(flowCurrent(generation,correlation)){context.traceUnavailable=true;paintFlow();}console.debug('Trace indisponível',error);}
 }
 async function api(path,method='GET',body=null,key=null,technical=false){
   const correlation=uuid(),headers={'X-Correlation-ID':correlation,'X-Conta-ID':state.account};if(state.session)headers['X-Demo-Session-ID']=state.session;if(body!==null)headers['Content-Type']='application/json';if(key)headers['Idempotency-Key']=key;
-  let timer;if(!technical){state.flowMode='HTTP';state.flowResponse=null;state.activeCorrelation=correlation;state.events=[];setFlow(true);paintFlow();timer=setInterval(()=>readEvents(correlation),250);}
+  const generation=technical?null:beginFlow('HTTP',{path:'/'+path.replace(/^\//,''),correlation});
+  const timer=technical?null:setInterval(()=>readEvents(correlation,generation),250);
   const started=performance.now();
-  try{const response=await fetch(new URL(path.replace(/^\//,''),new URL('.',location.href)),{method,headers,body:body===null?undefined:JSON.stringify(body)});const document=await response.json();
-    if(!technical){await readEvents(correlation);showHTTP('/'+path.replace(/^\//,''),method,body,document,response.status,performance.now()-started);remember({path:'/'+path.replace(/^\//,''),method,request:body,response:document,status:response.status,elapsed:performance.now()-started});paintFlow(document);}
+  try{
+    const response=await fetch(new URL(path.replace(/^\//,''),new URL('.',location.href)),{method,headers,body:body===null?undefined:JSON.stringify(body)});
+    const document=await response.json(),elapsed=performance.now()-started;
+    if(!technical){
+      remember({path:'/'+path.replace(/^\//,''),method,request:body,response:document,status:response.status,elapsed});
+      if(flowCurrent(generation,correlation)){
+        showHTTP('/'+path.replace(/^\//,''),method,body,document,response.status,elapsed);paintFlow(document);
+        await readEvents(correlation,generation);
+      }
+    }
     return {ok:response.ok,body:document,data:document.dados,status:response.status};
-  }catch(error){toast('Não foi possível acessar o simulador. Verifique se o servidor está ativo.');throw error;}finally{clearInterval(timer);}
+  }catch(error){
+    if(!technical&&flowCurrent(generation,correlation)){flowContext.failure='Falha de rede; sem resposta HTTP.';paintFlow();}
+    toast('Não foi possível acessar o simulador. Verifique se o servidor está ativo.');throw error;
+  }finally{clearInterval(timer);}
 }
+
 function go(scene,push=true){if(push&&state.screen!==scene)state.stack.push(state.screen);state.screen=scene;render();}
 function back(){if(state.screen==='login'){state.stack=[];go('desktop',false);}else go(state.stack.pop()||'login',false);}
 function render(){for(const chart of state.charts)chart.destroy();state.charts=[];if(!['desktop','sicoob'].includes(state.screen))state.lastBanestes=state.screen;$('#phone').classList.toggle('dark',['login','desktop','sicoob'].includes(state.screen));$('#screen').innerHTML=screens[state.screen]();$('#screen').scrollTop=0;requestAnimationFrame(()=>{if(state.screen==='debts')drawCharts();});if(state.flowMode==='LOCAL')paintFlow();}
@@ -214,7 +341,7 @@ function drawCharts(){const d=state.debts;if(!d)return;if(window.Chart){
   $('#evolution-fallback').innerHTML=`<svg viewBox="0 0 270 120" aria-label="Série de dívidas: histórico e projeção"><path d="M10 105H260" stroke="#dce5ef"/><polyline points="${points('PROJECAO')}" stroke="#0052e0" fill="none" stroke-width="2"/><polyline points="${points('HISTORICO_FICTICIO')}" stroke="#00ae9d" fill="none" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
   $('#institution-fallback').innerHTML=d.por_instituicao.map((r,i)=>`<div style="height:9px;background:${i?'#00ae9d':'#0052e0'};width:${Math.max(1,r.participacao_pct)}%;margin:7px 0;border-radius:4px"></div>`).join('');
  }}
-async function refreshAccounts(){const r=await api('api/v1/contas');if(r.ok)state.accounts=r.data.itens;}
+async function refreshAccounts(technical=false){const r=await api('api/v1/contas','GET',null,null,technical);if(r.ok)state.accounts=r.data.itens;}
 async function openPreferences(){const r=await api(`api/v1/consentimentos/ofertas/${state.account}`);if(r.ok){state.preferences=r.data;go('preferences');}}
 async function needConsent(destination){const r=await api(`api/v1/consentimentos/open-finance/${state.account}`);if(!r.ok)return false;state.consent=r.data;if(r.data.status!=='AUTORIZADO'){state.afterConsent=destination;go('openFinance');return false;}return true;}
 async function openDebts(){
@@ -241,7 +368,9 @@ async function tool(name){$('.tools').removeAttribute('open');if(name==='flow'){
 function renderAudit(){$('#dialog-content').innerHTML='<p>Histórico append-only de todas as sessões. Evidências com hash reproduzível e retenção de cinco anos.</p>'+state.auditRows.map(e=>`<details class="dialog-row"><summary>${esc(e.acao)} · ${e.http_status} · ${esc(e.conta_id||'—')}</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details>`).join('')+'<button class="secondary" data-more-audit>Carregar próximas evidências</button>';}
 document.addEventListener('click',event=>{
  const target=event.target.closest('button,a,summary');
- if(!target||target.id==='close-flow'||target.dataset.tool==='flow')return;
+ if(!target)return;
+ presenterRevision++;
+ if(target.id==='close-flow'||target.dataset.tool==='flow')return;
  const action=target.getAttribute('aria-label')||target.textContent.trim();
  localFlow(action.slice(0,120)||'Interagir com o simulador');
 },{capture:true});
@@ -256,13 +385,13 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  else if(target.dataset.payment){if(target.dataset.payment==='SALDO')go('pixConfirm');else await startLoan('CREDITO_PESSOAL',true);}
  else if(target.dataset.offer){const r=await api('api/v1/ofertas/disparar','POST',{conta_id:state.account,modalidade:target.dataset.offer});if(r.ok){state.notices.unshift(r.data.notificacao);toast(`${r.data.notificacao.titulo}: oferta autorizada.`,true);}else toast(r.body.erro.mensagem,true);}
  else if(target.dataset.tool){await tool(target.dataset.tool);}
- else if(target.dataset.history!==undefined){const h=state.history[Number(target.dataset.history)];showHTTP(h.path,h.method,h.request,h.response,h.status,h.elapsed);state.flowMode='HTTP';state.flowResponse=h.response;state.activeCorrelation=h.response.meta.correlation_id;state.events=[];setFlow(true);await readEvents(state.activeCorrelation);paintFlow(h.response);}
+ else if(target.dataset.history!==undefined){const h=state.history[Number(target.dataset.history)];const generation=beginFlow('HTTP',{path:h.path,correlation:h.response.meta.correlation_id,response:h.response,historical:true});showHTTP(h.path,h.method,h.request,h.response,h.status,h.elapsed);await readEvents(h.response.meta.correlation_id,generation);}
  else if(target.hasAttribute('data-reset')){const r=await api('api/v1/demo/reset','POST',{confirmar:true},uuid());if(r.ok){state.session=r.data.nova_sessao_id;state.account='ACC-01';state.stack=[];state.preferences=null;state.consent=null;state.debts=null;state.notices=[];state.externalMessage=null;state.pixContext=false;$('#tool-dialog').close();await refreshAccounts();go('login',false);toast('Nova sessão criada. Evidências anteriores preservadas.');}}
  else if(target.hasAttribute('data-more-audit')){const r=await api(`api/v1/auditoria/evidencias?limite=20&apos_sequencia=${state.auditCursor}`);if(r.ok){state.auditRows.push(...r.data.itens);state.auditCursor=r.data.proximo_cursor;renderAudit();}}
  }catch(error){console.error(error);}});
-document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;const submit=form.querySelector('[type=submit]');if(submit)submit.disabled=true;try{await forms[form.dataset.form](form);}catch(error){console.error(error);}finally{state.busy=false;if(submit)submit.disabled=false;}});
+document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;presenterRevision++;state.busy=true;const submit=form.querySelector('[type=submit]');if(submit)submit.disabled=true;try{await forms[form.dataset.form](form);}catch(error){console.error(error);}finally{state.busy=false;if(submit)submit.disabled=false;}});
 document.addEventListener('input',event=>{if(event.target.id==='menu-search'){const text=event.target.value.toLocaleLowerCase('pt-BR');$$('.menu-row').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase('pt-BR').includes(text));}});
-document.addEventListener('input',event=>{const field=event.target;if(field.matches('input,select,textarea')&&field.closest('#phone, #tool-dialog')){const label=field.labels?.[0]?.textContent.trim()||field.getAttribute('aria-label')||'campo do formulário';localFlow('Alterar '+label.slice(0,100));}});
+document.addEventListener('input',event=>{const field=event.target;if(field.matches('input,select,textarea')&&field.closest('#phone, #tool-dialog')){presenterRevision++;const label=field.labels?.[0]?.textContent.trim()||field.getAttribute('aria-label')||'campo do formulário';localFlow('Alterar '+label.slice(0,100));}});
 $('#android-back').onclick=back;$('#android-home').onclick=()=>{state.stack=[];go('desktop',false);};$('#android-multi').onclick=async()=>{if(state.screen==='sicoob'){if(state.lastBanestes==='debts')await openDebts();else go(state.lastBanestes||'login',false);}else go('sicoob',false);};$('#close-dialog').onclick=()=>$('#tool-dialog').close();$('#close-flow').onclick=()=>setFlow(false);
 $('#close-inspector').onclick=closeInspector;
 $('#inspector-dialog').addEventListener('close',()=>{inspectionSnapshot=null;const focus=inspectorReturnFocus;inspectorReturnFocus=null;if(focus?.isConnected)focus.focus();});
@@ -276,6 +405,6 @@ $('#inspector-dialog').addEventListener('keydown',event=>{
     event.preventDefault();(event.shiftKey?last:first)?.focus();
   }
 });
-async function boot(){render();try{const s=await api('api/v1/demo/estado','GET',null,null,true);if(!s.ok)return;state.session=s.data.sessao_id;state.revision=s.data.revisao_dados;await refreshAccounts();const rules=await api('api/v1/motor/regras');if(rules.ok)state.rules=rules.data;render();localFlow('Abertura do Login Banestes');}catch(error){console.error(error);}}
+async function boot(){const initialRevision=presenterRevision;render();try{const s=await api('api/v1/demo/estado','GET',null,null,true);if(!s.ok)return;state.session=s.data.sessao_id;state.revision=s.data.revisao_dados;await refreshAccounts(presenterRevision!==initialRevision);const rules=await api('api/v1/motor/regras','GET',null,null,presenterRevision!==initialRevision);if(rules.ok)state.rules=rules.data;if(presenterRevision===initialRevision){render();localFlow('Abertura do Login Banestes');}}catch(error){console.error(error);}}
 let refreshing=false;setInterval(async()=>{const date=new Date();$('#phone-time').textContent=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(state.screen!=='debts'||refreshing||state.busy)return;refreshing=true;try{const s=await api('api/v1/demo/estado','GET',null,null,true);if(s.ok&&s.data.revisao_dados!==state.revision)await openDebts();}finally{refreshing=false;}},1000);
 boot();
