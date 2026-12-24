@@ -94,8 +94,10 @@ EXECUTAR_TESTES = False #@param {type:"boolean"}
 if EXECUTAR_TESTES:
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements-test.txt'], check=True)
     subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True)
-    subprocess.run([sys.executable, '-m', 'pytest', '-q'], check=True)
-    subprocess.run([sys.executable, 'tools/validate_runtime.py'], check=True)
+    for command in ([sys.executable, '-m', 'pytest', '-q'], [sys.executable, 'tools/validate_runtime.py']):
+        result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(result.stdout)
+        result.check_returncode()
 ''')
 notebook=dict(cells=cells,metadata=dict(colab={'provenance':[]},kernelspec={'display_name':'Python 3','name':'python3'},language_info={'name':'python'}),nbformat=4,nbformat_minor=5)
 destination=Path(__file__).resolve().parents[1]/'colab/simulador_banestes.ipynb'
