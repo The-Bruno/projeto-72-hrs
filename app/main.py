@@ -183,7 +183,9 @@ def create_app(db_path=None, mode='DEMONSTRACAO', clock=None, backup_path=None):
         html=(STATIC/'index.html').read_text(encoding='utf-8')
         for name,mime in [('fundo-desktop.jpg','image/jpeg'),('fundo-app-menina.png','image/png'),('logo-app.png','image/png'),('logo-app-banestes.png','image/png'),('logo-sicoob.png','image/png')]:
             html=html.replace('{{'+name+'}}','data:'+mime+';base64,'+base64.b64encode((STATIC/name).read_bytes()).decode())
-        html=html.replace('{{CSS}}',(STATIC/'style.css').read_text(encoding='utf-8'))
+        css=(STATIC/'style.css').read_text(encoding='utf-8')
+        css=css.replace('{{NUNITO_FONT}}','data:font/ttf;base64,'+base64.b64encode((STATIC/'nunito.ttf').read_bytes()).decode())
+        html=html.replace('{{CSS}}',css)
         chart=(STATIC/'chart.umd.js').read_text(encoding='utf-8') if (STATIC/'chart.umd.js').exists() else ''
         html=html.replace('{{CHART}}',chart.replace('</script','<\\/script')).replace('{{JS}}',(STATIC/'app.js').read_text(encoding='utf-8'))
         return HTMLResponse(html,headers={'Cache-Control':'no-store'})

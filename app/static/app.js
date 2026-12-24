@@ -26,6 +26,8 @@ function showHTTP(path,method,request,response,status,elapsed){
   $('#request-json').innerHTML=highlight(request||{});$('#response-json').innerHTML=highlight(response);
   const external=response.meta?.origem_api?.startsWith('EXTERNA');$('#origin').textContent=external?`API EXTERNA · ${response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
   $('#stack-audit').textContent=response.auditoria?.registrada?`✓ ${response.auditoria.evidencia_id.slice(0,8)} · até ${response.auditoria.retencao_ate.slice(0,10)}`:'Sem evidência nesta chamada técnica';
+  $('#stack-audit').classList.toggle('recorded',!!response.auditoria?.registrada);
+  $('#http-status').classList.toggle('success',status>=200&&status<400);
   $('#stack-data').textContent=response.arquitetura_dados?.aplicavel?(response.arquitetura_dados.completude==='COMPLETA'?`✓ Gold · ${response.arquitetura_dados.silver.contratos_atuais_unicos} contratos únicos`:'⚠ Consolidação indisponível'):(response.motor_decisao?.aplicavel?`${response.motor_decisao.resultado} · ${response.motor_decisao.flag_vulnerabilidade||'Governança'}`:'Bronze → Silver → Gold');
   $('#stack-external').textContent=response.chamadas_externas?.length?`✓ ${response.chamadas_externas.length} chamadas correlacionadas`:(external?'✓ '+response.meta.origem_api.replace('EXTERNA_',''):'Open Finance · SCR · Sicoob');
   $('#correlation').textContent=`Correlation-ID: ${response.meta?.correlation_id||'—'}`;
@@ -124,7 +126,13 @@ async function openEndpointDocumentation(opener,retrySnapshot=null){
     $('#inspector-content').innerHTML='<p role="status">Não foi possível carregar ou localizar o contrato desta operação.</p><button class="secondary" data-retry-doc>Tentar novamente</button><p><a href="docs" target="_blank" rel="noopener">Abrir documentação geral OpenAPI ↗</a></p>';
   }
 }
-function setFlow(value){state.flow=value;$('#flow').hidden=!value;$('.workspace').classList.toggle('with-flow',value);requestAnimationFrame(drawConnector);}
+function setFlow(value){state.flow=value;$('#flow').hidden=!value;$('.workspace').classList.toggle('with-flow',value);}
+function flowBlock(title,description,status){
+  const css={PASSOU:'active',ALERTA:'alert',BLOQUEADO:'blocked'}[status]||'';
+  const label={PASSOU:'Concluído',ALERTA:'Alerta',BLOQUEADO:'Bloqueado',NAO_APLICAVEL:'Não aplicável',NAO_AVALIADO:'Não avaliado'}[status]||status;
+  const path=status==='PASSOU'?'<path d="m3 8 3 3 7-7"/>':status==='BLOQUEADO'?'<path d="m4 4 8 8m0-8-8 8"/>':status==='ALERTA'?'<path d="M8 3v6m0 3v.1"/>':'';
+  return `<div class="flow-block ${css}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true"><svg viewBox="0 0 16 16">${path}</svg></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only">${esc(label)}. </span><small>${esc(description)}</small></div>`;
+}
 const screenTitles={login:'Login Banestes',desktop:'Área de Trabalho',accounts:'Seleção de conta',preferences:'Preferências de Ofertas',preferenceConfirmation:'Confirmação de preferências',home:'Home Banestes',menu:'Menu Banestes',loans:'Empréstimos',openFinance:'Consentimento Open Finance',debts:'Painel de Dívidas',credit:'Operação de crédito',simulation:'Simulação de crédito',denied:'Operação negada',success:'Operação concluída',contracts:'Contratos',installments:'Parcelas',pix:'Pix',recipient:'Destinatário Pix',payment:'Forma de pagamento',pixConfirm:'Confirmação Pix',notifications:'Notificações',sicoob:'Banco Sicoob'};
 function localFlow(action){
   state.flowMode='LOCAL';state.localAction=action;state.activeCorrelation=null;state.events=[];state.flowResponse=null;
@@ -132,8 +140,9 @@ function localFlow(action){
 }
 function paintLocalFlow(){
   const steps=[['App bancário','Interação na interface do simulador.',true],['Ação local',state.localAction||'Abertura do simulador',true],['Interface atualizada',screenTitles[state.screen]||'Simulador',true],['API Interna','Não aplicável nesta interação local.',false],['APIs Externas','Open Finance · SCR · Sicoob: não chamados.',false],['Bronze → Silver → Gold','Não aplicável nesta interação local.',false],['Motor de decisão','Não aplicável nesta interação local.',false],['Auditoria · 5 anos','Sem nova evidência regulatória por navegação local.',false]];
-  $('#flow-blocks').innerHTML=steps.map(([title,description,active])=>`<div class="flow-block ${active?'active':''}">${active?'✓':'○'} ${esc(title)}<small>${esc(description)}</small></div>`).join('');
-  $('#flow-correlation').textContent='Interação local · sem requisição HTTP';
+  $('#flow-blocks').innerHTML=steps.map(([title,description,active])=>flowBlock(title,description,active?'PASSOU':'NAO_APLICAVEL')).join('');
+  $('#flow-context-title').textContent='Interação local';
+  $('#flow-correlation').textContent='sem requisição HTTP';
 }
 const flowSteps=[['APP','App bancário'],['API_INTERNA','API Interna Banestes'],['SICOOB','Banco Sicoob · API Externa'],['OPEN_FINANCE','Open Finance · API Externa'],['SCR','SCR · API Externa'],['BRONZE','Data Lake · Bronze'],['SILVER','ETL · Silver'],['GOLD','Camada Semântica · Gold'],['N1_GOVERNANCA','Nó 1 · Governança / Opt-in'],['N2_VULNERABILIDADE','Nó 2 · Vulnerabilidade'],['N3_FIT','Nó 3 · Adequação PF'],['PRO_FORMA','Avaliação prospectiva'],['AUDITORIA','Auditoria · 5 anos']];
 function paintFlow(response=null){
@@ -147,10 +156,8 @@ function paintFlow(response=null){
     let status=node?.status||((event?.estado==='FALHOU')?'BLOQUEADO':event?'PASSOU':'NAO_AVALIADO');
     if(key==='APP')status='PASSOU';
     if(response?.motor_decisao?.aplicavel===false&&(key.startsWith('N')||key==='PRO_FORMA'))status='NAO_APLICAVEL';
-    const css=status==='BLOQUEADO'?'blocked':status==='ALERTA'?'alert':status==='PASSOU'?'active':'';
-    const symbol=status==='BLOQUEADO'?'❌':status==='ALERTA'?'⚠️':status==='PASSOU'?'✓':'○';
-    return `<div class="flow-block ${css}">${symbol} ${esc(title)}<small>${esc(node?.motivo||({'PASSOU':'Concluído','NAO_AVALIADO':'Não percorrido nesta ação'}[status]||status))}</small></div>`;
-  }).join('');$('#flow-correlation').textContent=state.activeCorrelation||'';
+    return flowBlock(title,node?.motivo||({'PASSOU':'Concluído','NAO_AVALIADO':'Não percorrido nesta ação','NAO_APLICAVEL':'Não aplicável nesta ação'}[status]||status),status);
+  }).join('');$('#flow-context-title').textContent='Interação via API';$('#flow-correlation').textContent=state.activeCorrelation?`Correlation-ID: ${state.activeCorrelation}`:'Aguardando correlação da chamada';
 }
 async function readEvents(correlation){
   if(!state.session)return;
@@ -167,10 +174,9 @@ async function api(path,method='GET',body=null,key=null,technical=false){
     return {ok:response.ok,body:document,data:document.dados,status:response.status};
   }catch(error){toast('Não foi possível acessar o simulador. Verifique se o servidor está ativo.');throw error;}finally{clearInterval(timer);}
 }
-function drawConnector(){const box=$('.workspace').getBoundingClientRect(),phone=$('.phone').getBoundingClientRect(),endpoint=$('#endpoint').getBoundingClientRect();const x=phone.right-box.left,y=phone.top-box.top+phone.height*.5,x2=endpoint.left-box.left-5,y2=endpoint.top-box.top+endpoint.height/2;$('#connector-path').setAttribute('d',`M ${x} ${y} C ${x+70} ${y} ${x2-70} ${y2} ${x2} ${y2}`);}
 function go(scene,push=true){if(push&&state.screen!==scene)state.stack.push(state.screen);state.screen=scene;render();}
 function back(){if(state.screen==='login'){state.stack=[];go('desktop',false);}else go(state.stack.pop()||'login',false);}
-function render(){for(const chart of state.charts)chart.destroy();state.charts=[];if(!['desktop','sicoob'].includes(state.screen))state.lastBanestes=state.screen;$('#phone').classList.toggle('dark',['login','desktop','sicoob'].includes(state.screen));$('#screen').innerHTML=screens[state.screen]();$('#screen').scrollTop=0;requestAnimationFrame(()=>{drawConnector();if(state.screen==='debts')drawCharts();});if(state.flowMode==='LOCAL')paintFlow();}
+function render(){for(const chart of state.charts)chart.destroy();state.charts=[];if(!['desktop','sicoob'].includes(state.screen))state.lastBanestes=state.screen;$('#phone').classList.toggle('dark',['login','desktop','sicoob'].includes(state.screen));$('#screen').innerHTML=screens[state.screen]();$('#screen').scrollTop=0;requestAnimationFrame(()=>{if(state.screen==='debts')drawCharts();});if(state.flowMode==='LOCAL')paintFlow();}
 const screens={
   login(){const a=account();return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"><button data-action="illustrative" aria-label="Menu de acesso">☰</button></div><div class="login-card"><div class="avatar">${esc(a.iniciais)}</div><div class="login-details"><strong>Olá, ${esc(a.nome_ficticio)}</strong><small>Ag: ${esc(a.agencia_mascarada)}<br>Conta: ${esc(a.conta_mascarada)}</small></div><div class="login-actions">${button('enter','Entrar','')}${button('accounts','Trocar','')}</div></div><div class="login-footer"><button data-action="accounts"><b>⇄</b>Alterar conta</button><button data-action="login-pix"><b>◇</b>Pix</button><button data-action="illustrative"><b>♙</b>BToken</button></div></section>`;},
   desktop(){const now=new Date();return `<section class="desktop-screen" style="background-image:url('${assets.desktop}')"><div class="desktop-clock">${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div><div class="desktop-date">${esc(now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div><div class="desktop-apps"><button data-action="banestes"><img src="${assets.banestes}" alt="">Banestes</button><button data-action="sicoob"><img src="${assets.sicoob}" alt="">Banco Sicoob</button></div></section>`;},
@@ -257,7 +263,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;const submit=form.querySelector('[type=submit]');if(submit)submit.disabled=true;try{await forms[form.dataset.form](form);}catch(error){console.error(error);}finally{state.busy=false;if(submit)submit.disabled=false;}});
 document.addEventListener('input',event=>{if(event.target.id==='menu-search'){const text=event.target.value.toLocaleLowerCase('pt-BR');$$('.menu-row').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase('pt-BR').includes(text));}});
 document.addEventListener('input',event=>{const field=event.target;if(field.matches('input,select,textarea')&&field.closest('#phone, #tool-dialog')){const label=field.labels?.[0]?.textContent.trim()||field.getAttribute('aria-label')||'campo do formulário';localFlow('Alterar '+label.slice(0,100));}});
-$('#android-back').onclick=back;$('#android-home').onclick=()=>{state.stack=[];go('desktop',false);};$('#android-multi').onclick=async()=>{if(state.screen==='sicoob'){if(state.lastBanestes==='debts')await openDebts();else go(state.lastBanestes||'login',false);}else go('sicoob',false);};$('#close-dialog').onclick=()=>$('#tool-dialog').close();$('#close-flow').onclick=()=>setFlow(false);window.addEventListener('resize',drawConnector);
+$('#android-back').onclick=back;$('#android-home').onclick=()=>{state.stack=[];go('desktop',false);};$('#android-multi').onclick=async()=>{if(state.screen==='sicoob'){if(state.lastBanestes==='debts')await openDebts();else go(state.lastBanestes||'login',false);}else go('sicoob',false);};$('#close-dialog').onclick=()=>$('#tool-dialog').close();$('#close-flow').onclick=()=>setFlow(false);
 $('#close-inspector').onclick=closeInspector;
 $('#inspector-dialog').addEventListener('close',()=>{inspectionSnapshot=null;const focus=inspectorReturnFocus;inspectorReturnFocus=null;if(focus?.isConnected)focus.focus();});
 $('#inspector-dialog').addEventListener('cancel',()=>localFlow('Fechar visualização'));
