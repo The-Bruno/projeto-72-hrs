@@ -2,7 +2,7 @@
 
 ## Incremento solicitado após a aprovação inicial
 
-[CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md), **aprovado explicitamente pelo usuário em 24/12/2026**. T-36 [x] artefato e sincronização; T-37 [x] aprovação; T-38 [ ] frontend; T-39 [ ] BDD/inspeção; T-40 [ ] evidências e commits separados. Rastreabilidade: RF-01/02/22/23/24 e RNF-09/10/11/14. A execução autorizada das tarefas T-01…T-35 continua independente.
+[CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md), **aprovado explicitamente pelo usuário em 24/12/2026**. T-36 [x] artefato e sincronização; T-37 [x] aprovação; T-38 [x] frontend; T-39 [x] BDD/inspeção; T-40 [ ] evidências e commits separados. Rastreabilidade: RF-01/02/22/23/24 e RNF-09/10/11/14. A execução autorizada das tarefas T-01…T-35 continua independente.
 
 Versão 1.0 · SDD aprovado explicitamente em 24/12/2026, conforme [aprovacao.md](aprovacao.md). Implementação integrada e ambiente completo instalados; resultados e limites em validation/README.md. Checkboxes indicam verificação concluída, não apenas código escrito.
 

@@ -50,7 +50,7 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-20 | Retorno ao Banestes atualiza dados e motor; dívida Sicoob eleva Mariana acima de 35% e impede crédito novo mesmo com simulação anterior aprovada. | CA-20 |
 | RF-21 | Toda ação regulatória, inclusive negada e consulta externa, grava evidência append-only UUID/correlação/UTC/+5 anos/SHA-256; endpoint permite inspeção paginada. | CA-21 |
 | RF-22 | Raio-X mostra origem interna/externa, método/URL/status/ms, request e response reais, JSON colorido seguro, auditoria e histórico recolhível; três cards Rastro da Stack. | CA-22 |
-| RF-23 | Fluxograma aparece automaticamente em interação externa e acompanha execução por blocos App → API → fontes → Bronze/Silver/Gold → nós → auditoria; ferramentas permitem ocultar/exibir. | CA-23 |
+| RF-23 | Conforme CHG-01 aprovado: coluna visível desde o login, mostrando todas as interações locais/internas/externas. Navegação local é identificada sem fabricar HTTP; chamadas reais acompanham App → API → fontes → Bronze/Silver/Gold → nós → auditoria. Ocultação manual dura até a próxima interação. | CA-23; CHG01-CA-01…06 |
 | RF-24 | Ferramentas abre catálogo semântico, regras, auditoria, fluxograma e OpenAPI; Reset cria sessão com seeds e preserva evidências anteriores. | CA-24 |
 | RF-25 | Contratos internos/externos tipados, envelope uniforme de sucesso/erro, correlação propagada, adapters e OpenAPI 3.0 válidos e revisáveis entre squads. | CA-25 |
 | RF-26 | Notebook Colab enxuto executa instalação, SQLite/Drive, servidor thread 8000 e abertura; opcionais túnel e testes; página inline e fetch relativo. | CA-26 |
