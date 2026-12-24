@@ -21,6 +21,8 @@ Acesse http://localhost:8000 e http://localhost:8000/docs. No Linux/Colab, use o
 
 ## Roteiro de apresentação
 
+A coluna **Fluxo em tempo real** acompanha todas as interações desde o login. Navegação e escolhas de formulário mostram o caminho local; ações de API exibem o trace real. Se ocultar a coluna, a próxima interação a reabre.
+
 1. Login: Trocar → Mariana → Entrar. Salve as preferências escolhidas, incluindo Crédito pessoal e crédito no Pix para mostrar esse ramo.
 2. Painel de Dívidas: autorize OF/SCR simulados. Observe Bronze → Silver → Gold, dois contratos únicos, parcela R$600 e comprometimento 10%.
 3. Dispare uma oferta permitida e uma modalidade recusada. Compare notificação, HTTP 200/403 e árvore.
