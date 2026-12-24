@@ -1,6 +1,6 @@
 # Plano técnico, visual e de dados
 
-Incremento **proposto, aguardando aprovação**: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), composição Simulador → Fluxo → Raio-X da API. Após aprovação, o plano incremental da seção 13 substitui a ordem/posições de colunas definidas no CHG-03; tema, capacidades e jornadas permanecem vigentes.
+Incremento **aprovado explicitamente em 24/12/2026**: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), composição Simulador → Fluxo → Raio-X da API. Após aprovação, o plano incremental da seção 13 substitui a ordem/posições de colunas definidas no CHG-03; tema, capacidades e jornadas permanecem vigentes.
 
 Incremento visual **aprovado explicitamente em 24/12/2026**: [CHG-03](changes/CHG-03-redesign-novo-layout.md). O plano da seção 12 substitui a composição externa da seção 3 após aprovação; demais jornadas e contratos permanecem vigentes.
 
@@ -641,9 +641,9 @@ Referência: [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31 e CHG
 7. Preservar GET / inline/no-store e URLs relativas para proxy Colab. Reutilizar somente as cinco imagens limpas já autorizadas; o PNG privado não entra em assets, snapshots públicos, notebook ou commits. Não há migração, novos endpoints ou alterações de modelo.
 8. Criar testes incrementais de geometria/visibilidade/ações reais e inspecionar screenshots do sistema nas cinco resoluções. Executar suíte integral e critérios dos CHG-01/02; verificar JSON extenso, histórico, menu, estados locais/HTTP e externos. Registrar resultados e limites reais separando teste local e Colab; publicar documentação, estilos e testes em commits distintos após os gates.
 
-## 13. CHG-04 — composição v2 e fluxo contextual (proposto)
+## 13. CHG-04 — composição v2 e fluxo contextual (aprovado)
 
-Referência: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34 e dez critérios CHG04-CA-01…10. Aguardar aprovação explícita deste incremento antes do código.
+Referência: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34 e dez critérios CHG04-CA-01…10. Aprovação explícita “aprovo” registrada antes do código em 24/12/2026.
 
 1. Reordenar as regiões no DOM como Simulador → Fluxo → Raio-X. Em 1585×992, usar alvos x20/400/777, larguras 369/365/789 e altura 866, com gaps 12px e tolerância 8px. Preservar cabeçalho, telefone, tema e controles CHG-02/03. Adaptar larguras menores com ordem de leitura coerente; fluxo oculto não deixa coluna vazia.
 2. Substituir a projeção fixa do fluxo por etapas participantes da interação corrente. Na navegação local, apenas App/Ação local/Interface atualizada. No HTTP, derivar participação de eventos da correlação e resultados explícitos; não exibir slots sem evento, nós NAO_AVALIADO/NAO_APLICAVEL ou pipeline presumido a partir de métricas em cache. Identificar a API realmente acionada, inclusive Sicoob direto, e auditoria somente quando comprovada. Etapa iniciada pode mostrar pendência; não antecipar aprovação/conclusão.

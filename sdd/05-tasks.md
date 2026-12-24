@@ -1,11 +1,11 @@
 # Backlog executável e rastreabilidade
 
-## CHG-04 — layout v2 e fluxo contextual propostos, aguardando aprovação
+## CHG-04 — layout v2 e fluxo contextual aprovados em 24/12/2026
 
-[CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. A lista fixa anterior é substituída apenas após aprovação; nenhuma mudança da aplicação nesta etapa.
+[CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. Aprovação explícita “aprovo” registrada; implementação da nova projeção autorizada.
 
 - [x] T-55 — Inspecionar v2 e sincronizar CHG-04/README/Spec/Plan/Contracts/Tasks, incluindo complemento solicitado para fluxo contextual. Commit docs(sdd).
-- [ ] T-56 — Registrar aprovação explícita do escopo completo antes do código. Depende de T-55.
+- [x] T-56 — Aprovação explícita do escopo completo em 24/12/2026: “aprovo”.
 - [ ] T-57 — Reordenar DOM/grade, redistribuir painéis ao ocultar fluxo e adaptar larguras menores. Depende de T-56. RF-32; CHG04-CA-01/02/03/05. Commit style(ui).
 - [ ] T-58 — Implementar projeção contextual de etapas comprovadas, cache/recusas, origem externa e histórico. Depende de T-56. RF-33; CHG04-CA-04/06/07/09. Commit feat(ui).
 - [ ] T-59 — Implementar cadeia de 120ms, cancelamento/identidade da interação, reconciliação de polling e movimento reduzido. Depende de T-58. RF-34; CHG04-CA-08/09/10. Commit feat(ui).

@@ -1,6 +1,6 @@
 # Especificação funcional e critérios de aceite
 
-Incremento **proposto, aguardando aprovação explícita**: [CHG-04 — composição v2 e fluxo contextual](changes/CHG-04-ordem-paineis-layout-v2.md). RF-32/33/34 propõem Simulador → Fluxo → Raio-X conforme `novo-layout-v2.png`, somente cards participantes e efeito em cadeia de 120ms, cancelável na próxima interação. Substitui ordem e placeholders do CHG-03 após aprovação; não altera aplicação nesta etapa.
+Incremento **aprovado explicitamente em 24/12/2026 (“aprovo”)**: [CHG-04 — composição v2 e fluxo contextual](changes/CHG-04-ordem-paineis-layout-v2.md). RF-32/33/34 propõem Simulador → Fluxo → Raio-X conforme `novo-layout-v2.png`, somente cards participantes e efeito em cadeia de 120ms, cancelável na próxima interação. Substitui ordem e placeholders do CHG-03 após aprovação; implementação autorizada.
 
 Incremento **aprovado explicitamente em 24/12/2026 (“sim, aprovo”)**: [CHG-03 — redesign conforme nova referência](changes/CHG-03-redesign-novo-layout.md). RF-31/CA-31 propõem substituir a composição externa pelo layout de `material-apoio/novo-layout.png` (1585×992), preservando jornadas e CHG-01/02. Implementação deste incremento autorizada.
 
@@ -66,13 +66,13 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-30 (CHG-02 aprovado) | Botões Ampliar Request/Response abrem modal quase em tela inteira com JSON integral e snapshot da chamada atual ou histórica, leitura acessível e quebra visual de linhas; rolagem vertical apenas quando o conteúdo exceder a área útil. | CA-30; CHG02-CA-05…10 |
 | RF-31 (CHG-03 aprovado) | Reproduzir cabeçalho azul Banestes, três painéis independentes, proporções, hierarquia, tipografia, paleta, ícones e timeline vertical da nova referência local; preservar ações, dados reais da simulação, documentação e JSON ampliado, com adaptação responsiva e assets inline. | CA-31; CHG03-CA-01…10 |
 
-### RF-32 — Composição v2 (CHG-04 proposto)
+### RF-32 — Composição v2 (CHG-04 aprovado)
 
 Ordenar a composição e a leitura estrutural como Simulador → Fluxo → Raio-X, mantendo o Raio-X mais largo, conforme medidas e seis critérios CHG04-CA-01…06. Preservar funções e identidade do CHG-03, redistribuição ao ocultar fluxo, responsividade, acessibilidade e execução Colab. Aceite: CA-32.
 
-**RF-33 — Fluxo contextual (CHG-04 proposto).** Mostrar apenas etapas participantes da ação atual, comprovadas por interação local ou eventos/resultados da correlação. Excluir etapas não aplicáveis/não avaliadas e cancelar contexto antigo na nova ação; cache não inventa pipeline executado. Aceite: CA-33; CHG04-CA-07/09.
+**RF-33 — Fluxo contextual (CHG-04 aprovado).** Mostrar apenas etapas participantes da ação atual, comprovadas por interação local ou eventos/resultados da correlação. Excluir etapas não aplicáveis/não avaliadas e cancelar contexto antigo na nova ação; cache não inventa pipeline executado. Aceite: CA-33; CHG04-CA-07/09.
 
-**RF-34 — Cadeia visual (CHG-04 proposto).** Primeiro card imediato; próximos com intervalo de 120ms, sem atrasar API ou negócio. Cancelar entradas antigas, reconciliar polling sem duplicar/reiniciar e respeitar movimento reduzido/foco. Aceite: CA-34; CHG04-CA-08/09/10.
+**RF-34 — Cadeia visual (CHG-04 aprovado).** Primeiro card imediato; próximos com intervalo de 120ms, sem atrasar API ou negócio. Cancelar entradas antigas, reconciliar polling sem duplicar/reiniciar e respeitar movimento reduzido/foco. Aceite: CA-34; CHG04-CA-08/09/10.
 
 ## 4. Modalidades, elegibilidade e decisão
 
@@ -179,11 +179,11 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-31 — Redesign da página (CHG-03 aprovado).** Dada a referência local `novo-layout.png`, inspecionada em 1585×992; Quando o incremento for aprovado e a página redesenhada; Então sua composição, proporções, cores, ícones e hierarquia devem seguir CHG03-CA-01…10, preservando funções anteriores, responsividade, acessibilidade e execução inline no Colab. A aparência não pode substituir estados reais por valores da imagem. O gate deste incremento é independente das aprovações anteriores.
 
-**CA-32 — Composição v2 (CHG-04 proposto).** Dada a referência `novo-layout-v2.png`; Quando aprovar e aplicar o incremento; Então o fluxo deve ocupar a coluna central e o Raio-X a coluna direita mais larga, com DOM/teclado coerentes, layout adaptável e comportamentos anteriores preservados, conforme CHG04-CA-01…06. O gate desta proposta é independente dos incrementos anteriores.
+**CA-32 — Composição v2 (CHG-04 aprovado).** Dada a referência `novo-layout-v2.png`; Quando aprovar e aplicar o incremento; Então o fluxo deve ocupar a coluna central e o Raio-X a coluna direita mais larga, com DOM/teclado coerentes, layout adaptável e comportamentos anteriores preservados, conforme CHG04-CA-01…06. O gate desta proposta é independente dos incrementos anteriores.
 
-**CA-33 — Etapas participantes (CHG-04 proposto).** Dada uma ação local, HTTP, cache ou recusa; Quando atualizar o fluxo; Então mostrar somente etapas comprovadamente participantes da interação selecionada, sem placeholders, nós não avaliados ou callbacks antigos, conforme CHG04-CA-07/09.
+**CA-33 — Etapas participantes (CHG-04 aprovado).** Dada uma ação local, HTTP, cache ou recusa; Quando atualizar o fluxo; Então mostrar somente etapas comprovadamente participantes da interação selecionada, sem placeholders, nós não avaliados ou callbacks antigos, conforme CHG04-CA-07/09.
 
-**CA-34 — Efeito em cadeia (CHG-04 proposto).** Dada uma sequência participante; Quando apresentá-la; Então revelar primeiro card imediatamente e seguintes a cada 120ms sem atrasar negócio, cancelar sequência anterior em nova ação e respeitar movimento reduzido, conforme CHG04-CA-08/09/10.
+**CA-34 — Efeito em cadeia (CHG-04 aprovado).** Dada uma sequência participante; Quando apresentá-la; Então revelar primeiro card imediatamente e seguintes a cada 120ms sem atrasar negócio, cancelar sequência anterior em nova ação e respeitar movimento reduzido, conforme CHG04-CA-08/09/10.
 
 ## 8. Condições para aprovação
 

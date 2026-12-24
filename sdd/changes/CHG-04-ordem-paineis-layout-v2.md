@@ -1,6 +1,8 @@
 # CHG-04 — Composição v2 e fluxo contextual em cadeia
 
-Data: 24/12/2026 · Estado: **proposta aguardando aprovação explícita antes da implementação**.
+Data: 24/12/2026 · Estado: **aprovado explicitamente em 24/12/2026; implementação autorizada**.
+
+Aprovação do escopo completo registrada pela mensagem do usuário: “aprovo”. T-56 concluída antes de qualquer alteração da aplicação.
 
 ## Objetivo e referência
 
@@ -8,7 +10,7 @@ Adotar a composição indicada pelo usuário em `material-apoio/novo-layout-v2.p
 
 O PNG permanece privado e ignorado; não será copiado, versionado ou usado como fundo da aplicação. Nenhuma alteração da Constituição, regra financeira ou contrato de API é proposta.
 
-**Complemento solicitado pelo usuário durante a preparação desta proposta:** mostrar somente cards participantes da interação atual, atualizá-los em tempo real e revelar cada um com intervalo de milissegundos, produzindo um efeito em cadeia. Esse complemento integra o mesmo CHG-04 ainda não aprovado. A solicitação textual mais recente prevalece sobre os cards cinza não aplicáveis desenhados na referência v2.
+**Complemento solicitado pelo usuário durante a preparação desta proposta:** mostrar somente cards participantes da interação atual, atualizá-los em tempo real e revelar cada um com intervalo de milissegundos, produzindo um efeito em cadeia. Esse complemento integra o mesmo CHG-04, agora aprovado. A solicitação textual mais recente prevalece sobre os cards cinza não aplicáveis desenhados na referência v2.
 
 ## Requisitos
 
@@ -67,11 +69,11 @@ Nas larguras menores, adaptar a grade ou empilhar os painéis sem rolagem horizo
 ## Tarefas
 
 - [x] **T-55** — Inspecionar v2, criar CHG-04 e sincronizar README/Spec/Plan/Contracts/Tasks.
-- [ ] **T-56** — Registrar aprovação explícita desta proposta antes do código.
+- [x] **T-56** — Registrar aprovação explícita desta proposta antes do código.
 - [ ] **T-57** — Reordenar DOM/grade conforme v2 e adaptar fluxo oculto e responsividade. Depende de T-56.
 - [ ] **T-58** — Implementar fluxo contextual apenas com etapas participantes, cache/recusas e histórico correto. Depende de T-56.
 - [ ] **T-59** — Implementar cadeia visual de 120ms, cancelamento, reconciliação de polling e movimento reduzido. Depende de T-58.
 - [ ] **T-60** — Validar dez BDD, coordenadas, leitura/teclado, cinco resoluções, cadência/cancelamento e regressão integral. Depende de T-57/T-58/T-59.
 - [ ] **T-61** — Registrar evidências, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60.
 
-Commits previstos: `docs(sdd): especifique layout v2 e fluxo contextual`, `style(ui): posicione o fluxo entre simulador e raio x`, `feat(ui): mostre etapas participantes em cadeia`, `test(sdd): valide fluxo contextual e layout v2`. A aprovação dos incrementos anteriores não substitui o gate deste incremento.
+Commits previstos: `docs(sdd): especifique layout v2 e fluxo contextual`, `style(ui): posicione o fluxo entre simulador e raio x`, `feat(ui): mostre etapas participantes em cadeia`, `test(sdd): valide fluxo contextual e layout v2`. O gate deste incremento foi atendido pela aprovação explícita “aprovo”.

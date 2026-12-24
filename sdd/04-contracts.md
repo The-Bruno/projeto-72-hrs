@@ -385,7 +385,7 @@ GET / continua retornando HTML no-store com assets inline/embutidos; fetch, `ope
 
 ## 11. CHG-04 — apresentação contextual em cadeia (proposta)
 
-O [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34, aguarda aprovação explícita. Propõe mudar a ordem dos painéis e a projeção/animação de etapas existentes, sem acrescentar rotas, campos, parâmetros, DTOs ou schema de banco.
+O [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34, recebeu aprovação explícita “aprovo” em 24/12/2026. Propõe mudar a ordem dos painéis e a projeção/animação de etapas existentes, sem acrescentar rotas, campos, parâmetros, DTOs ou schema de banco.
 
 Fontes de verdade continuam sendo a interação local observada, os eventos de `GET api/v1/observabilidade/eventos` filtrados pela correlação e os resultados reais do envelope, incluindo motor_decisao, arquitetura_dados, auditoria e origem. A sequência existente do trace e a ordem dos nós avaliados fundamentam o caminho mostrado. Lista de capacidades possíveis não comprova execução: não incluir fonte não consultada, nova Bronze/Silver/Gold ao usar cache ou nó não avaliado após bloqueio. Uma contratação externa direta não inventa uma passagem pela API interna. Na indisponibilidade de eventos, não preencher um caminho por suposição.
 
