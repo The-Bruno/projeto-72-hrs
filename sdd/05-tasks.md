@@ -20,7 +20,7 @@
 - [x] T-44 — Documentação contextual no endpoint.
 - [x] T-45 — Request/Response ampliados.
 - [x] T-46 — BDD, regressão e inspeção visual.
-- [ ] T-47 — Evidências e publicação separada.
+- [x] T-47 — Evidências e publicação separada em main; push confirmado em 24/12/2026. Confirmação do incremento no Colab real continua pendente no relatório.
 
 Mapa incremental: RF-29 → CA-29 / CHG02-CA-01…04/08…10 → T-43/T-44/T-46; RF-30 → CA-30 / CHG02-CA-05…10 → T-45/T-46. T-41/42/47 cobrem documentação, gate e entrega de ambos. Os checkboxes anteriores não certificam este incremento.
 

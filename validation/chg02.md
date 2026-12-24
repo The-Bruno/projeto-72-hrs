@@ -33,3 +33,7 @@ O serviço de apresentações em Spaces criou um documento, mas sua preparação
 Arquivo local final: `artifacts/deliverables/simulador-banestes-gestores-final.pptx`, ignorado pelo Git. Revisão visual dos 16 slides, com correções de encaixe no diagrama de arquitetura e título do quadro de documentação. Validador local aprovou estrutura, layout, pontuação semântica de títulos, família Arial e reimportação. O arquivo mantém seis tabelas nativas, diagramas editáveis e 16 notas contendo orientações e fontes; a aritmética e o escopo das medidas foram conferidos contra Spec e relatório Colab. Recibo técnico privado em `artifacts/presentation/validation-final.json`.
 
 Pendências de negócio anteriores continuam: execução Drive real e evidências EV-01…EV-06. Nenhuma conversa ou aprovação de área foi fabricada.
+
+## Publicação
+
+Push normal confirmado para `origin/main` em 24/12/2026, remoto autorizado `jorgyan-lab/desafio-72-hrs-v2`. Commits separados: `2c77c39` SDD/aprovação, `a609342` API documental, `e2ecb98` UI, `c6d2ac4` testes e `d8e8735` resultados. Nenhum arquivo de `material-apoio/`, AGENTS, banco ou captura foi versionado. A apresentação final é um arquivo local separado, não um arquivo publicado nesse remoto.
