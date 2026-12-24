@@ -372,3 +372,13 @@ Não colocar parâmetros numéricos independentes ou uma política paralela em `
 O consumidor documental identifica método/template, preserva query/caminho concreto como contexto e resolve somente referências locais `#/components/schemas/...`, com controle de ciclos. Não buscar `$ref` remotos nem executar conteúdo HTML/links recebidos. Sem schema/matching, apresentar estado indisponível e acesso geral a `docs`; antes da primeira chamada, o controle contextual permanece indisponível.
 
 Abrir documentação ou ampliar JSON não repete GET de negócio/POST, não altera contratos/saldos/consentimentos e não cria evidência regulatória. Consulta ao schema é documental e não sobrescreve o Raio-X/histórico da chamada que motivou a abertura. Snapshots para os modais são locais em memória. Nenhum impacto no DDL, na política de retenção ou na versão pública 1.0.0.
+
+## 10. CHG-03 — apresentação visual proposta, sem mudança de API
+
+O [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31, aguarda aprovação explícita. A mudança proposta reorganiza o HTML/CSS e a apresentação da timeline conforme `novo-layout.png`; não altera rotas, métodos, status HTTP, modelos Pydantic, envelopes, versão OpenAPI, semântica de dados ou contratos entre squads. Nenhuma migração SQLite é necessária.
+
+Os dados exibidos continuam derivados da chamada/evento selecionados: origem interna/externa, endpoint, status, duração, request, response, stack, correlação, árvore e auditoria. Círculos verdes, neutros, alertas e bloqueios apenas representam os estados já existentes; não constituem nova regra de decisão. UUIDs, contagens, tempos e respostas presentes na imagem de referência não serão copiados como valores fixos.
+
+Documentação por método/template, snapshots dos modais Request/Response e histórico mantêm o contrato do CHG-02. Interações locais mantêm a distinção de ausência de HTTP/auditoria do CHG-01. A tela pode manter a última chamada no Raio-X enquanto o fluxo descreve navegação local, desde que os contextos sejam identificados claramente.
+
+GET / continua retornando HTML no-store com assets inline/embutidos; fetch, `openapi.json` e `docs` conservam o prefixo relativo do Colab. O navegador não recebe a referência privada nem depende de novas CDNs/fontes remotas. Verificações: CHG03-CA-04…10, além da regressão dos contratos aprovados.

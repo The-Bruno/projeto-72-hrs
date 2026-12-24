@@ -1,5 +1,29 @@
 # Backlog executável e rastreabilidade
 
+## CHG-03 — redesign proposto, aguardando aprovação
+
+[Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48 é documental; T-50 em diante só começam depois da aprovação explícita em T-49.
+
+| Tarefa | Ação e resultado verificável | Depende de | Rastreabilidade | Commit previsto |
+| --- | --- | --- | --- | --- |
+| T-48 | Criar CHG-03 e sincronizar README/Spec/Plan/Contracts/Tasks com referência, critérios e impactos. | Pedido de redesign | RF-31; CHG03-CA-01…10 | docs(sdd): especifique o redesign conforme a nova referencia |
+| T-49 | Registrar aprovação explícita da proposta antes do código de aplicação. | T-48 | Gate SDD CHG-03 | docs(sdd): registre a aprovacao do redesign |
+| T-50 | Reproduzir cabeçalho, grade de três cards, painel do smartphone e ofertas em duas linhas. | T-49 | RF-31/01/09; CHG03-CA-01…03 | style(ui): reproduza a composicao do novo layout |
+| T-51 | Aplicar paleta/ícones ao Raio-X, stack e histórico; transformar fluxo em timeline e remover conector antigo com segurança. | T-50 | RF-31/22/23; CHG03-CA-04…06 | style(ui): alinhe raio x e timeline a nova referencia |
+| T-52 | Integrar documentação e JSON ampliado; garantir cinco resoluções, teclado, contraste e assets inline. | T-50/T-51 | RF-29/30/31; RNF-03/09/10/14; CHG03-CA-07…09 | style(ui): adapte o redesign a modais e telas menores |
+| T-53 | Verificar dez BDD, regressão integral e geometria; inspecionar renderizações e corrigir diferenças. | T-52 | RF-28/31; CHG03-CA-01…10 | test(sdd): valide o redesign e preserve as jornadas |
+| T-54 | Documentar evidências reais/limites, revisar privacidade e publicar commits separados no remoto autorizado. | T-53 | RNF-01/12/13; CHG03-CA-09/10 | docs(demo): registre a validacao do redesign |
+
+- [x] T-48 — Inspeção visual e proposta documental sincronizada.
+- [ ] T-49 — Aprovação explícita do CHG-03.
+- [ ] T-50 — Cabeçalho, composição e simulador.
+- [ ] T-51 — Raio-X, stack, histórico e timeline.
+- [ ] T-52 — Modais, responsividade e acessibilidade.
+- [ ] T-53 — BDD, regressão e comparação visual.
+- [ ] T-54 — Evidências, privacidade e publicação.
+
+Mapa incremental: RF-31 → CA-31 / CHG03-CA-01…10 → T-50…T-53. RF-01/09 → T-50/T-53; RF-22/23 → T-51/T-53; RF-29/30 → T-52/T-53; RNF-01/03/09/10/11/14 → T-52…T-54. T-48/49/54 cobrem documentação, gate e entrega. A conclusão de incrementos anteriores não aprova nem valida o redesign.
+
 ## CHG-02 — incremento aprovado em 24/12/2026
 
 [Documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário aprovou explicitamente RF-29/30 em 24/12/2026. T-41/42 concluídas; implementação autorizada. O escopo previamente aprovado conserva seu estado.

@@ -1,5 +1,7 @@
 # Especificação funcional e critérios de aceite
 
+Incremento **proposto, aguardando aprovação explícita**: [CHG-03 — redesign conforme nova referência](changes/CHG-03-redesign-novo-layout.md). RF-31/CA-31 propõem substituir a composição externa pelo layout de `material-apoio/novo-layout.png` (1585×992), preservando jornadas e CHG-01/02. Nenhum código deste incremento está autorizado nesta etapa documental.
+
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02 — documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário autorizou RF-29/30 e CA-29/30 abaixo, que complementam a versão 1.0 e o CHG-01.
 
 Incremento aprovado em 24/12/2026: [CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md). Amplia RF-23/CA-23 para visibilidade inicial e interações locais/internas/externas; seis critérios adicionais no CHG. **Aprovado pelo usuário**; estes critérios complementam o escopo 1.0 abaixo.
@@ -60,6 +62,7 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-28 | Cada critério e ramo de política tem teste BDD rastreável; fluxos e identidade visual têm verificação renderizada adicional. | CA-28 |
 | RF-29 (CHG-02 aprovado) | Endpoint do Raio-X clicável abre documentação contextual por método/template: finalidade, parâmetros, schemas, respostas e regras; distinguir política demo de decisão real e oferecer atalho para operação no OpenAPI, sem reexecutar ações. | CA-29; CHG02-CA-01…04/08…10 |
 | RF-30 (CHG-02 aprovado) | Botões Ampliar Request/Response abrem modal quase em tela inteira com JSON integral e snapshot da chamada atual ou histórica, leitura acessível e quebra visual de linhas; rolagem vertical apenas quando o conteúdo exceder a área útil. | CA-30; CHG02-CA-05…10 |
+| RF-31 (CHG-03 proposto) | Reproduzir cabeçalho azul Banestes, três painéis independentes, proporções, hierarquia, tipografia, paleta, ícones e timeline vertical da nova referência local; preservar ações, dados reais da simulação, documentação e JSON ampliado, com adaptação responsiva e assets inline. | CA-31; CHG03-CA-01…10 |
 
 ## 4. Modalidades, elegibilidade e decisão
 
@@ -93,7 +96,7 @@ Formas Pix: `SALDO` e `CREDITO`. Mostrar SALDO mesmo se insuficiente, com motivo
 | RNF-06 | Precisão em centavos/Decimal; decisões sem float e sem arredondar percentuais antes de comparar. | Casos de fronteira, dedupe e soma de parcelas. |
 | RNF-07 | Ação simulada comum com alvo ≤2s p95 em runtime Colab aquecido, conjunto de três contas e 30 amostras; medir, não prometer SLA. | Relatório de tempo frontend/backend separado. |
 | RNF-08 | Escritas atômicas, idempotência em contratações/Pix/reset, isolamento de sessão/conta e revalidação concorrente. | Repetição e duas contratações concorrentes. |
-| RNF-09 | Quadro fiel ao mockup em 1440×900 e 1920×1080, rolagem interna sem sobrepor navegação; adaptação a 1280×720 e 390px. | Comparação renderizada sem capturas pessoais em artefatos públicos. |
+| RNF-09 | Base aprovada: quadro fiel ao mockup em 1440×900 e 1920×1080, adaptação a 1280×720 e 390px. CHG-03 propõe nova referência principal em 1585×992, com três painéis e cabeçalho azul, substituindo moldura macOS/seta curva após aprovação; manter as demais resoluções, rolagem interna sem sobreposição e empilhamento responsivo. | Comparação renderizada com alvos e tolerâncias do CHG-03; referência privada não publicada. |
 | RNF-10 | Teclado, foco visível, rótulos/aria-live, contraste AA de texto, alvos ≥44px no telefone; gráficos com resumo textual, redução de movimento. | Checklist UX e inspeção de acessibilidade. |
 | RNF-11 | Trace e histórico por correlação; nenhuma chamada externa real, nenhum payload inventado pela UI; pure navigation não fabrica endpoint. | Comparação trace/resposta/banco. |
 | RNF-12 | Seeds e testes reproduzíveis, relógio injetável nos testes, SQLite por teste; versões de regras e dependências registradas. | Suíte BDD e manifesto da execução. |
@@ -164,6 +167,9 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-30 — JSON ampliado (CHG-02 aprovado).** Dado Request ou Response de uma chamada selecionada, inclusive erro e conteúdo extenso; Quando ampliar; Então exibir todos os campos e valores em modal responsivo quase em tela inteira, com contexto, foco/fechamento acessíveis, quebra visual de linhas e snapshot estável, permitindo alcançar o último campo por rolagem quando necessário. Verificar CHG02-CA-05…10; não prometer ausência de rolagem para JSON arbitrariamente grande.
 
+**CA-31 — Redesign da página (CHG-03 proposto).** Dada a referência local `novo-layout.png`, inspecionada em 1585×992; Quando o incremento for aprovado e a página redesenhada; Então sua composição, proporções, cores, ícones e hierarquia devem seguir CHG03-CA-01…10, preservando funções anteriores, responsividade, acessibilidade e execução inline no Colab. A aparência não pode substituir estados reais por valores da imagem. O gate deste incremento é independente das aprovações anteriores.
+
 ## 8. Condições para aprovação
+
 
 Revisar especialmente: política de crédito voluntário distinta de oferta ativa; limiares demonstrativos; carência Pix abreviada; persistência lógica de cinco anos; e pendências EV-01…EV-06. A aprovação desta proposta autoriza construir o escopo descrito, sem equivaler à validação regulatória final. Tarefas, DDL e APIs estão detalhados nos documentos seguintes.

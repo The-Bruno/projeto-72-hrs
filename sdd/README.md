@@ -74,6 +74,9 @@ Após a aprovação, novas funções ou mudanças de escopo exigem `sdd/changes/
 | --- | --- |
 | [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md) | Aprovado e implementado: fluxo visível desde o login e acompanhamento das interações locais/internas/externas. |
 | [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md) | **Aprovado explicitamente em 24/12/2026**: endpoint clicável abre documentação da operação e regras; Request/Response têm visualização ampliada com JSON integral. RF-29/30, dez critérios BDD e T-41…T-47; sem alteração da Constituição ou migração de banco. |
+| [CHG-03](changes/CHG-03-redesign-novo-layout.md) | **Proposta aguardando aprovação explícita**: redesign conforme `material-apoio/novo-layout.png`, inspecionada em 1585×992. Cabeçalho azul Banestes, três cards independentes e timeline vertical; mantém CHG-01/02 e jornadas. RF-31, CA-31, dez BDD e T-48…T-54. Somente documentação nesta etapa. |
+
+Para o CHG-03 proposto, a nova referência substitui a composição externa do mockup anterior (moldura macOS e seta curva), conforme o pedido mais recente do usuário. A proposta mantém smartphone Android, dados fictícios, capacidades e funcionalidades já aprovadas. O PNG continua privado em `material-apoio/`; não será copiado/publicado. Detalhes, critérios geométricos e gate estão no artefato incremental.
 
 Na etapa documental inicial não havia repositório Git. Após aprovação, Git foi inicializado em main; o usuário autorizou o remoto `https://github.com/jorgyan-lab/desafio-72-hrs-v2.git`. O perfil padrão mantém `.git` somente leitura e rede restrita. A execução elevada aprovada pelo aplicativo comprovou escrita e acesso ao GitHub/PyPI; `tools/publish.ps1` instala dependências, exige testes sem falhas/pulos e separa commits documentais da implementação antes do push normal. Estado efetivo em `validation/README.md`.
 

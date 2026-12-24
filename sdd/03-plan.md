@@ -1,5 +1,7 @@
 # Plano técnico, visual e de dados
 
+Incremento visual **proposto, aguardando aprovação**: [CHG-03](changes/CHG-03-redesign-novo-layout.md). O plano da seção 12 substitui a composição externa da seção 3 após aprovação; demais jornadas e contratos permanecem vigentes.
+
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md), com documentação contextual no Raio-X e modais para JSON integral. Plano incremental na seção 11; nenhuma mudança de DDL ou Constituição.
 
 Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Alteração somente no frontend: fluxo inicialmente visível, passos locais em memória, trace real em chamadas e reabertura na próxima interação após ocultação manual. Sem migração SQLite ou alteração da Constituição.
@@ -65,6 +67,8 @@ Dependências a fixar e comprovar após aprovação: FastAPI, Pydantic, Uvicorn,
 Proposta para “tempo real”: refresh após retorno de uma ação externa e ao retomar Banestes; se a conta estiver ativa no painel, consulta leve de revisão a cada 1s e reconsolidação quando mudar. Sem consentimento, exibir necessidade de autorização, sem consulta OF/SCR. Indicador `atualizado_em` e revisão de dados sempre visíveis.
 
 ## 3. Plano visual derivado das imagens
+
+**Precedência visual proposta pelo CHG-03:** a referência `material-apoio/novo-layout.png` passa a orientar cabeçalho, grade, cards, tipografia e fluxo da página após aprovação explícita. A descrição de quadro macOS/seta abaixo documenta a base anterior, não a meta do redesign. O conteúdo interno do smartphone continua sujeito às jornadas Banestes/Android aprovadas.
 
 O mockup inspecionado tem quadro único, margem externa ampla, painel do celular próximo de 40% e Raio-X próximo de 60%, seta curva tracejada, dois cards JSON empilhados e três cards de stack. A referência usa dispositivo iOS e conteúdo genérico; a especificação atual exige Android/Banestes.
 
@@ -621,3 +625,16 @@ Referência normativa do incremento: [CHG-02](changes/CHG-02-documentacao-endpoi
 7. Verificar matching, referências recursivas, ausência/falha de schema, versão 3.0.3, JSON extenso até último campo, snapshots históricos, teclado, conteúdo malicioso inerte e quatro resoluções. Executar regressão e registrar separadamente a confirmação no Colab/proxy real, quando disponível.
 
 Banco, Medallion, regras financeiras, seeds, envelopes de negócio e retenção permanecem com seus contratos atuais. Não há migração; estado de visualização e schema carregado ficam em memória. CSS/JS continuam inline em GET / e documentação/fetch conservam prefixo Colab. Constituição não é alterada.
+
+## 12. CHG-03 — plano visual proposto
+
+Referência: [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31 e CHG03-CA-01…10; **aguardar aprovação explícita antes de implementar**. A imagem foi inspecionada localmente em 1585×992. Sua composição externa substitui a moldura macOS e o conector curvo da base; as telas internas Android/Banestes, regras, dados e observabilidade continuam com comportamento aprovado.
+
+1. Reestruturar `app/static/index.html`: cabeçalho azul de aproximadamente 60px com logo branco, divisor verde, título, pill e Ferramentas; três cards separados para simulador, Raio-X e fluxo. Incluir títulos e SVGs inline de telefone, sliders, sinal, alvo, documento, relógio, camadas, banco de dados e integração. Decoração verde/ciano é não interativa e fica fora da árvore acessível.
+2. Em `app/static/style.css`, criar tokens do tema externo e estilos restritos à página, evitando alterar indiscriminadamente as telas do telefone. Alvo 1585×992: margem 20px, gap 12px, painéis 369/789/365px e altura próxima de 866px; smartphone próximo de 301×624px. Usar grid proporcional com limites mínimos legíveis. Comparar bordas principais com tolerância de 8px e telefone de 12px; registrar desvios por acessibilidade/conteúdo dinâmico. Não usar screenshot como elemento visual da aplicação.
+3. Ajustar título do simulador e ofertas para distribuição 3+2. Preservar chaves de modalidade, handlers, conta selecionada, áreas seguras Android, login inicial e navegação. Na referência, o card do smartphone continua sendo a aplicação funcional, não uma captura estática.
+4. Estilizar barra de endpoint, cabeçalhos, corpos JSON azul-marinho, syntax highlighting ciano/amarelo-lima, retenção, stack e histórico. Manter o endpoint como acionador documental e os dois botões Ampliar; harmonizar modais sem alterar seus snapshots, schemas ou gestão de foco.
+5. Adaptar renderer do fluxo em `app/static/app.js` somente onde necessário para círculos/linha vertical/cards/rodapé contextual. Mapear estados existentes para ícones e texto; não inferir aprovação pelo estilo. Remover ou desativar de forma segura o conector antigo, incluindo listeners e medições que dependem de seu DOM. Preservar ocultação manual, reabertura na próxima interação, correlação e seleção histórica.
+6. Responsividade: conferir 1920×1080, 1585×992, 1440×900, 1280×720 e 390×844. A composição de três colunas é prioritária onde cabe; reduzir/empilhar cards nas larguras menores, sem overflow horizontal da página e sem esconder ações. Manter rolagem de conteúdo longo, fonte legível, contraste AA, foco visível e alvos ≥44px no telefone. Tipografia arredondada local/embutida quando disponível/licenciada, com fallback; sem nova dependência de fonte/CDN externa.
+7. Preservar GET / inline/no-store e URLs relativas para proxy Colab. Reutilizar somente as cinco imagens limpas já autorizadas; o PNG privado não entra em assets, snapshots públicos, notebook ou commits. Não há migração, novos endpoints ou alterações de modelo.
+8. Criar testes incrementais de geometria/visibilidade/ações reais e inspecionar screenshots do sistema nas cinco resoluções. Executar suíte integral e critérios dos CHG-01/02; verificar JSON extenso, histórico, menu, estados locais/HTTP e externos. Registrar resultados e limites reais separando teste local e Colab; publicar documentação, estilos e testes em commits distintos após os gates.
