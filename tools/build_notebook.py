@@ -24,6 +24,8 @@ REPO = 'https://github.com/jorgyan-lab/desafio-72-hrs-v2.git'
 PROJECT = Path('/content/desafio-72-hrs-v2')
 if not (PROJECT / '.git').exists():
     subprocess.run(['git', 'clone', '--branch', 'main', REPO, str(PROJECT)], check=True)
+else:
+    subprocess.run(['git', '-C', str(PROJECT), 'pull', '--ff-only'], check=True)
 os.chdir(PROJECT)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'], check=True)
 subprocess.run([sys.executable, 'tools/fetch_vendor.py'], check=True)
