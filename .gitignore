@@ -33,3 +33,4 @@ node_modules/
 playwright-report/
 test-results/
 runtime/
+debug.log

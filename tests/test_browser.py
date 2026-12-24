@@ -150,6 +150,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.wait_for_function('state.notices.length === 1')
         self.page.locator('.history summary').click()
         self.page.locator('#history-list button').filter(has_text='/external/open-finance/').first.click()
+        self.page.wait_for_function("state.flowMode === 'HTTP' && state.activeCorrelation === JSON.parse(document.querySelector('#response-json').textContent).meta.correlation_id")
         self.assertIn('API EXTERNA',self.page.locator('#origin').inner_text())
         self.page.get_by_role('button',name='Voltar',exact=True).first.click()
         self.page.locator('.fab').click()
@@ -160,6 +161,50 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.locator('[data-offer=CREDITO_PESSOAL]').click()
         self.page.wait_for_function("document.querySelector('#http-status').textContent === '403 NEGADO'")
         self.assertEqual(self.page.evaluate('state.notices.length'),1)
+
+    def test_chg01_ca01_ca02_local_flow_is_visible_without_fake_http(self):
+        """Dado o login, quando navegar localmente, então mostrar fluxo sem criar requisições."""
+        self.page.wait_for_function("state.flowMode === 'LOCAL'")
+        self.assertTrue(self.page.locator('#flow').is_visible())
+        self.assertIn('Login Banestes',self.page.locator('#flow-blocks').inner_text())
+        previous=self.page.locator('#response-json').inner_text()
+        history=self.page.evaluate('state.history.length')
+        with self.app.state.store.connect() as db:proofs=db.execute('SELECT COUNT(*) FROM audit_evidencias').fetchone()[0]
+        for scene,button in [('desktop','Home — Área de Trabalho'),('sicoob','Multitarefa — alternar banco')]:
+            self.page.get_by_role('button',name=button,exact=True).click()
+            self.page.wait_for_function('(scene)=>state.screen === scene',arg=scene)
+            self.assertTrue(self.page.locator('#flow').is_visible())
+            self.assertIn('Não aplicável',self.page.locator('#flow-blocks').inner_text())
+            self.assertEqual(self.page.locator('#response-json').inner_text(),previous)
+        self.assertEqual(self.page.evaluate('state.history.length'),history)
+        with self.app.state.store.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM audit_evidencias').fetchone()[0],proofs)
+
+    def test_chg01_ca03_internal_api_flow_and_local_form_choice(self):
+        """Dada uma escolha local seguida de API interna, então distinguir seus caminhos."""
+        self.page.get_by_role('button',name='Entrar',exact=True).click()
+        self.page.locator('input[name=CREDITO_PESSOAL]').check()
+        self.assertIn('Alterar Crédito pessoal',self.page.locator('#flow-blocks').inner_text())
+        self.assertIn('sem requisição HTTP',self.page.locator('#flow-correlation').inner_text())
+        self.page.get_by_role('button',name='Salvar minhas escolhas').click()
+        self.page.get_by_role('button',name='Ir para o início').wait_for()
+        self.assertTrue(self.page.locator('#flow').is_visible())
+        self.assertEqual(self.page.evaluate('state.flowMode'),'HTTP')
+        self.assertIn('API INTERNA',self.page.locator('#origin').inner_text())
+        self.assertIn('Auditoria',self.page.locator('#flow-blocks').inner_text())
+        self.page.locator('.tools summary').click()
+        self.page.get_by_role('button',name='Regras do Motor',exact=True).click()
+        self.page.wait_for_function("state.flowMode === 'HTTP' && document.querySelector('#endpoint-path').textContent === '/api/v1/motor/regras'")
+        self.assertTrue(self.page.locator('#flow').is_visible())
+
+    def test_chg01_ca04_hide_survives_polling_next_interaction_reopens(self):
+        """Dado fechamento manual, quando apenas consultar trace, então não reabrir sem interação."""
+        self.page.locator('#close-flow').click()
+        self.assertFalse(self.page.locator('#flow').is_visible())
+        self.page.evaluate("readEvents('10000000-0000-4000-8000-000000000001')")
+        self.assertFalse(self.page.locator('#flow').is_visible())
+        self.page.get_by_role('button',name='Home — Área de Trabalho',exact=True).click()
+        self.assertTrue(self.page.locator('#flow').is_visible())
+        self.assertIn('Área de Trabalho',self.page.locator('#flow-blocks').inner_text())
 
     def test_visual_responsive_and_json_escaping(self):
         for width,height in [(1920,1080),(1440,900),(1280,720),(390,844)]:
