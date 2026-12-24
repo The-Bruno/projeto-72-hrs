@@ -382,3 +382,13 @@ Os dados exibidos continuam derivados da chamada/evento selecionados: origem int
 Documentação por método/template, snapshots dos modais Request/Response e histórico mantêm o contrato do CHG-02. Interações locais mantêm a distinção de ausência de HTTP/auditoria do CHG-01. A tela pode manter a última chamada no Raio-X enquanto o fluxo descreve navegação local, desde que os contextos sejam identificados claramente.
 
 GET / continua retornando HTML no-store com assets inline/embutidos; fetch, `openapi.json` e `docs` conservam o prefixo relativo do Colab. O navegador não recebe a referência privada nem depende de novas CDNs/fontes remotas. Verificações: CHG03-CA-04…10, além da regressão dos contratos aprovados.
+
+## 11. CHG-04 — apresentação contextual em cadeia (proposta)
+
+O [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34, aguarda aprovação explícita. Propõe mudar a ordem dos painéis e a projeção/animação de etapas existentes, sem acrescentar rotas, campos, parâmetros, DTOs ou schema de banco.
+
+Fontes de verdade continuam sendo a interação local observada, os eventos de `GET api/v1/observabilidade/eventos` filtrados pela correlação e os resultados reais do envelope, incluindo motor_decisao, arquitetura_dados, auditoria e origem. A sequência existente do trace e a ordem dos nós avaliados fundamentam o caminho mostrado. Lista de capacidades possíveis não comprova execução: não incluir fonte não consultada, nova Bronze/Silver/Gold ao usar cache ou nó não avaliado após bloqueio. Uma contratação externa direta não inventa uma passagem pela API interna. Na indisponibilidade de eventos, não preencher um caminho por suposição.
+
+O frontend mantém em memória identidade de interação e fila de apresentação, com primeiro card imediato, demais a cada 120ms e cancelamento ao trocar de ação. Isso não muda tempo medido da API, timestamps, correlação, evidências ou respostas; não introduz espera no backend nem bloqueia retorno HTTP. Polling atualiza estados sem reiniciar/duplicar a sequência. Respostas tardias de outra interação não substituem o fluxo selecionado. Histórico conserva chamadas reais e seleção explícita pode reconstruir seu fluxo com contexto histórico.
+
+Navegação local não gera HTTP financeiro ou evidência; mostra somente App → Ação local → Interface atualizada. A lista de etapas não aplicáveis pode continuar existindo no envelope/JSON documental, mas não produz cards no fluxo. Modais documentais, snapshots e visualizadores completos mantêm os contratos CHG-02. Movimento reduzido elimina espera/transição visual. Recursos permanecem inline, no-store e relativos ao proxy Colab. Verificações: CHG04-CA-01…10 e regressão dos contratos vigentes.

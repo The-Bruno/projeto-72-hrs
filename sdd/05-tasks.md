@@ -1,5 +1,19 @@
 # Backlog executável e rastreabilidade
 
+## CHG-04 — layout v2 e fluxo contextual propostos, aguardando aprovação
+
+[CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. A lista fixa anterior é substituída apenas após aprovação; nenhuma mudança da aplicação nesta etapa.
+
+- [x] T-55 — Inspecionar v2 e sincronizar CHG-04/README/Spec/Plan/Contracts/Tasks, incluindo complemento solicitado para fluxo contextual. Commit docs(sdd).
+- [ ] T-56 — Registrar aprovação explícita do escopo completo antes do código. Depende de T-55.
+- [ ] T-57 — Reordenar DOM/grade, redistribuir painéis ao ocultar fluxo e adaptar larguras menores. Depende de T-56. RF-32; CHG04-CA-01/02/03/05. Commit style(ui).
+- [ ] T-58 — Implementar projeção contextual de etapas comprovadas, cache/recusas, origem externa e histórico. Depende de T-56. RF-33; CHG04-CA-04/06/07/09. Commit feat(ui).
+- [ ] T-59 — Implementar cadeia de 120ms, cancelamento/identidade da interação, reconciliação de polling e movimento reduzido. Depende de T-58. RF-34; CHG04-CA-08/09/10. Commit feat(ui).
+- [ ] T-60 — Validar dez BDD, substituir expectativas geométricas/contagens superadas, verificar cadência com relógio controlado, regressão e cinco resoluções. Depende de T-57/T-58/T-59. RF-28/32/33/34; CHG04-CA-01…10. Commit test(sdd).
+- [ ] T-61 — Registrar evidências reais, revisar privacidade e publicar commits separados no remoto autorizado. Depende de T-60. RNF-01/03/12/13; CHG04-CA-06. Commit docs(demo).
+
+Mapa: RF-32 → CA-32 / CHG04-CA-01…06 → T-57/T-60; RF-33 → CA-33 / CHG04-CA-07/09 → T-58/T-60; RF-34 → CA-34 / CHG04-CA-08/09/10 → T-59/T-60. T-55/56/61 cobrem documentação, gate e publicação. Constituição e contratos financeiros não mudam; os resultados anteriores permanecem históricos.
+
 ## CHG-03 — redesign aprovado em 24/12/2026
 
 [Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48…T-54 concluídas após aprovação explícita “sim, aprovo”; 68 testes aprovados e push para main confirmado em 24/12/2026. Relatório: [CHG-03](../validation/chg03.md).
