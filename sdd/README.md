@@ -74,7 +74,7 @@ Após a aprovação, novas funções ou mudanças de escopo exigem `sdd/changes/
 | --- | --- |
 | [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md) | Aprovado e implementado: fluxo visível desde o login e acompanhamento das interações locais/internas/externas. |
 | [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md) | **Aprovado explicitamente em 24/12/2026**: endpoint clicável abre documentação da operação e regras; Request/Response têm visualização ampliada com JSON integral. RF-29/30, dez critérios BDD e T-41…T-47; sem alteração da Constituição ou migração de banco. |
-| [CHG-03](changes/CHG-03-redesign-novo-layout.md) | **Proposta aguardando aprovação explícita**: redesign conforme `material-apoio/novo-layout.png`, inspecionada em 1585×992. Cabeçalho azul Banestes, três cards independentes e timeline vertical; mantém CHG-01/02 e jornadas. RF-31, CA-31, dez BDD e T-48…T-54. Somente documentação nesta etapa. |
+| [CHG-03](changes/CHG-03-redesign-novo-layout.md) | **Aprovado explicitamente em 24/12/2026 (“sim, aprovo”)**: redesign conforme `material-apoio/novo-layout.png`, inspecionada em 1585×992. Cabeçalho azul Banestes, três cards independentes e timeline vertical; mantém CHG-01/02 e jornadas. RF-31, CA-31, dez BDD e T-48…T-54. Implementação autorizada. |
 
 Para o CHG-03 proposto, a nova referência substitui a composição externa do mockup anterior (moldura macOS e seta curva), conforme o pedido mais recente do usuário. A proposta mantém smartphone Android, dados fictícios, capacidades e funcionalidades já aprovadas. O PNG continua privado em `material-apoio/`; não será copiado/publicado. Detalhes, critérios geométricos e gate estão no artefato incremental.
 

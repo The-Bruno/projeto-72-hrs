@@ -375,7 +375,7 @@ Abrir documentação ou ampliar JSON não repete GET de negócio/POST, não alte
 
 ## 10. CHG-03 — apresentação visual proposta, sem mudança de API
 
-O [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31, aguarda aprovação explícita. A mudança proposta reorganiza o HTML/CSS e a apresentação da timeline conforme `novo-layout.png`; não altera rotas, métodos, status HTTP, modelos Pydantic, envelopes, versão OpenAPI, semântica de dados ou contratos entre squads. Nenhuma migração SQLite é necessária.
+O [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31, recebeu aprovação explícita em 24/12/2026: “sim, aprovo”. A mudança proposta reorganiza o HTML/CSS e a apresentação da timeline conforme `novo-layout.png`; não altera rotas, métodos, status HTTP, modelos Pydantic, envelopes, versão OpenAPI, semântica de dados ou contratos entre squads. Nenhuma migração SQLite é necessária.
 
 Os dados exibidos continuam derivados da chamada/evento selecionados: origem interna/externa, endpoint, status, duração, request, response, stack, correlação, árvore e auditoria. Círculos verdes, neutros, alertas e bloqueios apenas representam os estados já existentes; não constituem nova regra de decisão. UUIDs, contagens, tempos e respostas presentes na imagem de referência não serão copiados como valores fixos.
 

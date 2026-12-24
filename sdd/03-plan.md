@@ -1,6 +1,6 @@
 # Plano técnico, visual e de dados
 
-Incremento visual **proposto, aguardando aprovação**: [CHG-03](changes/CHG-03-redesign-novo-layout.md). O plano da seção 12 substitui a composição externa da seção 3 após aprovação; demais jornadas e contratos permanecem vigentes.
+Incremento visual **aprovado explicitamente em 24/12/2026**: [CHG-03](changes/CHG-03-redesign-novo-layout.md). O plano da seção 12 substitui a composição externa da seção 3 após aprovação; demais jornadas e contratos permanecem vigentes.
 
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md), com documentação contextual no Raio-X e modais para JSON integral. Plano incremental na seção 11; nenhuma mudança de DDL ou Constituição.
 
@@ -626,9 +626,9 @@ Referência normativa do incremento: [CHG-02](changes/CHG-02-documentacao-endpoi
 
 Banco, Medallion, regras financeiras, seeds, envelopes de negócio e retenção permanecem com seus contratos atuais. Não há migração; estado de visualização e schema carregado ficam em memória. CSS/JS continuam inline em GET / e documentação/fetch conservam prefixo Colab. Constituição não é alterada.
 
-## 12. CHG-03 — plano visual proposto
+## 12. CHG-03 — plano visual aprovado
 
-Referência: [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31 e CHG03-CA-01…10; **aguardar aprovação explícita antes de implementar**. A imagem foi inspecionada localmente em 1585×992. Sua composição externa substitui a moldura macOS e o conector curvo da base; as telas internas Android/Banestes, regras, dados e observabilidade continuam com comportamento aprovado.
+Referência: [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31 e CHG03-CA-01…10; **aprovação explícita registrada: “sim, aprovo”**. A imagem foi inspecionada localmente em 1585×992. Sua composição externa substitui a moldura macOS e o conector curvo da base; as telas internas Android/Banestes, regras, dados e observabilidade continuam com comportamento aprovado.
 
 1. Reestruturar `app/static/index.html`: cabeçalho azul de aproximadamente 60px com logo branco, divisor verde, título, pill e Ferramentas; três cards separados para simulador, Raio-X e fluxo. Incluir títulos e SVGs inline de telefone, sliders, sinal, alvo, documento, relógio, camadas, banco de dados e integração. Decoração verde/ciano é não interativa e fica fora da árvore acessível.
 2. Em `app/static/style.css`, criar tokens do tema externo e estilos restritos à página, evitando alterar indiscriminadamente as telas do telefone. Alvo 1585×992: margem 20px, gap 12px, painéis 369/789/365px e altura próxima de 866px; smartphone próximo de 301×624px. Usar grid proporcional com limites mínimos legíveis. Comparar bordas principais com tolerância de 8px e telefone de 12px; registrar desvios por acessibilidade/conteúdo dinâmico. Não usar screenshot como elemento visual da aplicação.

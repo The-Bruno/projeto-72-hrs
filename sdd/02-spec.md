@@ -1,6 +1,6 @@
 # Especificação funcional e critérios de aceite
 
-Incremento **proposto, aguardando aprovação explícita**: [CHG-03 — redesign conforme nova referência](changes/CHG-03-redesign-novo-layout.md). RF-31/CA-31 propõem substituir a composição externa pelo layout de `material-apoio/novo-layout.png` (1585×992), preservando jornadas e CHG-01/02. Nenhum código deste incremento está autorizado nesta etapa documental.
+Incremento **aprovado explicitamente em 24/12/2026 (“sim, aprovo”)**: [CHG-03 — redesign conforme nova referência](changes/CHG-03-redesign-novo-layout.md). RF-31/CA-31 propõem substituir a composição externa pelo layout de `material-apoio/novo-layout.png` (1585×992), preservando jornadas e CHG-01/02. Implementação deste incremento autorizada.
 
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02 — documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário autorizou RF-29/30 e CA-29/30 abaixo, que complementam a versão 1.0 e o CHG-01.
 
@@ -62,7 +62,7 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-28 | Cada critério e ramo de política tem teste BDD rastreável; fluxos e identidade visual têm verificação renderizada adicional. | CA-28 |
 | RF-29 (CHG-02 aprovado) | Endpoint do Raio-X clicável abre documentação contextual por método/template: finalidade, parâmetros, schemas, respostas e regras; distinguir política demo de decisão real e oferecer atalho para operação no OpenAPI, sem reexecutar ações. | CA-29; CHG02-CA-01…04/08…10 |
 | RF-30 (CHG-02 aprovado) | Botões Ampliar Request/Response abrem modal quase em tela inteira com JSON integral e snapshot da chamada atual ou histórica, leitura acessível e quebra visual de linhas; rolagem vertical apenas quando o conteúdo exceder a área útil. | CA-30; CHG02-CA-05…10 |
-| RF-31 (CHG-03 proposto) | Reproduzir cabeçalho azul Banestes, três painéis independentes, proporções, hierarquia, tipografia, paleta, ícones e timeline vertical da nova referência local; preservar ações, dados reais da simulação, documentação e JSON ampliado, com adaptação responsiva e assets inline. | CA-31; CHG03-CA-01…10 |
+| RF-31 (CHG-03 aprovado) | Reproduzir cabeçalho azul Banestes, três painéis independentes, proporções, hierarquia, tipografia, paleta, ícones e timeline vertical da nova referência local; preservar ações, dados reais da simulação, documentação e JSON ampliado, com adaptação responsiva e assets inline. | CA-31; CHG03-CA-01…10 |
 
 ## 4. Modalidades, elegibilidade e decisão
 
@@ -167,7 +167,7 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-30 — JSON ampliado (CHG-02 aprovado).** Dado Request ou Response de uma chamada selecionada, inclusive erro e conteúdo extenso; Quando ampliar; Então exibir todos os campos e valores em modal responsivo quase em tela inteira, com contexto, foco/fechamento acessíveis, quebra visual de linhas e snapshot estável, permitindo alcançar o último campo por rolagem quando necessário. Verificar CHG02-CA-05…10; não prometer ausência de rolagem para JSON arbitrariamente grande.
 
-**CA-31 — Redesign da página (CHG-03 proposto).** Dada a referência local `novo-layout.png`, inspecionada em 1585×992; Quando o incremento for aprovado e a página redesenhada; Então sua composição, proporções, cores, ícones e hierarquia devem seguir CHG03-CA-01…10, preservando funções anteriores, responsividade, acessibilidade e execução inline no Colab. A aparência não pode substituir estados reais por valores da imagem. O gate deste incremento é independente das aprovações anteriores.
+**CA-31 — Redesign da página (CHG-03 aprovado).** Dada a referência local `novo-layout.png`, inspecionada em 1585×992; Quando o incremento for aprovado e a página redesenhada; Então sua composição, proporções, cores, ícones e hierarquia devem seguir CHG03-CA-01…10, preservando funções anteriores, responsividade, acessibilidade e execução inline no Colab. A aparência não pode substituir estados reais por valores da imagem. O gate deste incremento é independente das aprovações anteriores.
 
 ## 8. Condições para aprovação
 

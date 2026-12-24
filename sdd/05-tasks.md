@@ -1,8 +1,8 @@
 # Backlog executável e rastreabilidade
 
-## CHG-03 — redesign proposto, aguardando aprovação
+## CHG-03 — redesign aprovado em 24/12/2026
 
-[Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48 é documental; T-50 em diante só começam depois da aprovação explícita em T-49.
+[Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48/49 concluídas; aprovação explícita “sim, aprovo” autoriza T-50…T-54.
 
 | Tarefa | Ação e resultado verificável | Depende de | Rastreabilidade | Commit previsto |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 | T-54 | Documentar evidências reais/limites, revisar privacidade e publicar commits separados no remoto autorizado. | T-53 | RNF-01/12/13; CHG03-CA-09/10 | docs(demo): registre a validacao do redesign |
 
 - [x] T-48 — Inspeção visual e proposta documental sincronizada.
-- [ ] T-49 — Aprovação explícita do CHG-03.
+- [x] T-49 — Aprovação explícita em 24/12/2026: “sim, aprovo”.
 - [ ] T-50 — Cabeçalho, composição e simulador.
 - [ ] T-51 — Raio-X, stack, histórico e timeline.
 - [ ] T-52 — Modais, responsividade e acessibilidade.
