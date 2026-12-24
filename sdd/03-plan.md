@@ -1,5 +1,7 @@
 # Plano técnico, visual e de dados
 
+Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md), com documentação contextual no Raio-X e modais para JSON integral. Plano incremental na seção 11; nenhuma mudança de DDL ou Constituição.
+
 Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Alteração somente no frontend: fluxo inicialmente visível, passos locais em memória, trace real em chamadas e reabertura na próxima interação após ocultação manual. Sem migração SQLite ou alteração da Constituição.
 
 Versão 1.0 · Plano aprovado em 24/12/2026; implementação e validação técnica local/Colab efêmero realizadas; Drive real e aceites de áreas pendentes. Resultados efetivos em `validation/README.md`.
@@ -605,3 +607,17 @@ Renderização de GET / lê assets locais autorizados, injeta CSS/JS/Chart.js e 
 ## 10. Validação planejada
 
 A aprovação da especificação foi registrada em 24/12/2026. A validação requerida abrange DDL em SQLite temporário; seeds/totais/linhagem; Decimal e calendário; contratos/Pydantic/OpenAPI; BDD integral; concorrência/idempotência/reset; navegação renderizada; Colab efêmero e Drive; tempos em runtime aquecido. Consultar [resultados de execução](../validation/README.md) para distinguir verificações concluídas de pendências. A aprovação das áreas permanece um gate de aceite final, com os limites regulatórios registrados no [guia](README.md).
+
+## 11. CHG-02 — plano incremental aprovado
+
+Referência normativa do incremento: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md), RF-29/30 e CHG02-CA-01…10. O usuário aprovou explicitamente sua implementação em 24/12/2026.
+
+1. Enriquecer operações internas/externas em `app/main.py` ou módulo documental dedicado com summaries, descrições, tags, `operationId` estável e metadados `x-demo` definidos nos Contratos. Manter o OpenAPI 3.0.3 validável e os schemas reais como fonte dos campos. Descrever regras implementadas e referências aos parâmetros existentes, sem duplicar limiares em uma política documental independente.
+2. Em `app/static/app.js`, representar a chamada selecionada (método, caminho/query, origem, status, tempo, request, response e correlação) independentemente da posição no array de histórico. Criar snapshot ao abrir um visualizador. Histórico, polling e chamadas concorrentes não podem sobrescrevê-lo.
+3. Resolver `openapi.json` relativo à página e identificar operação por método + path: remover query para matching, priorizar literal e casar templates por segmento. Mostrar caminho concreto e template. Resolver somente `$ref` locais, com controle de ciclos e apresentação de tipos obrigatórios/nullable/enums/listas/objetos e respostas. Uma falha documental é recuperável e não reexecuta a chamada selecionada.
+4. Acrescentar indicação de documentação no endpoint e um modal com finalidade, parâmetros, corpo, respostas, regras e resultado capturado quando aplicável; fornecer atalho relativo a `docs` com tag/operationId codificados. Texto do schema e valores da resposta são inertes. O modal integrado não depende dos assets CDN do Swagger para renderizar seu próprio conteúdo.
+5. Adicionar botões nos cabeçalhos Request/Response e visualizador grande baseado em dialog nativo/estrutura existente. Área alvo até 96vw × 94dvh, título/fechamento sempre alcançáveis, JSON integral monoespaçado e colorido, quebra visual de linhas longas e rolagem vertical quando exceder a altura. Não cortar arrays/chaves, alterar strings ou diminuir fonte para forçar encaixe. Nenhum modal adicional fica empilhado sobre outro.
+6. Aplicar foco inicial, contenção de teclado, Escape/Fechar e devolução ao acionador. Integrar abertura/fechamento como interação local do CHG-01 sem inventar chamadas financeiras. Consulta ao schema é documental e não substitui request/response/correlação exibidos no Raio-X.
+7. Verificar matching, referências recursivas, ausência/falha de schema, versão 3.0.3, JSON extenso até último campo, snapshots históricos, teclado, conteúdo malicioso inerte e quatro resoluções. Executar regressão e registrar separadamente a confirmação no Colab/proxy real, quando disponível.
+
+Banco, Medallion, regras financeiras, seeds, envelopes de negócio e retenção permanecem com seus contratos atuais. Não há migração; estado de visualização e schema carregado ficam em memória. CSS/JS continuam inline em GET / e documentação/fetch conservam prefixo Colab. Constituição não é alterada.

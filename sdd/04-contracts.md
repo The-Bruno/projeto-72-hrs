@@ -1,5 +1,7 @@
 # Contratos REST e interoperabilidade
 
+Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md). A seção 9 especifica enriquecimento documental compatível e navegação contextual; caminhos, DTOs e envelope público 1.0.0 não mudam.
+
 Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Endpoints, schemas e envelope 1.0.0 permanecem iguais. A visualização de navegação local usa somente memória do navegador, sem chamadas HTTP, evidências regulatórias ou payloads externos inventados.
 
 Versão de contrato `1.0.0` · Aprovado para implementação em 24/12/2026 · Base interna `/api/v1`; provedores simulados `/external/*`.
@@ -349,3 +351,24 @@ Adapters são fronteiras de tradução, sem reimplementar política de decisão.
 Definir modelos Request/Response/Envelope e exemplos para todos os status da tabela, enums e validação estrita de extras. GET `/docs` oferece navegação; GET `/openapi.json` publica 3.0.3 validado, com origem externa em tags `Externa — Open Finance`, `Externa — SCR`, `Externa — Banco Sicoob`. Rotas internas usam tags por capacidade. Docs expõem endpoints simulados, sem credenciais. Schema de auditoria deve refletir os casos registrado/não aplicável/falha e não prometer UUID inexistente.
 
 Verificar: schema/versão real, literais antes de parâmetros, exemplos JSON válidos, 200/201/403/409/422/503 reais, identidade/correlação propagada, campos externos traduzidos e dedupe, mesmos resultados para consumidores, documentação sob prefixo Colab. A matriz é proposta de contrato; não representa aceite já recebido dos squads.
+
+## 9. CHG-02 — contrato documental aprovado
+
+RF-29/30 e CHG02-CA-01…10 receberam aprovação explícita em 24/12/2026. Não se cria rota de negócio ou de execução de API pelo modal. GET `openapi.json` continua retornando diretamente o documento OpenAPI 3.0.3 existente; GET `docs` continua oferecendo a documentação geral. Ambos são resolvidos relativamente ao prefixo da página.
+
+Cada operação de `/api/v1/*` e `/external/*` deverá oferecer `operationId` único e estável, `summary`, `description`, tags e seus parâmetros/requestBody/responses reais. Os tipos/restrições são derivados dos schemas existentes, sem uma segunda especificação manual divergente. Documentação descreve os erros implementados por operação. Tags/operação da resposta do schema determinam o fragmento de navegação no Swagger; não usar caminho concreto/UUID como identificador de operação.
+
+Metadados opcionais por operação, sem alterar o envelope de negócio:
+
+| Campo de `x-demo` | Tipo e finalidade |
+| --- | --- |
+| `origem_api` | Valor do enum OrigemAPI existente; identifica operação interna ou provedor local simulado. |
+| `regras_aplicaveis` | Lista de objetos `{chave, descricao, referencia}` com strings controladas pelo servidor. Explica validações/consentimentos/políticas já implementados; referência é identificador/texto e não URL executável. |
+| `etapas_dados` | Lista de strings explicando as etapas de dados aplicáveis à operação, ou lista vazia se não aplicável. |
+| `auditoria` | String que descreve se/como a operação produz evidência; não contém UUID fabricado nem substitui a auditoria real da chamada. |
+
+Não colocar parâmetros numéricos independentes ou uma política paralela em `x-demo`; remeter às regras existentes e identificar que são da demonstração. Motor, versões, limites, pro-forma, linhagem e IDs efetivamente usados vêm exclusivamente do response selecionado ao mostrar “Resultado desta chamada”. Respostas antigas não são reinterpretadas com versões atuais.
+
+O consumidor documental identifica método/template, preserva query/caminho concreto como contexto e resolve somente referências locais `#/components/schemas/...`, com controle de ciclos. Não buscar `$ref` remotos nem executar conteúdo HTML/links recebidos. Sem schema/matching, apresentar estado indisponível e acesso geral a `docs`; antes da primeira chamada, o controle contextual permanece indisponível.
+
+Abrir documentação ou ampliar JSON não repete GET de negócio/POST, não altera contratos/saldos/consentimentos e não cria evidência regulatória. Consulta ao schema é documental e não sobrescreve o Raio-X/histórico da chamada que motivou a abertura. Snapshots para os modais são locais em memória. Nenhum impacto no DDL, na política de retenção ou na versão pública 1.0.0.

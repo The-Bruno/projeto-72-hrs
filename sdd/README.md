@@ -68,6 +68,13 @@ O gate de revisão e aprovação explícita exigido por `AGENTS.md`, seção 1.3
 
 Após a aprovação, novas funções ou mudanças de escopo exigem `sdd/changes/CHG-XX-<nome>.md`, com objetivo, RF/RNF, BDD, impactos em contratos/banco e tarefas, sincronização dos documentos-base e nova aprovação antes do código. Esta regra operacional fica neste guia, não na Constituição.
 
+### Registro de incrementos
+
+| Incremento | Estado e escopo |
+| --- | --- |
+| [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md) | Aprovado e implementado: fluxo visível desde o login e acompanhamento das interações locais/internas/externas. |
+| [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md) | **Aprovado explicitamente em 24/12/2026**: endpoint clicável abre documentação da operação e regras; Request/Response têm visualização ampliada com JSON integral. RF-29/30, dez critérios BDD e T-41…T-47; sem alteração da Constituição ou migração de banco. |
+
 Na etapa documental inicial não havia repositório Git. Após aprovação, Git foi inicializado em main; o usuário autorizou o remoto `https://github.com/jorgyan-lab/desafio-72-hrs-v2.git`. O perfil padrão mantém `.git` somente leitura e rede restrita. A execução elevada aprovada pelo aplicativo comprovou escrita e acesso ao GitHub/PyPI; `tools/publish.ps1` instala dependências, exige testes sem falhas/pulos e separa commits documentais da implementação antes do push normal. Estado efetivo em `validation/README.md`.
 
 ## Verificação desta entrega documental

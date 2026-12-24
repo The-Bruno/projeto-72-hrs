@@ -1,5 +1,29 @@
 # Backlog executável e rastreabilidade
 
+## CHG-02 — incremento aprovado em 24/12/2026
+
+[Documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário aprovou explicitamente RF-29/30 em 24/12/2026. T-41/42 concluídas; implementação autorizada. O escopo previamente aprovado conserva seu estado.
+
+| Tarefa | Ação e resultado verificável | Depende de | Rastreabilidade | Commit previsto |
+| --- | --- | --- | --- | --- |
+| T-41 | Criar CHG-02 e sincronizar guia/Spec/Plan/Contracts/Tasks como proposta. | Pedido do usuário | RF-29/30; CHG02-CA-01…10 | docs(sdd): especifique documentacao contextual e json ampliado |
+| T-42 | Registrar aprovação explícita deste incremento antes do código. | T-41 | Gate SDD CHG-02 | docs(sdd): registre a aprovacao do chg 02 |
+| T-43 | Enriquecer OpenAPI por operação com contratos/regras reais, tags, operationId estável e x-demo; manter 3.0.3 válido. | T-42 | RF-29; CHG02-CA-01…04/10 | feat(api): documente regras e contratos das operacoes |
+| T-44 | Implementar endpoint clicável e modal documental por método/template, snapshot histórico, referências locais, estados de falha e link relativo ao Swagger. | T-43 | RF-29; CHG02-CA-01…04/07…10 | feat(ui): abra a documentacao do endpoint selecionado |
+| T-45 | Implementar Ampliar Request/Response com JSON integral, contexto congelado e modal quase em tela inteira, foco/fechamento e quebra visual de linhas. | T-42 | RF-30; CHG02-CA-05…10 | feat(ui): amplie request e response do raio x |
+| T-46 | Verificar os dez BDD, OpenAPI, regressão, teclado, segurança e quatro resoluções; distinguir teste local de Colab real. | T-43/T-44/T-45 | RF-28/29/30; RNF-03/05/09/10/11/14 | test(sdd): valide documentacao contextual e json ampliado |
+| T-47 | Registrar resultados reais, revisar privacidade e publicar commits SDD/implementação/testes separados no remoto autorizado. | T-46 | RF-29/30; RNF-01/12/13 | docs(demo): registre a validacao do chg 02 |
+
+- [x] T-41 — Proposta e documentos-base sincronizados.
+- [x] T-42 — Aprovação explícita do CHG-02 em 24/12/2026: “Sim, aprovo”.
+- [ ] T-43 — Metadados e contratos documentais no OpenAPI.
+- [ ] T-44 — Documentação contextual no endpoint.
+- [ ] T-45 — Request/Response ampliados.
+- [ ] T-46 — BDD, regressão e inspeção visual.
+- [ ] T-47 — Evidências e publicação separada.
+
+Mapa incremental: RF-29 → CA-29 / CHG02-CA-01…04/08…10 → T-43/T-44/T-46; RF-30 → CA-30 / CHG02-CA-05…10 → T-45/T-46. T-41/42/47 cobrem documentação, gate e entrega de ambos. Os checkboxes anteriores não certificam este incremento.
+
 ## Incremento solicitado após a aprovação inicial
 
 [CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md), **aprovado explicitamente pelo usuário em 24/12/2026**. T-36 [x] artefato e sincronização; T-37 [x] aprovação; T-38 [x] frontend; T-39 [x] BDD/inspeção; T-40 [x] evidências e commits separados. Rastreabilidade: RF-01/02/22/23/24 e RNF-09/10/11/14. A execução autorizada das tarefas T-01…T-35 continua independente.
