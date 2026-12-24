@@ -2,7 +2,7 @@
 
 Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Alteração somente no frontend: fluxo inicialmente visível, passos locais em memória, trace real em chamadas e reabertura na próxima interação após ocultação manual. Sem migração SQLite ou alteração da Constituição.
 
-Versão 1.0 · Plano aprovado em 24/12/2026; implementação e verificações locais em andamento. Resultados efetivos em `validation/README.md`.
+Versão 1.0 · Plano aprovado em 24/12/2026; implementação e validação técnica local/Colab efêmero realizadas; Drive real e aceites de áreas pendentes. Resultados efetivos em `validation/README.md`.
 
 ## 1. Arquitetura no Google Colab
 

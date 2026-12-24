@@ -2,7 +2,7 @@
 
 ## Incremento solicitado após a aprovação inicial
 
-[CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md), **aprovado explicitamente pelo usuário em 24/12/2026**. T-36 [x] artefato e sincronização; T-37 [x] aprovação; T-38 [x] frontend; T-39 [x] BDD/inspeção; T-40 [ ] evidências e commits separados. Rastreabilidade: RF-01/02/22/23/24 e RNF-09/10/11/14. A execução autorizada das tarefas T-01…T-35 continua independente.
+[CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md), **aprovado explicitamente pelo usuário em 24/12/2026**. T-36 [x] artefato e sincronização; T-37 [x] aprovação; T-38 [x] frontend; T-39 [x] BDD/inspeção; T-40 [x] evidências e commits separados. Rastreabilidade: RF-01/02/22/23/24 e RNF-09/10/11/14. A execução autorizada das tarefas T-01…T-35 continua independente.
 
 Versão 1.0 · SDD aprovado explicitamente em 24/12/2026, conforme [aprovacao.md](aprovacao.md). Implementação integrada e ambiente completo instalados; resultados e limites em validation/README.md. Checkboxes indicam verificação concluída, não apenas código escrito.
 
@@ -81,8 +81,8 @@ G0: usuário revisa os seis artefatos e autoriza implementação. G1: base de da
 - [x] T-29 — Notebook Colab.
 - [x] T-30 — Drive/backup/restauração.
 - [x] T-31 — Suíte BDD/contratos.
-- [ ] T-32 — Verificação visual/acessibilidade.
-- [ ] T-33 — Execução Colab/tempos.
+- [ ] T-32 — Inspeção técnica realizada; aceite UX/EV-06 pendente.
+- [ ] T-33 — Colab efêmero/proxy/testes/tempos concluídos; Drive real pendente.
 - [ ] T-34 — Validação com as seis áreas.
 - [ ] T-35 — Roteiro/handoff/privacidade.
 
@@ -165,4 +165,4 @@ Mudança futura de função/escopo: criar CHG incremental com objetivo, requisit
 
 ## 6. Situação da execução
 
-Código de dados, APIs, motor, interface e Colab integrado. Dependências fixadas instaladas, Chart.js local e testes HTTP/Chromium executados. T-32 tem inspeção técnica local concluída e aceite UX/EV-06 pendente; T-33 depende da validação no Colab real; T-34 depende de evidências das áreas; T-35 tem roteiro e contratos preparados, com aceite final dependente desses gates. Resultados em [validation/README.md](../validation/README.md). A Constituição não foi alterada.
+Código de dados, APIs, motor, interface e Colab integrado. Dependências fixadas instaladas, Chart.js local e testes HTTP/Chromium executados. T-32 tem inspeção técnica local concluída e aceite UX/EV-06 pendente; T-33 tem Colab efêmero/proxy/54 testes/30 amostras concluídos e Drive real pendente; T-34 depende de evidências das áreas; T-35 tem roteiro e contratos preparados, com aceite final dependente desses gates. Resultados em [validation/README.md](../validation/README.md). A Constituição não foi alterada.

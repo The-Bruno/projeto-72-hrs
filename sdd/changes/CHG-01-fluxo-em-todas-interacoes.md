@@ -39,8 +39,10 @@ Frontend: estado de visibilidade, representação de fluxo local, eventos de nav
 - [x] T-37: obter aprovação explícita deste incremento.
 - [x] T-38: implementar visibilidade inicial, fluxo local e atualização em todas as ações.
 - [x] T-39: testar os seis critérios, executar regressão BDD e inspeção renderizada.
-- [ ] T-40: registrar evidências e publicar em commits separados `docs(sdd)` / `feat(ui)` / `test(ui)`.
+- [x] T-40: registrar evidências e publicar em commits separados `docs(sdd)` / `feat(ui)` / `test(ui)`.
 
 Rastreabilidade: RF-01/02/22/23/24; RNF-09/10/11/14; CA-01/02/22/23/24. O escopo anterior continua autorizado enquanto este incremento aguarda aceite.
 
 Validação local: 54 testes aprovados, zero falhas e zero pulos; inclui seis CA incrementais e regressão das jornadas. Evidências em [validation/README.md](../../validation/README.md).
+
+Validação no Google Colab: os mesmos 54 testes passaram em 77,74s; fluxo desde o login/navegação confirmado pelo proxy real. Trinta simulações pelo proxy tiveram p95 frontend 578ms/backend 27ms. Código e testes publicados em `main`. Relatório em [validation/colab.md](../../validation/colab.md).
