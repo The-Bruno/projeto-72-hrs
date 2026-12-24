@@ -1,6 +1,10 @@
 # Evidências de execução — 24/12/2026
 
 
+## CHG-04 — layout v2 e fluxo contextual validados localmente
+
+Simulador → Fluxo central → Raio-X largo à direita. Somente cards participantes, cadeia de 120ms, cancelamento de interações antigas, histórico e movimento reduzido. **78 testes aprovados, zero falhas/pulos em 232,09s**, incluindo dez testes incrementais e regressão dos CHG-01/02/03. Cinco resoluções inspecionadas, geometria e teclado verificados. [Relatório CHG-04](chg04.md). Confirmação desta versão no Colab real permanece pendente; as execuções Colab abaixo são históricas. Constituição e contratos financeiros preservados.
+
 ## CHG-03 — redesign aprovado e validado localmente
 
 Cabeçalho azul Banestes, três painéis e timeline vertical implementados conforme a nova referência privada. **68 testes aprovados, zero falhas/pulos em 157,28s**, incluindo regressão CHG-01/02 e cinco testes incrementais. Geometria comparada em 1585×992 e renderizações inspecionadas em cinco resoluções. Fonte e ícones embutidos para Colab. [Relatório CHG-03](chg03.md). Confirmação desta versão no Colab real continua pendente; os testes Colab históricos abaixo são da base anterior. A Constituição está intacta.

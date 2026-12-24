@@ -10,6 +10,8 @@ Para carregar uma atualização em um notebook já aberto: reinicie a sessão de
 
 O redesign CHG-03 usa cabeçalho azul Banestes, três painéis e fluxo vertical. CSS, JavaScript, SVG, imagens autorizadas e a fonte Nunito ficam embutidos no HTML; o navegador não precisa baixar fontes ou assets adicionais para renderizar a interface.
 
+O CHG-04 organiza a página como **Simulador → Fluxo em tempo real → Raio-X da API**. O fluxo mostra apenas etapas participantes da interação atual e revela os cards em cadeia, com intervalo visual de 120ms. A nova ação cancela a sequência anterior; uso de cache não inventa execução do pipeline e nós não avaliados não geram cards. A animação não atrasa operações e é desativada quando o navegador indica preferência por movimento reduzido.
+
 ## Execução local
 
 Requer Python 3.10 ou superior, Git e rede para instalar dependências:
@@ -25,7 +27,7 @@ Acesse http://localhost:8000 e http://localhost:8000/docs. No Linux/Colab, use o
 
 ## Roteiro de apresentação
 
-A coluna **Fluxo em tempo real** acompanha todas as interações desde o login. Navegação e escolhas de formulário mostram o caminho local; ações de API exibem o trace real. Se ocultar a coluna, a próxima interação a reabre.
+A coluna **Fluxo em tempo real** acompanha a interação atual desde o login. Navegação e escolhas de formulário mostram somente App → Ação local → Interface atualizada; ações de API exibem etapas efetivamente observadas no trace/resultado. Se ocultar a coluna, a próxima interação a reabre. Selecionar o histórico permite visualizar o contexto daquela chamada, identificado como histórico.
 
 1. Login: Trocar → Mariana → Entrar. Salve as preferências escolhidas, incluindo Crédito pessoal e crédito no Pix para mostrar esse ramo.
 2. Painel de Dívidas: autorize OF/SCR simulados. Observe Bronze → Silver → Gold, dois contratos únicos, parcela R$600 e comprometimento 10%.
