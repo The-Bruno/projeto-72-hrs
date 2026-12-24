@@ -1,0 +1,135 @@
+{
+  "ambiente": "LOCAL_WINDOWS",
+  "python": "3.12.14",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "amostras": 30,
+  "aquecimento": 1,
+  "transporte": "HTTP localhost + Chromium; proxy Google não incluído",
+  "p95_ms": {
+    "frontend_ms": 47.3,
+    "backend_ms": 24
+  },
+  "erros_javascript": [],
+  "samples": [
+    {
+      "frontend_ms": 48.09999999962747,
+      "backend_ms": 23
+    },
+    {
+      "frontend_ms": 45.5,
+      "backend_ms": 24
+    },
+    {
+      "frontend_ms": 40.80000000074506,
+      "backend_ms": 20
+    },
+    {
+      "frontend_ms": 45.09999999962747,
+      "backend_ms": 23
+    },
+    {
+      "frontend_ms": 42.09999999962747,
+      "backend_ms": 23
+    },
+    {
+      "frontend_ms": 38.700000000186265,
+      "backend_ms": 19
+    },
+    {
+      "frontend_ms": 37.60000000055879,
+      "backend_ms": 16
+    },
+    {
+      "frontend_ms": 38.69999999925494,
+      "backend_ms": 19
+    },
+    {
+      "frontend_ms": 35.80000000074506,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 36.69999999925494,
+      "backend_ms": 15
+    },
+    {
+      "frontend_ms": 44.80000000074506,
+      "backend_ms": 21
+    },
+    {
+      "frontend_ms": 38.69999999925494,
+      "backend_ms": 20
+    },
+    {
+      "frontend_ms": 40,
+      "backend_ms": 17
+    },
+    {
+      "frontend_ms": 40.700000000186265,
+      "backend_ms": 21
+    },
+    {
+      "frontend_ms": 39.59999999962747,
+      "backend_ms": 17
+    },
+    {
+      "frontend_ms": 47.299999999813735,
+      "backend_ms": 25
+    },
+    {
+      "frontend_ms": 39.799999999813735,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 37.90000000037253,
+      "backend_ms": 19
+    },
+    {
+      "frontend_ms": 41.09999999962747,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 36.700000000186265,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 41.299999999813735,
+      "backend_ms": 22
+    },
+    {
+      "frontend_ms": 37.40000000037253,
+      "backend_ms": 17
+    },
+    {
+      "frontend_ms": 38.59999999962747,
+      "backend_ms": 19
+    },
+    {
+      "frontend_ms": 37,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 35.5,
+      "backend_ms": 17
+    },
+    {
+      "frontend_ms": 36.5,
+      "backend_ms": 15
+    },
+    {
+      "frontend_ms": 40.700000000186265,
+      "backend_ms": 20
+    },
+    {
+      "frontend_ms": 40.10000000055879,
+      "backend_ms": 22
+    },
+    {
+      "frontend_ms": 36.19999999925494,
+      "backend_ms": 18
+    },
+    {
+      "frontend_ms": 38.60000000055879,
+      "backend_ms": 18
+    }
+  ]
+}
