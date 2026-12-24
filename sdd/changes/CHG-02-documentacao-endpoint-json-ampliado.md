@@ -54,10 +54,10 @@ Permitir que o apresentador clique no endpoint do Raio-X para entender seu contr
 
 - [x] **T-41:** criar CHG-02 e sincronizar guia, Spec, Plan, Contracts e Tasks, marcando este incremento como pendente.
 - [x] **T-42:** obter aprovação explícita deste incremento antes de qualquer código de aplicação/teste da função.
-- [ ] **T-43:** documentar operações no OpenAPI, seus schemas/regras e identificadores estáveis; verificar compatibilidade 3.0.3. Depende de T-42. Commit `feat(api): documente regras e contratos das operacoes`.
-- [ ] **T-44:** implementar endpoint clicável, resolução de operação e modal documental acessível, relativo ao proxy e estável para histórico. Depende de T-43. Commit `feat(ui): abra a documentacao do endpoint selecionado`.
-- [ ] **T-45:** implementar botões e modal de JSON ampliado com snapshot integral, layout responsivo e fechamento/foco. Depende de T-42. Commit `feat(ui): amplie request e response do raio x`.
-- [ ] **T-46:** verificar os dez critérios BDD, OpenAPI, jornadas existentes e inspeção visual; registrar resultados reais e limites do Colab. Depende de T-43/T-44/T-45. Commit `test(sdd): valide documentacao contextual e json ampliado`.
+- [x] **T-43:** documentar operações no OpenAPI, seus schemas/regras e identificadores estáveis; verificar compatibilidade 3.0.3. Depende de T-42. Commit `feat(api): documente regras e contratos das operacoes`.
+- [x] **T-44:** implementar endpoint clicável, resolução de operação e modal documental acessível, relativo ao proxy e estável para histórico. Depende de T-43. Commit `feat(ui): abra a documentacao do endpoint selecionado`.
+- [x] **T-45:** implementar botões e modal de JSON ampliado com snapshot integral, layout responsivo e fechamento/foco. Depende de T-42. Commit `feat(ui): amplie request e response do raio x`.
+- [x] **T-46:** verificar os dez critérios BDD, OpenAPI, jornadas existentes e inspeção visual; registrar resultados reais e limites do Colab. Depende de T-43/T-44/T-45. Commit `test(sdd): valide documentacao contextual e json ampliado`.
 - [ ] **T-47:** atualizar evidências, conferir privacidade e publicar commits separados de documentação/implementação/testes no remoto autorizado. Depende de T-46; confirmação Colab real deve permanecer pendente se não executada. Commit documental inicial `docs(sdd): especifique documentacao contextual e json ampliado`.
 
 Rastreabilidade: RF-29 → CHG02-RF-01…04 → CA-29 / CHG02-CA-01…04; RF-30 → CHG02-RF-05…07 → CA-30 / CHG02-CA-05…07. Critérios transversais CHG02-CA-08…10 cobrem RNF-03/05/09/10/11/14 e ambos os requisitos. Requisitos anteriores relacionados: RF-22/23/24/25/26/28. A aprovação acima autoriza a implementação; resultados devem ser registrados separadamente.

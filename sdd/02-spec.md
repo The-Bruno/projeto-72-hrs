@@ -58,8 +58,8 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-26 | Notebook Colab enxuto executa instalação, SQLite/Drive, servidor thread 8000 e abertura; opcionais túnel e testes; página inline e fetch relativo. | CA-26 |
 | RF-27 | Governança liga cada decisão a EV-01…EV-06; estado pendente permanece visível na documentação até prova real e “De acordo”. | CA-27 |
 | RF-28 | Cada critério e ramo de política tem teste BDD rastreável; fluxos e identidade visual têm verificação renderizada adicional. | CA-28 |
-| RF-29 (proposto) | Endpoint do Raio-X clicável abre documentação contextual por método/template: finalidade, parâmetros, schemas, respostas e regras; distinguir política demo de decisão real e oferecer atalho para operação no OpenAPI, sem reexecutar ações. | CA-29; CHG02-CA-01…04/08…10 |
-| RF-30 (proposto) | Botões Ampliar Request/Response abrem modal quase em tela inteira com JSON integral e snapshot da chamada atual ou histórica, leitura acessível e quebra visual de linhas; rolagem vertical apenas quando o conteúdo exceder a área útil. | CA-30; CHG02-CA-05…10 |
+| RF-29 (CHG-02 aprovado) | Endpoint do Raio-X clicável abre documentação contextual por método/template: finalidade, parâmetros, schemas, respostas e regras; distinguir política demo de decisão real e oferecer atalho para operação no OpenAPI, sem reexecutar ações. | CA-29; CHG02-CA-01…04/08…10 |
+| RF-30 (CHG-02 aprovado) | Botões Ampliar Request/Response abrem modal quase em tela inteira com JSON integral e snapshot da chamada atual ou histórica, leitura acessível e quebra visual de linhas; rolagem vertical apenas quando o conteúdo exceder a área útil. | CA-30; CHG02-CA-05…10 |
 
 ## 4. Modalidades, elegibilidade e decisão
 
@@ -160,9 +160,9 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-28 — Rastreabilidade de teste.** Dados todos os RF/RNF/CA aprovados; Quando executar a suíte; Então cada CA tem teste(s) identificado(s), ramificações são parametrizadas para sete produtos/três perfis e casos negativos/fronteiras, e verificação visual é registrada separadamente sem substituir asserções de negócio por screenshots.
 
-**CA-29 — Documentação contextual (proposto).** Dada uma chamada interna ou externa real selecionada no Raio-X ou histórico; Quando acionar seu endpoint; Então abrir documentação da mesma operação com contratos e regras aplicáveis, distinguir a decisão capturada e permitir acesso ao OpenAPI correspondente sem executar a operação. Tratar ausência/falha do schema, templates, teclado, conteúdo inerte e proxy conforme CHG02-CA-01…04/08…10.
+**CA-29 — Documentação contextual (CHG-02 aprovado).** Dada uma chamada interna ou externa real selecionada no Raio-X ou histórico; Quando acionar seu endpoint; Então abrir documentação da mesma operação com contratos e regras aplicáveis, distinguir a decisão capturada e permitir acesso ao OpenAPI correspondente sem executar a operação. Tratar ausência/falha do schema, templates, teclado, conteúdo inerte e proxy conforme CHG02-CA-01…04/08…10.
 
-**CA-30 — JSON ampliado (proposto).** Dado Request ou Response de uma chamada selecionada, inclusive erro e conteúdo extenso; Quando ampliar; Então exibir todos os campos e valores em modal responsivo quase em tela inteira, com contexto, foco/fechamento acessíveis, quebra visual de linhas e snapshot estável, permitindo alcançar o último campo por rolagem quando necessário. Verificar CHG02-CA-05…10; não prometer ausência de rolagem para JSON arbitrariamente grande.
+**CA-30 — JSON ampliado (CHG-02 aprovado).** Dado Request ou Response de uma chamada selecionada, inclusive erro e conteúdo extenso; Quando ampliar; Então exibir todos os campos e valores em modal responsivo quase em tela inteira, com contexto, foco/fechamento acessíveis, quebra visual de linhas e snapshot estável, permitindo alcançar o último campo por rolagem quando necessário. Verificar CHG02-CA-05…10; não prometer ausência de rolagem para JSON arbitrariamente grande.
 
 ## 8. Condições para aprovação
 

@@ -16,10 +16,10 @@
 
 - [x] T-41 — Proposta e documentos-base sincronizados.
 - [x] T-42 — Aprovação explícita do CHG-02 em 24/12/2026: “Sim, aprovo”.
-- [ ] T-43 — Metadados e contratos documentais no OpenAPI.
-- [ ] T-44 — Documentação contextual no endpoint.
-- [ ] T-45 — Request/Response ampliados.
-- [ ] T-46 — BDD, regressão e inspeção visual.
+- [x] T-43 — Metadados e contratos documentais no OpenAPI.
+- [x] T-44 — Documentação contextual no endpoint.
+- [x] T-45 — Request/Response ampliados.
+- [x] T-46 — BDD, regressão e inspeção visual.
 - [ ] T-47 — Evidências e publicação separada.
 
 Mapa incremental: RF-29 → CA-29 / CHG02-CA-01…04/08…10 → T-43/T-44/T-46; RF-30 → CA-30 / CHG02-CA-05…10 → T-45/T-46. T-41/42/47 cobrem documentação, gate e entrega de ambos. Os checkboxes anteriores não certificam este incremento.

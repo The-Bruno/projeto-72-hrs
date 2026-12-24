@@ -1,5 +1,9 @@
 # Evidências de execução — 24/12/2026
 
+## CHG-02 — atualização local aprovada
+
+Endpoint clicável com documentação contextual e regras, além de Request/Response ampliados, implementados após aprovação explícita do usuário. Regressão completa: **63 testes aprovados, zero falhas/pulos**. OpenAPI 3.0.3 validado; teclado, snapshots históricos, conteúdo inerte e quatro resoluções verificados. [Relatório CHG-02](chg02.md). A execução deste incremento no Colab real permanece pendente; os 54 testes Colab registrados abaixo pertencem à versão base. A Constituição não foi alterada.
+
 ## Atualização da implementação e validação integrada
 
 O bloqueio do perfil padrão foi resolvido por **execução elevada aprovada no aplicativo**, sem mudar a política global. O perfil continua `workspace-write`, com entradas explícitas de leitura para `.git`, rede restrita e `approvals_reviewer=auto_review`. O teste padrão retornou acesso negado em `.git` e falha de DNS; a mesma verificação elevada comprovou escrita e acesso ao repositório. PyPI, jsDelivr e os downloads oficiais do Chromium funcionaram nessa execução.
