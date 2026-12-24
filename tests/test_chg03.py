@@ -19,7 +19,8 @@ class RedesignBrowser(unittest.TestCase):
         self.page.set_viewport_size({'width':1585,'height':992})
         self.page.evaluate('document.fonts.ready')
         self.page.wait_for_function("state.flowMode==='LOCAL'")
-        targets={'.workspace-header':(0,0,1585,60),'.simulator':(20,78,369,866),'.xray':(400,78,789,866),'#flow':(1201,78,365,866),'#phone':(58,145,301,624)}
+        # CHG-04 replaces only the column order; theme/geometry checks remain.
+        targets={'.workspace-header':(0,0,1585,60),'.simulator':(20,78,369,866),'#flow':(400,78,365,866),'.xray':(777,78,789,866),'#phone':(58,145,301,624)}
         measured={}
         for selector,expected in targets.items():
             box=self.page.locator(selector).bounding_box();measured[selector]=box
@@ -61,16 +62,19 @@ class RedesignBrowser(unittest.TestCase):
     def test_chg03_ca04_ca06_real_timeline_and_states(self):
         self.page.wait_for_function("state.flowMode==='LOCAL'")
         self.assertEqual(self.page.locator('.flow-block.active').count(),3)
-        self.assertEqual(self.page.locator('.flow-block[data-status=NAO_APLICAVEL]').count(),5)
-        self.assertEqual(self.page.locator('.flow-dot').count(),8)
+        # CHG-04 removes the five nonparticipant placeholders explicitly.
+        self.assertEqual(self.page.locator('.flow-block[data-status=NAO_APLICAVEL]').count(),0)
+        self.assertEqual(self.page.locator('.flow-dot').count(),3)
         self.assertEqual(self.page.locator('#flow-context-title').inner_text(),'Interação local')
         self.call('api/v1/consentimentos/open-finance/ACC-01','POST',{'autorizar':True,'versao_esperada':0})
         result=self.call('api/v1/capacidades/painel-dividas/ACC-01?consumidor=APP_PF_BANESTES')
         self.assertEqual(result['status'],200)
+        self.page.locator('#flow-blocks').get_by_text('Camada Semântica · Gold',exact=True).wait_for()
         self.assertGreaterEqual(self.page.locator('.flow-block.active').count(),6)
         self.assertIn('contratos',self.page.locator('#stack-data').inner_text())
         denied=self.call('api/v1/emprestimos/simular','POST',{'conta_id':'ACC-01','modalidade':'CREDITO_PESSOAL','valor_brl':1000,'prazo_meses':12})
         self.assertEqual(denied['status'],403)
+        self.page.locator('#flow-blocks .flow-block.blocked .flow-label').filter(has_text='Vulnerabilidade').wait_for()
         self.assertGreater(self.page.locator('.flow-block.blocked').count(),0)
         self.assertIn('Bloqueado',self.page.locator('.flow-block.blocked').first.inner_text())
         self.assertEqual(self.page.locator('#http-status').inner_text(),'403 NEGADO')

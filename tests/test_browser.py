@@ -34,6 +34,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.goto(self.url);self.page.get_by_role('button',name='Trocar',exact=True).wait_for()
         self.page.wait_for_function('state.accounts.length === 3')
         self.page.wait_for_function('state.rules !== null')
+        self.page.locator('#flow-blocks').get_by_text('Login Banestes',exact=True).wait_for()
 
     def stop_server(self):
         self.server.should_exit=True;self.thread.join(5)
@@ -84,6 +85,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.get_by_role('button',name='Autorizar e continuar').click()
         self.page.get_by_text('Contratos consolidados',exact=True).wait_for()
         self.assertTrue(self.page.locator('#flow').is_visible())
+        self.page.locator('#flow-blocks').get_by_text('Camada Semântica · Gold',exact=True).wait_for()
         self.assertIn('Gold',self.page.locator('#flow-blocks').inner_text())
         self.assertIn('API INTERNA',self.page.locator('#origin').inner_text())
         self.assertIn('arquitetura_dados',self.page.locator('#response-json').inner_text())
@@ -174,7 +176,9 @@ class BrowserAcceptance(unittest.TestCase):
             self.page.get_by_role('button',name=button,exact=True).click()
             self.page.wait_for_function('(scene)=>state.screen === scene',arg=scene)
             self.assertTrue(self.page.locator('#flow').is_visible())
-            self.assertIn('Não aplicável',self.page.locator('#flow-blocks').inner_text())
+            self.page.locator('#flow-blocks').get_by_text('Interface atualizada',exact=True).wait_for()
+            self.assertEqual(self.page.locator('#flow-blocks .flow-block').count(),3)
+            self.assertNotIn('Não aplicável',self.page.locator('#flow-blocks').inner_text())
             self.assertEqual(self.page.locator('#response-json').inner_text(),previous)
         self.assertEqual(self.page.evaluate('state.history.length'),history)
         with self.app.state.store.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM audit_evidencias').fetchone()[0],proofs)
@@ -183,6 +187,7 @@ class BrowserAcceptance(unittest.TestCase):
         """Dada uma escolha local seguida de API interna, então distinguir seus caminhos."""
         self.page.get_by_role('button',name='Entrar',exact=True).click()
         self.page.locator('input[name=CREDITO_PESSOAL]').check()
+        self.page.locator('#flow-blocks').get_by_text('Alterar Crédito pessoal',exact=True).wait_for()
         self.assertIn('Alterar Crédito pessoal',self.page.locator('#flow-blocks').inner_text())
         self.assertIn('sem requisição HTTP',self.page.locator('#flow-correlation').inner_text())
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
@@ -190,6 +195,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.assertTrue(self.page.locator('#flow').is_visible())
         self.assertEqual(self.page.evaluate('state.flowMode'),'HTTP')
         self.assertIn('API INTERNA',self.page.locator('#origin').inner_text())
+        self.page.locator('#flow-blocks').get_by_text('Auditoria · 5 anos',exact=True).wait_for()
         self.assertIn('Auditoria',self.page.locator('#flow-blocks').inner_text())
         self.page.locator('.tools summary').click()
         self.page.get_by_role('button',name='Regras do Motor',exact=True).click()
@@ -204,6 +210,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.assertFalse(self.page.locator('#flow').is_visible())
         self.page.get_by_role('button',name='Home — Área de Trabalho',exact=True).click()
         self.assertTrue(self.page.locator('#flow').is_visible())
+        self.page.locator('#flow-blocks').get_by_text('Área de Trabalho',exact=True).wait_for()
         self.assertIn('Área de Trabalho',self.page.locator('#flow-blocks').inner_text())
 
     def test_visual_responsive_and_json_escaping(self):
