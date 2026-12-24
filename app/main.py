@@ -467,7 +467,8 @@ def create_app(db_path=None, mode='DEMONSTRACAO', clock=None, backup_path=None):
                     if len(non_null)==1:value.update(non_null[0])
                     else:value['anyOf']=non_null
             return value
-        app.openapi_schema=convert(schema)
+        from app.api_documentation import enrich_openapi
+        app.openapi_schema=enrich_openapi(convert(schema),app.routes)
         return app.openapi_schema
     app.openapi=openapi_30
     return app
