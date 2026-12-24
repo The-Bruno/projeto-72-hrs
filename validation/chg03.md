@@ -49,4 +49,4 @@ Não houve alteração de regras, seeds, SQLite, contratos de negócio ou OpenAP
 
 Este incremento foi validado **localmente** e sob prefixo simulado de proxy; a confirmação desta versão no Colab real permanece pendente. Os resultados históricos do Colab no relatório principal pertencem à versão anterior. Para carregar a atualização: abrir o notebook do repositório, reiniciar a sessão de execução e executar as quatro células principais; conferir o commit impresso na primeira e abrir a janela na quarta. Drive real e evidências EV-01…EV-06 continuam pendentes. Não se declara aceite de áreas ou conformidade de produção.
 
-Publicação: commits documentais, implementação visual e testes separados; confirmação do push será registrada após a operação remota.
+Publicação confirmada em 24/12/2026: push normal de `02399c5` até `ab3b954` em `origin/main`, remoto `https://github.com/jorgyan-lab/desafio-72-hrs-v2.git`. SDD: `c24549f` e `5f26e33`; implementação visual: `9023cb4`; testes: `0152b83`; evidências: `ab3b954`. Nenhum arquivo privado ou banco foi publicado. Este registro de confirmação é documental e não altera o código testado.

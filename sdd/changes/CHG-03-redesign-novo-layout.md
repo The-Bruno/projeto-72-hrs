@@ -1,6 +1,6 @@
 # CHG-03 — Redesign conforme novo-layout.png
 
-Data: 24/12/2026 · Estado: **aprovado e implementado; 68 testes aprovados localmente; publicação em preparação**.
+Data: 24/12/2026 · Estado: **aprovado e implementado; 68 testes aprovados localmente; push para main confirmado em 24/12/2026**.
 
 Aprovação registrada em 24/12/2026: “sim, aprovo”, em resposta à apresentação do CHG-03. Autoriza T-50…T-54. T-49 concluída antes de qualquer alteração da aplicação.
 
@@ -69,7 +69,7 @@ O fluxo continua visível inicialmente. Interações locais mostram App bancári
 | T-51 | Aplicar tema ao Raio-X, stack, histórico e timeline dinâmica; remover conector antigo com segurança. Depende de T-50. | [x] Concluído |
 | T-52 | Integrar documentação/JSON ampliado, teclado, responsividade e assets inline. Depende de T-50/T-51. | [x] Concluído |
 | T-53 | Executar BDD incremental, regressão e comparação renderizada nas cinco resoluções; corrigir diferenças. Depende de T-52. | [x] Concluído |
-| T-54 | Registrar resultados reais e limites, revisar privacidade e publicar commits documentais/visuais/testes separados no remoto já autorizado. Depende de T-53. | [ ] Pendente |
+| T-54 | Registrar resultados reais e limites, revisar privacidade e publicar commits documentais/visuais/testes separados no remoto já autorizado. Depende de T-53. | [x] Concluído; push confirmado |
 
 Commits previstos: `docs(sdd): especifique o redesign conforme a nova referencia`, `style(ui): reproduza o novo layout Banestes`, `test(sdd): valide o redesign e preserve as jornadas`. O gate de aprovação foi atendido pela mensagem explícita “sim, aprovo”; implementação autorizada.
 
