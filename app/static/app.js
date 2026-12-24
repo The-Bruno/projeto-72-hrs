@@ -18,7 +18,10 @@ const callout=(text,kind='')=>`<div class="callout ${kind}">${esc(text)}</div>`;
 
 function toast(text,phone=false){const el=$(phone?'#phone-toast':'#global-toast');el.textContent=text;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),5500);}
 function highlight(value){const raw=esc(JSON.stringify(value,null,2));return raw.replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b|\b(true|false|null)\b/g,(match,string,key,number,bool)=>string?`<span class="${key?'json-key':'json-string'}">${string}</span>${key||''}`:number?`<span class="json-number">${number}</span>`:`<span class="json-bool">${bool}</span>`);}
+let selectedHTTP=null,inspectionSnapshot=null,inspectorReturnFocus=null,documentationPromise=null;
 function showHTTP(path,method,request,response,status,elapsed){
+  selectedHTTP=JSON.parse(JSON.stringify({path,method,request,response,status,elapsed}));
+  $('#endpoint-path').disabled=false;$$('[data-expand-json]').forEach(b=>b.disabled=false);
   $('#method').textContent=method;$('#endpoint-path').textContent=path;$('#http-status').textContent=`${status} ${status<400?'OK':'NEGADO'}`;$('#http-status').classList.toggle('error',status>=400);$('#duration').textContent=`${Math.round(elapsed)} ms`;
   $('#request-json').innerHTML=highlight(request||{});$('#response-json').innerHTML=highlight(response);
   const external=response.meta?.origem_api?.startsWith('EXTERNA');$('#origin').textContent=external?`API EXTERNA · ${response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
@@ -29,6 +32,98 @@ function showHTTP(path,method,request,response,status,elapsed){
   $('#retention').textContent=response.auditoria?.registrada?'◷ Retenção de 5 anos':'Chamada técnica';
 }
 function remember(item){const key=[item.response.meta?.correlation_id,item.path,item.method].join('|');if(state.historyKeys.has(key))return;state.historyKeys.add(key);state.history.unshift(item);state.history=state.history.slice(0,200);$('#history-count').textContent=`${state.history.length} chamadas`;$('#history-list').innerHTML=state.history.map((h,i)=>`<li><button data-history="${i}">${h.status} · ${esc(h.method)} ${esc(h.path)} ${h.response.meta?.origem_api?.startsWith('EXTERNA')?'↗ EXTERNA':''}</button></li>`).join('');}
+
+// A visualização captura a chamada selecionada e nunca reexecuta sua operação.
+function closeInspector(){if($('#inspector-dialog').open)$('#inspector-dialog').close();}
+function beginInspection(kind,opener){
+  if(!selectedHTTP)return null;
+  if($('#tool-dialog').open)$('#tool-dialog').close();
+  closeInspector();
+  inspectorReturnFocus=opener||document.activeElement;
+  const snapshot=JSON.parse(JSON.stringify(selectedHTTP));inspectionSnapshot=snapshot;
+  const dialog=$('#inspector-dialog');dialog.dataset.kind=kind;
+  $('#inspector-title').textContent=kind==='documentation'?'Documentação da API':`${kind==='request'?'Request':'Response'} completo`;
+  const meta=snapshot.response?.meta||{};
+  $('#inspector-context').textContent=`${snapshot.method} ${snapshot.path} · HTTP ${snapshot.status} · ${meta.origem_api||'Origem não informada'} · Correlação ${meta.correlation_id||'não informada'}`;
+  $('#inspector-content').textContent='Carregando documentação…';
+  dialog.showModal();$('#close-inspector').focus();
+  return snapshot;
+}
+function openJSON(kind,opener){
+  const snapshot=beginInspection(kind,opener);if(!snapshot)return;
+  const noBody=kind==='request'&&(snapshot.request===null||snapshot.request===undefined);
+  $('#inspector-content').innerHTML=(noBody?'<p class="inspector-note">Esta chamada não enviou corpo JSON. Parâmetros de consulta permanecem no endpoint acima.</p>':'')+`<pre class="inspector-json" tabindex="0">${highlight(noBody?null:snapshot[kind])}</pre>`;
+}
+async function loadDocumentation(){
+  if(!documentationPromise)documentationPromise=(async()=>{
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+    try{const response=await fetch(new URL('openapi.json',new URL('.',location.href)),{signal:controller.signal,cache:'no-store'});
+      if(!response.ok)throw new Error('Schema indisponível');
+      const schema=await response.json();if(!schema.paths)throw new Error('Schema inválido');return schema;
+    }finally{clearTimeout(timeout);}
+  })().catch(error=>{documentationPromise=null;throw error;});
+  return documentationPromise;
+}
+function findDocumentedOperation(schema,path,method){
+  const pathname=new URL(path,location.origin).pathname;
+  const candidates=Object.keys(schema.paths||{}).sort((a,b)=>{
+    const dynamic=p=>p.split('/').filter(s=>/^\{[^}]+\}$/.test(s)).length;
+    return dynamic(a)-dynamic(b)||b.length-a.length;
+  });
+  for(const template of candidates){
+    const actual=pathname.split('/'),parts=template.split('/');
+    if(parts.length!==actual.length)continue;
+    if(!parts.every((part,i)=>/^\{[^}]+\}$/.test(part)?actual[i].length>0:part===actual[i]))continue;
+    const item=schema.paths[template],operation=item[method.toLowerCase()];
+    if(operation)return {template,operation,parameters:[...(item.parameters||[]),...(operation.parameters||[])]};
+  }
+  return null;
+}
+function schemaHTML(input,document,seen=[],depth=0){
+  if(!input||typeof input!=='object')return '<p>Schema não informado.</p>';
+  if(depth>24)return '<p>Estrutura aninhada: consulte a definição completa no OpenAPI.</p>';
+  let schema=input;
+  if(schema.$ref){
+    const prefix='#/components/schemas/';
+    if(!schema.$ref.startsWith(prefix))return '<p>Referência externa não carregada.</p>';
+    const name=schema.$ref.slice(prefix.length).replace(/~1/g,'/').replace(/~0/g,'~');
+    if(seen.includes(name))return `<p>Referência recursiva: <code>${esc(name)}</code></p>`;
+    const definitions=document.components?.schemas||{};
+    if(!Object.hasOwn(definitions,name))return `<p>Definição indisponível: ${esc(name)}</p>`;
+    return schemaHTML({...definitions[name],...Object.fromEntries(Object.entries(schema).filter(([key])=>key!=='$ref'))},document,[...seen,name],depth+1);
+  }
+  const restrictions=['enum','format','pattern','minimum','maximum','exclusiveMinimum','exclusiveMaximum','multipleOf','minLength','maxLength','minItems','maxItems','default','nullable','additionalProperties'];
+  let result=`<p class="schema-type"><strong>${esc(schema.type||'objeto / composição')}</strong>${schema.title?' · '+esc(schema.title):''}</p>`;
+  if(schema.description)result+=`<p>${esc(schema.description)}</p>`;
+  result+=restrictions.filter(key=>schema[key]!==undefined&&typeof schema[key]!=='object').map(key=>`<span class="schema-constraint">${esc(key)}: ${esc(JSON.stringify(schema[key]))}</span>`).join('');
+  if(schema.enum)result+=`<p>Valores aceitos: <code>${esc(JSON.stringify(schema.enum))}</code></p>`;
+  for(const composition of ['allOf','anyOf','oneOf'])if(schema[composition])result+=`<div class="schema-nesting"><strong>${composition}</strong>${schema[composition].map(value=>schemaHTML(value,document,seen,depth+1)).join('')}</div>`;
+  for(const [name,value] of Object.entries(schema.properties||{}))result+=`<details class="schema-field" ${depth<2?'open':''}><summary><code>${esc(name)}</code> <small>${schema.required?.includes(name)?'obrigatório':'opcional'}</small></summary>${schemaHTML(value,document,seen,depth+1)}</details>`;
+  if(schema.items)result+=`<details class="schema-field"><summary>Itens da lista</summary>${schemaHTML(schema.items,document,seen,depth+1)}</details>`;
+  if(schema.additionalProperties&&typeof schema.additionalProperties==='object')result+=`<details class="schema-field"><summary>Valores do mapa</summary>${schemaHTML(schema.additionalProperties,document,seen,depth+1)}</details>`;
+  return result;
+}
+function mediaHTML(content,schema){return Object.entries(content||{}).map(([type,media])=>`<h4>${esc(type)}</h4>${schemaHTML(media.schema,schema)}`).join('')||'<p>Sem corpo documentado.</p>';}
+async function openEndpointDocumentation(opener,retrySnapshot=null){
+  const snapshot=retrySnapshot||beginInspection('documentation',opener);if(!snapshot)return;
+  $('#inspector-content').textContent='Carregando documentação…';
+  try{
+    const schema=await loadDocumentation();
+    if(inspectionSnapshot!==snapshot||!$('#inspector-dialog').open)return;
+    const found=findDocumentedOperation(schema,snapshot.path,snapshot.method);
+    if(!found)throw new Error('Operação não encontrada');
+    const {template,operation,parameters}=found,metadata=operation['x-demo']||{};
+    const swagger=new URL('docs',new URL('.',location.href));
+    swagger.hash=`/${encodeURIComponent(operation.tags?.[0]||'default')}/${encodeURIComponent(operation.operationId)}`;
+    const decisions={motor_decisao:snapshot.response?.motor_decisao||{aplicavel:false},arquitetura_dados:snapshot.response?.arquitetura_dados||{aplicavel:false},auditoria:snapshot.response?.auditoria||{aplicavel:false}};
+    $('#inspector-title').textContent=operation.summary||'Documentação da API';
+    $('#inspector-content').innerHTML=`<section class="api-doc-intro"><p><strong>${esc(snapshot.method)} ${esc(template)}</strong></p><p>${esc(metadata.origem_api||snapshot.response?.meta?.origem_api||'Simulação')}</p><p class="doc-description">${esc(operation.description||'Finalidade não informada.')}</p><a href="${esc(swagger.href)}" target="_blank" rel="noopener">Abrir no OpenAPI ↗</a></section><section class="api-doc-section"><h3>Parâmetros</h3>${parameters.length?parameters.map(p=>`<details class="schema-field"><summary><code>${esc(p.name)}</code> · ${esc(p.in)} · ${p.required?'obrigatório':'opcional'}</summary><p>${esc(p.description||'')}</p>${schemaHTML(p.schema,schema)}</details>`).join(''):'<p>Sem parâmetros documentados.</p>'}</section><section class="api-doc-section"><h3>Request esperado</h3>${operation.requestBody?`<p>Corpo ${operation.requestBody.required?'obrigatório':'opcional'}</p>${mediaHTML(operation.requestBody.content,schema)}`:'<p>Esta operação não espera corpo JSON.</p>'}</section><section class="api-doc-section"><h3>Respostas e status HTTP</h3>${Object.entries(operation.responses||{}).map(([status,r])=>`<details class="schema-field"><summary>HTTP ${esc(status)} · ${esc(r.description||'')}</summary>${mediaHTML(r.content,schema)}</details>`).join('')}</section><section class="api-doc-section"><h3>Regras aplicáveis</h3><p>Regras do protótipo com dados fictícios. Consulte a versão capturada no resultado desta chamada.</p>${(metadata.regras_aplicaveis||[]).map(rule=>`<article class="documented-rule"><strong>${esc(rule.chave)}</strong><p>${esc(rule.descricao)}</p><small>${esc(rule.referencia)}</small></article>`).join('')||'<p>Nenhum nó de decisão de crédito é aplicável a esta consulta técnica.</p>'}<p>${esc(metadata.auditoria||'Consulte a auditoria retornada pela chamada.')}</p>${metadata.etapas_dados?.length?`<h4>Etapas dos dados</h4><ul>${metadata.etapas_dados.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}</section><section class="api-doc-section"><h3>Resultado desta chamada</h3><p>Snapshot da resposta selecionada, inclusive versões e motivos retornados. Não houve nova avaliação.</p><pre class="inspector-json" tabindex="0">${highlight(decisions)}</pre></section>`;
+  }catch(error){
+    if(inspectionSnapshot!==snapshot||!$('#inspector-dialog').open)return;
+    $('#inspector-title').textContent='Documentação indisponível';
+    $('#inspector-content').innerHTML='<p role="status">Não foi possível carregar ou localizar o contrato desta operação.</p><button class="secondary" data-retry-doc>Tentar novamente</button><p><a href="docs" target="_blank" rel="noopener">Abrir documentação geral OpenAPI ↗</a></p>';
+  }
+}
 function setFlow(value){state.flow=value;$('#flow').hidden=!value;$('.workspace').classList.toggle('with-flow',value);requestAnimationFrame(drawConnector);}
 const screenTitles={login:'Login Banestes',desktop:'Área de Trabalho',accounts:'Seleção de conta',preferences:'Preferências de Ofertas',preferenceConfirmation:'Confirmação de preferências',home:'Home Banestes',menu:'Menu Banestes',loans:'Empréstimos',openFinance:'Consentimento Open Finance',debts:'Painel de Dívidas',credit:'Operação de crédito',simulation:'Simulação de crédito',denied:'Operação negada',success:'Operação concluída',contracts:'Contratos',installments:'Parcelas',pix:'Pix',recipient:'Destinatário Pix',payment:'Forma de pagamento',pixConfirm:'Confirmação Pix',notifications:'Notificações',sicoob:'Banco Sicoob'};
 function localFlow(action){
@@ -145,7 +240,10 @@ document.addEventListener('click',event=>{
  localFlow(action.slice(0,120)||'Interagir com o simulador');
 },{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button,a');if(!target)return;try{
- if(target.dataset.action&&actions[target.dataset.action]){await actions[target.dataset.action]();}
+ if(target.id==='endpoint-path'){await openEndpointDocumentation(target);}
+ else if(target.dataset.expandJson){openJSON(target.dataset.expandJson,target);}
+ else if(target.hasAttribute('data-retry-doc')){documentationPromise=null;await openEndpointDocumentation(null,inspectionSnapshot);}
+ else if(target.dataset.action&&actions[target.dataset.action]){await actions[target.dataset.action]();}
  else if(target.dataset.account){state.account=target.dataset.account;state.preferences=null;state.consent=null;state.debts=null;state.query=null;state.simulation=null;state.notices=[];state.externalMessage=null;state.pixContext=false;state.stack=[];go('login',false);}
  else if(target.dataset.product){await startLoan(target.dataset.product);}
  else if(target.dataset.installments){await loadInstallments(target.dataset.installments);}
@@ -160,6 +258,18 @@ document.addEventListener('submit',async event=>{const form=event.target;if(!for
 document.addEventListener('input',event=>{if(event.target.id==='menu-search'){const text=event.target.value.toLocaleLowerCase('pt-BR');$$('.menu-row').forEach(r=>r.hidden=!r.textContent.toLocaleLowerCase('pt-BR').includes(text));}});
 document.addEventListener('input',event=>{const field=event.target;if(field.matches('input,select,textarea')&&field.closest('#phone, #tool-dialog')){const label=field.labels?.[0]?.textContent.trim()||field.getAttribute('aria-label')||'campo do formulário';localFlow('Alterar '+label.slice(0,100));}});
 $('#android-back').onclick=back;$('#android-home').onclick=()=>{state.stack=[];go('desktop',false);};$('#android-multi').onclick=async()=>{if(state.screen==='sicoob'){if(state.lastBanestes==='debts')await openDebts();else go(state.lastBanestes||'login',false);}else go('sicoob',false);};$('#close-dialog').onclick=()=>$('#tool-dialog').close();$('#close-flow').onclick=()=>setFlow(false);window.addEventListener('resize',drawConnector);
+$('#close-inspector').onclick=closeInspector;
+$('#inspector-dialog').addEventListener('close',()=>{inspectionSnapshot=null;const focus=inspectorReturnFocus;inspectorReturnFocus=null;if(focus?.isConnected)focus.focus();});
+$('#inspector-dialog').addEventListener('cancel',()=>localFlow('Fechar visualização'));
+$('#inspector-dialog').addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const dialog=event.currentTarget;
+  const focusable=[...dialog.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if((event.shiftKey&&document.activeElement===first)||(!event.shiftKey&&document.activeElement===last)||!dialog.contains(document.activeElement)){
+    event.preventDefault();(event.shiftKey?last:first)?.focus();
+  }
+});
 async function boot(){render();try{const s=await api('api/v1/demo/estado','GET',null,null,true);if(!s.ok)return;state.session=s.data.sessao_id;state.revision=s.data.revisao_dados;await refreshAccounts();const rules=await api('api/v1/motor/regras');if(rules.ok)state.rules=rules.data;render();localFlow('Abertura do Login Banestes');}catch(error){console.error(error);}}
 let refreshing=false;setInterval(async()=>{const date=new Date();$('#phone-time').textContent=date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(state.screen!=='debts'||refreshing||state.busy)return;refreshing=true;try{const s=await api('api/v1/demo/estado','GET',null,null,true);if(s.ok&&s.data.revisao_dados!==state.revision)await openDebts();}finally{refreshing=false;}},1000);
 boot();
