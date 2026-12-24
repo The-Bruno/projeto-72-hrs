@@ -1,5 +1,10 @@
 # Evidências de execução — 24/12/2026
 
+
+## CHG-03 — redesign aprovado e validado localmente
+
+Cabeçalho azul Banestes, três painéis e timeline vertical implementados conforme a nova referência privada. **68 testes aprovados, zero falhas/pulos em 157,28s**, incluindo regressão CHG-01/02 e cinco testes incrementais. Geometria comparada em 1585×992 e renderizações inspecionadas em cinco resoluções. Fonte e ícones embutidos para Colab. [Relatório CHG-03](chg03.md). Confirmação desta versão no Colab real continua pendente; os testes Colab históricos abaixo são da base anterior. A Constituição está intacta.
+
 ## CHG-02 — atualização local aprovada
 
 Endpoint clicável com documentação contextual e regras, além de Request/Response ampliados, implementados após aprovação explícita do usuário. Regressão completa: **63 testes aprovados, zero falhas/pulos**. OpenAPI 3.0.3 validado; teclado, snapshots históricos, conteúdo inerte e quatro resoluções verificados. [Relatório CHG-02](chg02.md). A execução deste incremento no Colab real permanece pendente; os 54 testes Colab registrados abaixo pertencem à versão base. A Constituição não foi alterada.

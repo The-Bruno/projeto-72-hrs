@@ -2,7 +2,7 @@
 
 ## CHG-03 — redesign aprovado em 24/12/2026
 
-[Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48/49 concluídas; aprovação explícita “sim, aprovo” autoriza T-50…T-54.
+[Redesign conforme novo-layout.png](changes/CHG-03-redesign-novo-layout.md). A referência privada foi inspecionada em 1585×992. RF-31/CA-31 propõem cabeçalho azul, três painéis independentes e timeline vertical, preservando os incrementos anteriores. T-48…T-53 concluídas após aprovação explícita “sim, aprovo”; 68 testes aprovados. T-54 aguarda confirmação de publicação. Relatório: [CHG-03](../validation/chg03.md).
 
 | Tarefa | Ação e resultado verificável | Depende de | Rastreabilidade | Commit previsto |
 | --- | --- | --- | --- | --- |
@@ -16,10 +16,10 @@
 
 - [x] T-48 — Inspeção visual e proposta documental sincronizada.
 - [x] T-49 — Aprovação explícita em 24/12/2026: “sim, aprovo”.
-- [ ] T-50 — Cabeçalho, composição e simulador.
-- [ ] T-51 — Raio-X, stack, histórico e timeline.
-- [ ] T-52 — Modais, responsividade e acessibilidade.
-- [ ] T-53 — BDD, regressão e comparação visual.
+- [x] T-50 — Cabeçalho, composição e simulador.
+- [x] T-51 — Raio-X, stack, histórico e timeline.
+- [x] T-52 — Modais, responsividade e acessibilidade.
+- [x] T-53 — BDD, regressão e comparação visual.
 - [ ] T-54 — Evidências, privacidade e publicação.
 
 Mapa incremental: RF-31 → CA-31 / CHG03-CA-01…10 → T-50…T-53. RF-01/09 → T-50/T-53; RF-22/23 → T-51/T-53; RF-29/30 → T-52/T-53; RNF-01/03/09/10/11/14 → T-52…T-54. T-48/49/54 cobrem documentação, gate e entrega. A conclusão de incrementos anteriores não aprova nem valida o redesign.

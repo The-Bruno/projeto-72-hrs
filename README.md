@@ -6,6 +6,10 @@ Protótipo com dados 100% fictícios para apresentação das jornadas relacionad
 
 Abra o notebook e selecione **Ambiente de execução → Executar tudo**. As quatro células principais obtêm o repositório, instalam dependências, inicializam SQLite, sobem FastAPI e abrem a janela. É necessário autorizar a execução do notebook no Google. Persistência no Drive é opcional e exige autorização Google quando habilitada.
 
+Para carregar uma atualização em um notebook já aberto: reinicie a sessão de execução do Colab e execute novamente as quatro células principais, na ordem. A primeira célula atualiza `main` com `git pull --ff-only` e imprime o commit obtido; a quarta abre a página. Reiniciar evita conservar módulos Python e servidor de uma versão anterior. Selecione novamente a persistência Drive se a utilizar. Um túnel público, quando habilitado, precisa ser iniciado novamente e pode gerar outra URL.
+
+O redesign CHG-03 usa cabeçalho azul Banestes, três painéis e fluxo vertical. CSS, JavaScript, SVG, imagens autorizadas e a fonte Nunito ficam embutidos no HTML; o navegador não precisa baixar fontes ou assets adicionais para renderizar a interface.
+
 ## Execução local
 
 Requer Python 3.10 ou superior, Git e rede para instalar dependências:
