@@ -1,5 +1,7 @@
 # Especificação funcional e critérios de aceite
 
+Incremento aprovado em 24/12/2026: [CHG-01 — fluxo em todas as interações](changes/CHG-01-fluxo-em-todas-interacoes.md). Amplia RF-23/CA-23 para visibilidade inicial e interações locais/internas/externas; seis critérios adicionais no CHG. **Aprovado pelo usuário**; estes critérios complementam o escopo 1.0 abaixo.
+
 Versão 1.0 · Aprovado para implementação em 24/12/2026 · Dependências: [Constituição](01-constitution.md), [Plano](03-plan.md), [Contratos](04-contracts.md).
 
 ## 1. Escopo e atores

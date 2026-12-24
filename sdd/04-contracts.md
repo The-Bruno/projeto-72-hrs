@@ -1,5 +1,7 @@
 # Contratos REST e interoperabilidade
 
+Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Endpoints, schemas e envelope 1.0.0 permanecem iguais. A visualização de navegação local usa somente memória do navegador, sem chamadas HTTP, evidências regulatórias ou payloads externos inventados.
+
 Versão de contrato `1.0.0` · Aprovado para implementação em 24/12/2026 · Base interna `/api/v1`; provedores simulados `/external/*`.
 
 ## 1. Convenções de transporte e tipos
