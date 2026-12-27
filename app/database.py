@@ -1,0 +1,110 @@
+"""Dez tabelas, conexão fechada por operação e transações financeiras curtas."""
+import calendar
+import sqlite3
+import threading
+from contextlib import contextmanager, closing
+from datetime import datetime, timezone
+from pathlib import Path
+
+TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
+          'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat().replace('+00:00','Z')
+
+
+def one(db, sql, args=()):
+    result = db.execute(sql,args).fetchone()
+    return dict(result) if result else None
+
+
+def many(db, sql, args=()):
+    return [dict(r) for r in db.execute(sql,args)]
+
+
+def check_schema(db):
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    return tables == TABLES and db.execute('PRAGMA user_version').fetchone()[0] == 1
+
+
+class Database:
+    def __init__(self, path, backup_path=None):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True,exist_ok=True)
+        self.lock = threading.RLock()
+        self.backup_path = Path(backup_path) if backup_path else None
+        with self.connect() as db:
+            tables = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            if not tables:
+                db.executescript(Path(__file__).with_name('schema.sql').read_text(encoding='utf-8'))
+                self.seed(db)
+            elif not check_schema(db):
+                raise RuntimeError('Banco legado incompatível com BASICO_1. Não foi apagado nem migrado. Use um caminho novo ou a reconstrução local autorizada.')
+        if self.backup_path and self.backup_path.exists():
+            with closing(sqlite3.connect(f'{self.backup_path.resolve().as_uri()}?mode=ro',uri=True)) as db:
+                if not check_schema(db):
+                    raise RuntimeError('Backup legado incompatível. Escolha outro destino para BASICO_1.')
+
+    @contextmanager
+    def connect(self):
+        db = sqlite3.connect(self.path,timeout=5)
+        db.row_factory = sqlite3.Row
+        db.execute('PRAGMA foreign_keys=ON')
+        try:
+            yield db
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+    @contextmanager
+    def transaction(self):
+        with self.lock, self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            yield db
+
+    def seed(self, db):
+        db.execute("INSERT INTO enderecos VALUES(1,'Rua da Demonstração','0',NULL,'Bairro Fictício','Cidade Demo','ES','00000000',?)",(stamp(),))
+        db.executemany('INSERT INTO tipos_contas VALUES(?,?,?,?,?)',[(1,'CORRENTE','Conta corrente',0,0),(2,'POUPANCA','Poupança',0,1)])
+        db.execute("INSERT INTO agencias VALUES(1,1,'900','Agência demonstrativa','ATIVA',?)",(stamp(),))
+        for i,name in [(1,'Carlos Demo'),(2,'Mariana Demo'),(3,'Pedro Demo')]:
+            db.execute('INSERT INTO clientes VALUES(?,1,?,?,?,NULL,?,\'ATIVO\',?)',
+                       (i,name,f'{i:011}',f'cliente{i}@example.invalid','2000-01-01',stamp()))
+        for i,client,kind,balance in [(1,1,1,100000),(2,1,2,50000),(3,2,1,200000)]:
+            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,?,0,'ATIVA',?)",(i,client,kind,f'90000{i}-0',balance,stamp()))
+            opening = balance - (30000 if i == 1 else 0)
+            self.ledger(db,i,'DEPOSITO','CREDITO',opening,opening)
+            if i == 1:self.ledger(db,i,'EMPRESTIMO_CREDITO','CREDITO',30000,balance)
+        for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid')]:
+            db.execute("INSERT INTO chaves_pix VALUES(?,?,'EMAIL',?,1,?)",(i,account,email,stamp()))
+        db.executemany("INSERT INTO cartoes_credito VALUES(?,?,?,'VISA',?,?,'ATIVO',?)",[(1,1,'1001',300000,300000,stamp()),(2,3,'3003',500000,500000,stamp())])
+        today = datetime.now(timezone.utc).date()
+        for i,client,destination in [(1,1,1),(2,3,None)]:
+            db.execute("INSERT INTO emprestimos VALUES(?,?,?,30000,30000,0,3,10000,'APROVADO',?)",(i,client,destination,stamp()))
+            for n in range(1,4):
+                month = today.year*12+today.month-1+n
+                year,number = divmod(month,12);number+=1
+                due = today.replace(year=year,month=number,day=min(today.day,calendar.monthrange(year,number)[1]))
+                db.execute("INSERT INTO parcelas_emprestimo(id_emprestimo,numero_parcela,data_vencimento,valor_principal,valor_juros,valor_total,status_parcela) VALUES(?,?,?,10000,0,10000,'PENDENTE')",(i,n,due.isoformat()))
+
+    def ledger(self, db, account, operation, nature, value, balance, e2e=None, key=None):
+        cursor = db.execute("INSERT INTO transacoes(id_conta,tipo_operacao,natureza,valor,saldo_apos_operacao,codigo_e2e_pix,chave_pix_contraparte,descricao,status_transacao,ocorrida_em) VALUES(?,?,?,?,?,?,?,?, 'CONCLUIDA',?)",
+                            (account,operation,nature,value,balance,e2e,key,operation.replace('_',' ').capitalize()+' demonstrativo',stamp()))
+        return one(db,'SELECT * FROM transacoes WHERE id_transacao=?',(cursor.lastrowid,))
+
+    def reset(self):
+        with self.transaction() as db:
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','clientes','agencias','tipos_contas','enderecos']:
+                db.execute(f'DELETE FROM {table}')
+            self.seed(db)
+
+    def backup(self):
+        if not self.backup_path:return
+        self.backup_path.parent.mkdir(parents=True,exist_ok=True)
+        temporary = self.backup_path.with_suffix('.tmp')
+        with self.lock, self.connect() as source, closing(sqlite3.connect(temporary)) as target:
+            source.backup(target)
+        temporary.replace(self.backup_path)
