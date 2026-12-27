@@ -7,7 +7,26 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
-ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir','autorizacoes_servicos_externos','consentimentos_ofertas'}
+ALL_TABLES = TABLES | {
+    'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir',
+    'autorizacoes_servicos_externos','consentimentos_ofertas',
+    'obrigacoes_open_finance','carteira_scr','datalake_bronze_raw',
+    'datalake_silver_dividas','semantic_painel_dividas','evidencias_painel_dividas',
+}
+OPEN_FINANCE_SEED = [
+    (1, 1, 'SICOOB-FIN-001', 'SICOOB', 'OPERACAO_CREDITO', 'FINANCIAMENTO_VEICULOS_BENS', 1_200_000, 1_200_000, 0, 95_000, 14, '2027-07-01', 1),
+    (2, 1, 'SICOOB-CC-002', 'SICOOB', 'CARTAO_POS_PAGO', 'CARTAO_CREDITO', 180_000, 120_000, 60_000, 45_000, 4, '2027-07-01', 1),
+    (3, 1, 'SICOOB-CE-003', 'SICOOB', 'CHEQUE_ESPECIAL', 'CHEQUE_ESPECIAL', 80_000, 0, 80_000, 25_000, 0, '2027-07-01', 1),
+    (4, 2, 'SICOOB-CARTAO-201', 'SICOOB', 'CARTAO_POS_PAGO', 'CARTAO_CREDITO', 120_000, 120_000, 0, 40_000, 3, '2027-07-01', 1),
+    (5, 3, 'SICOOB-CARTAO-301', 'SICOOB', 'CARTAO_POS_PAGO', 'CARTAO_CREDITO', 32_000, 32_000, 0, 32_000, 1, '2027-07-01', 1),
+]
+SCR_SEED = [
+    (1, 1, 'SICOOB-FIN-001', 'SICOOB', 'OPERACAO_CREDITO', 'FINANCIAMENTO_VEICULOS_BENS', 1_295_000, 1_295_000, 0, 0, 95_000, 15, '2027-06-30', 1),
+    (2, 1, 'FINANCEIRA-CP-004', 'FINANCEIRA_ALPHA_DEMO', 'OPERACAO_CREDITO', 'CREDITO_PESSOAL', 150_000, 100_000, 50_000, 45, 25_000, 4, '2027-06-30', 1),
+    (3, 2, 'SICOOB-CARTAO-201', 'SICOOB', 'CARTAO_POS_PAGO', 'CARTAO_CREDITO', 160_000, 160_000, 0, 0, 40_000, 4, '2027-06-30', 1),
+    (4, 2, 'CONSORCIO-202', 'BANCO_PARCEIRO_DEMO', 'OUTROS_CREDITOS', 'FINANCIAMENTO_VEICULOS_BENS', 240_000, 240_000, 0, 0, 20_000, 12, '2027-06-30', 1),
+    (5, 3, 'SICOOB-CARTAO-301', 'SICOOB', 'CARTAO_POS_PAGO', 'CARTAO_CREDITO', 32_000, 32_000, 0, 0, 32_000, 1, '2027-06-30', 1),
+]
 MODALITIES = [
     (1, 'CONSIGNADO', 'Consignado', 'Desconto em folha ou benefício previdenciário', 1, 1),
     (2, 'EMPRESTIMO_CLT', 'Empréstimo CLT', 'Crédito consignado para trabalhadores CLT', 2, 1),
@@ -55,6 +74,7 @@ class Database:
                 db.executescript(schema)
                 self.ensure_columns(db)
                 self.seed_modalities(db)
+                self.seed_external_debts(db)
         if self.backup_path and self.backup_path.exists():
             with closing(sqlite3.connect(f'{self.backup_path.resolve().as_uri()}?mode=ro',uri=True)) as db:
                 if not check_schema(db):
@@ -90,6 +110,21 @@ class Database:
             'INSERT OR IGNORE INTO modalidades_emprestimo VALUES(?,?,?,?,?,?)',
             MODALITIES,
         )
+
+    def seed_external_debts(self, db):
+        existing_clients = {r[0] for r in db.execute('SELECT id_cliente FROM clientes')}
+        if not existing_clients:
+            return
+        if db.execute('SELECT COUNT(*) FROM obrigacoes_open_finance').fetchone()[0] == 0:
+            db.executemany(
+                'INSERT OR IGNORE INTO obrigacoes_open_finance VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [row for row in OPEN_FINANCE_SEED if row[1] in existing_clients],
+            )
+        if db.execute('SELECT COUNT(*) FROM carteira_scr').fetchone()[0] == 0:
+            db.executemany(
+                'INSERT OR IGNORE INTO carteira_scr VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [row for row in SCR_SEED if row[1] in existing_clients],
+            )
 
     def seed(self, db):
         now = datetime.now(timezone.utc)
@@ -129,6 +164,7 @@ class Database:
                 (3, 3, 2026, 380_000, 'BANESTES', 'A_RECEBER', '2026-07-31', opened),
             ],
         )
+        self.seed_external_debts(db)
 
         # O saldo parte do depósito e evolui pelos mesmos lançamentos do extrato.
         for account, client, kind, opening in [
@@ -179,7 +215,8 @@ class Database:
         with self.transaction() as db:
             db.execute('DROP TRIGGER IF EXISTS trg_autorizacoes_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_consentimentos_ofertas_no_delete')
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            db.execute('DROP TRIGGER IF EXISTS trg_evidencias_painel_no_delete')
+            for table in ['evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             db.executescript(schema)
             self.seed(db)

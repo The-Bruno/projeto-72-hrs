@@ -187,6 +187,106 @@ CREATE TABLE IF NOT EXISTS consentimentos_ofertas (
 CREATE INDEX IF NOT EXISTS idx_consentimentos_ofertas_cliente_tipo ON consentimentos_ofertas(id_cliente,tipo_oferta,id_consentimento DESC);
 CREATE TRIGGER IF NOT EXISTS trg_consentimentos_ofertas_no_update BEFORE UPDATE ON consentimentos_ofertas BEGIN SELECT RAISE(ABORT,'Registro de consentimento de oferta e imutavel (append-only).'); END;
 CREATE TRIGGER IF NOT EXISTS trg_consentimentos_ofertas_no_delete BEFORE DELETE ON consentimentos_ofertas BEGIN SELECT RAISE(ABORT,'Registro de consentimento de oferta e imutavel (append-only).'); END;
+CREATE TABLE IF NOT EXISTS obrigacoes_open_finance (
+  id_obrigacao_of INTEGER PRIMARY KEY CHECK (id_obrigacao_of > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  chave_contrato_canonica TEXT NOT NULL,
+  instituicao TEXT NOT NULL,
+  tipo_obrigacao TEXT NOT NULL CHECK (tipo_obrigacao IN ('OPERACAO_CREDITO','CARTAO_POS_PAGO','CHEQUE_ESPECIAL','OUTROS_CREDITOS')),
+  codigo_modalidade TEXT NOT NULL,
+  saldo_devedor_nominal INTEGER NOT NULL CHECK (typeof(saldo_devedor_nominal)='integer' AND saldo_devedor_nominal >= 0),
+  valor_vincendo INTEGER NOT NULL CHECK (typeof(valor_vincendo)='integer' AND valor_vincendo >= 0),
+  valor_vencido INTEGER NOT NULL CHECK (typeof(valor_vencido)='integer' AND valor_vencido >= 0),
+  parcela_mensal INTEGER NOT NULL CHECK (typeof(parcela_mensal)='integer' AND parcela_mensal >= 0),
+  parcelas_vincendas INTEGER NOT NULL CHECK (parcelas_vincendas >= 0),
+  data_posicao TEXT NOT NULL,
+  ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS carteira_scr (
+  id_registro_scr INTEGER PRIMARY KEY CHECK (id_registro_scr > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  chave_contrato_canonica TEXT NOT NULL,
+  instituicao TEXT NOT NULL,
+  tipo_obrigacao TEXT NOT NULL CHECK (tipo_obrigacao IN ('OPERACAO_CREDITO','CARTAO_POS_PAGO','CHEQUE_ESPECIAL','OUTROS_CREDITOS')),
+  codigo_modalidade TEXT NOT NULL,
+  saldo_devedor_nominal INTEGER NOT NULL CHECK (typeof(saldo_devedor_nominal)='integer' AND saldo_devedor_nominal >= 0),
+  valor_vincendo INTEGER NOT NULL CHECK (typeof(valor_vincendo)='integer' AND valor_vincendo >= 0),
+  valor_vencido INTEGER NOT NULL CHECK (typeof(valor_vencido)='integer' AND valor_vencido >= 0),
+  dias_atraso INTEGER NOT NULL DEFAULT 0 CHECK (dias_atraso >= 0),
+  parcela_mensal INTEGER NOT NULL CHECK (typeof(parcela_mensal)='integer' AND parcela_mensal >= 0),
+  parcelas_vincendas INTEGER NOT NULL CHECK (parcelas_vincendas >= 0),
+  data_base TEXT NOT NULL,
+  ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS datalake_bronze_raw (
+  id_bronze INTEGER PRIMARY KEY CHECK (id_bronze > 0),
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  fonte TEXT NOT NULL CHECK (fonte IN ('CORE_BANESTES','OPEN_FINANCE','SCR_BACEN')),
+  payload_json TEXT NOT NULL,
+  quantidade_registros INTEGER NOT NULL CHECK (quantidade_registros >= 0),
+  ingerido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS datalake_silver_dividas (
+  id_silver INTEGER PRIMARY KEY CHECK (id_silver > 0),
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  chave_contrato_canonica TEXT NOT NULL,
+  instituicao TEXT NOT NULL,
+  tipo_obrigacao TEXT NOT NULL,
+  codigo_modalidade TEXT NOT NULL,
+  origem_principal TEXT NOT NULL CHECK (origem_principal IN ('CORE_BANESTES','OPEN_FINANCE','SCR_BACEN')),
+  fontes_encontradas TEXT NOT NULL,
+  duplicata_removida INTEGER NOT NULL DEFAULT 0 CHECK (duplicata_removida IN (0,1)),
+  criterio_apuracao TEXT NOT NULL CHECK (criterio_apuracao IN ('ULTIMO_DIA_MES_ANTERIOR','OPEN_FINANCE_DATA_APRESENTACAO')),
+  data_base TEXT NOT NULL,
+  saldo_devedor_nominal INTEGER NOT NULL,
+  valor_vincendo INTEGER NOT NULL,
+  valor_vencido INTEGER NOT NULL,
+  dias_atraso INTEGER NOT NULL DEFAULT 0,
+  parcela_mensal INTEGER NOT NULL,
+  parcelas_vincendas INTEGER NOT NULL,
+  processado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS semantic_painel_dividas (
+  id_semantic INTEGER PRIMARY KEY CHECK (id_semantic > 0),
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  consumidor TEXT NOT NULL,
+  fontes_consultadas TEXT NOT NULL,
+  salario_mensal INTEGER NOT NULL,
+  divida_total_consolidada INTEGER NOT NULL,
+  total_vincendo INTEGER NOT NULL,
+  total_vencido INTEGER NOT NULL,
+  parcela_mensal_consolidada INTEGER NOT NULL,
+  comprometimento_renda_bps INTEGER NOT NULL,
+  capacidade_mensal_residual INTEGER NOT NULL,
+  alerta_40_pct INTEGER NOT NULL CHECK (alerta_40_pct IN (0,1)),
+  possui_atraso INTEGER NOT NULL CHECK (possui_atraso IN (0,1)),
+  maior_atraso_dias INTEGER NOT NULL DEFAULT 0,
+  flag_vulnerabilidade TEXT NOT NULL CHECK (flag_vulnerabilidade IN ('BAIXA','MODERADA','ALTA')),
+  duplicatas_removidas INTEGER NOT NULL DEFAULT 0,
+  calculado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS evidencias_painel_dividas (
+  id_evidencia INTEGER PRIMARY KEY CHECK (id_evidencia > 0),
+  evidencia_id TEXT NOT NULL UNIQUE,
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  consumidor TEXT NOT NULL,
+  acao TEXT NOT NULL CHECK (acao IN ('CONSULTA_PAINEL','EVOLUCAO_PAINEL','SIMULACAO_CREDITO')),
+  resumo_json TEXT NOT NULL,
+  alertas_json TEXT NOT NULL,
+  ocorrido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  retencao_ate TEXT NOT NULL,
+  hash_sha256 TEXT NOT NULL CHECK (length(hash_sha256) = 64)
+);
+CREATE INDEX IF NOT EXISTS idx_bronze_cliente ON datalake_bronze_raw(id_cliente,id_bronze DESC);
+CREATE INDEX IF NOT EXISTS idx_silver_cliente_corr ON datalake_silver_dividas(id_cliente,correlation_id);
+CREATE INDEX IF NOT EXISTS idx_semantic_cliente ON semantic_painel_dividas(id_cliente,id_semantic DESC);
+CREATE INDEX IF NOT EXISTS idx_evidencias_painel_cliente ON evidencias_painel_dividas(id_cliente,id_evidencia DESC);
+CREATE TRIGGER IF NOT EXISTS trg_evidencias_painel_no_update BEFORE UPDATE ON evidencias_painel_dividas BEGIN SELECT RAISE(ABORT,'Evidencia do Painel de Dividas e imutavel (append-only).'); END;
+CREATE TRIGGER IF NOT EXISTS trg_evidencias_painel_no_delete BEFORE DELETE ON evidencias_painel_dividas BEGIN SELECT RAISE(ABORT,'Evidencia do Painel de Dividas e imutavel (append-only).'); END;
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
