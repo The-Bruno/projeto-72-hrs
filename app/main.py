@@ -1,4 +1,4 @@
-"""BASICO_1: doze operações bancárias e três técnicas, em uma porta."""
+"""Simulador Banestes: doze operações bancárias e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -98,7 +98,7 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     @app.get('/api/v1/emprestimos/{id_emprestimo}/parcelas',response_model=m.Envelope,tags=['Empréstimos'])
     async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
     @app.get('/api/v1/saude',response_model=m.Envelope,tags=['Demo'])
-    async def health(request:Request):return response(request,{'status':'ok','modelo':'BASICO_1'})
+    async def health(request:Request):return response(request,{'status':'ok','versao':'1.0'})
     @app.post('/api/v1/demo/reset',response_model=m.Envelope,tags=['Demo'])
     async def reset(request:Request,body:m.Reset):
         require(body.confirmar,422,'CONFIRMACAO_NECESSARIA','Confirme o reinício da demonstração.')

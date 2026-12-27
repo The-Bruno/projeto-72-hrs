@@ -1,10 +1,10 @@
--- BASICO_1: DDL aprovado no CHG-30, usado na nova base da demo.
+-- Schema base do Simulador Banestes (extensivel por novos modulos).
 -- Monetarios: INTEGER em centavos, mesmos nomes logicos do novo-modelo.md.
 -- Taxa mensal: INTEGER / 10000 (300 = 0.0300 = 3% a.m.).
--- IDs INTEGER PRIMARY KEY sem AUTOINCREMENT: dez tabelas, sem sqlite_sequence.
+-- IDs INTEGER PRIMARY KEY sem AUTOINCREMENT: dez tabelas-base, sem sqlite_sequence.
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE enderecos (
+CREATE TABLE IF NOT EXISTS enderecos (
   id_endereco INTEGER PRIMARY KEY CHECK (id_endereco > 0),
   logradouro TEXT NOT NULL,
   numero TEXT NOT NULL,
@@ -15,14 +15,14 @@ CREATE TABLE enderecos (
   cep TEXT NOT NULL CHECK (length(cep) = 8),
   criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE tipos_contas (
+CREATE TABLE IF NOT EXISTS tipos_contas (
   id_tipo_conta INTEGER PRIMARY KEY CHECK (id_tipo_conta > 0),
   codigo TEXT NOT NULL UNIQUE,
   descricao TEXT NOT NULL,
   permite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (permite_cheque_especial IN (0,1)),
   permite_rendimento INTEGER NOT NULL DEFAULT 0 CHECK (permite_rendimento IN (0,1))
 );
-CREATE TABLE agencias (
+CREATE TABLE IF NOT EXISTS agencias (
   id_agencia INTEGER PRIMARY KEY CHECK (id_agencia > 0),
   id_endereco INTEGER NOT NULL REFERENCES enderecos(id_endereco),
   numero_agencia TEXT NOT NULL UNIQUE,
@@ -30,7 +30,7 @@ CREATE TABLE agencias (
   status_agencia TEXT NOT NULL CHECK (status_agencia IN ('ATIVA','INATIVA')),
   criada_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE clientes (
+CREATE TABLE IF NOT EXISTS clientes (
   id_cliente INTEGER PRIMARY KEY CHECK (id_cliente > 0),
   id_endereco INTEGER NOT NULL REFERENCES enderecos(id_endereco),
   nome_completo TEXT NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE clientes (
   status_cadastro TEXT NOT NULL CHECK (status_cadastro IN ('ATIVO','BLOQUEADO','INATIVO')),
   criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE contas (
+CREATE TABLE IF NOT EXISTS contas (
   id_conta INTEGER PRIMARY KEY CHECK (id_conta > 0),
   id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
   id_agencia INTEGER NOT NULL REFERENCES agencias(id_agencia),
@@ -52,7 +52,7 @@ CREATE TABLE contas (
   status_conta TEXT NOT NULL CHECK (status_conta IN ('ATIVA','ENCERRADA','BLOQUEADA')),
   aberta_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE chaves_pix (
+CREATE TABLE IF NOT EXISTS chaves_pix (
   id_chave_pix INTEGER PRIMARY KEY CHECK (id_chave_pix > 0),
   id_conta INTEGER NOT NULL REFERENCES contas(id_conta),
   tipo_chave TEXT NOT NULL CHECK (tipo_chave IN ('CPF','EMAIL','TELEFONE','ALEATORIA')),
@@ -60,7 +60,7 @@ CREATE TABLE chaves_pix (
   ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0,1)),
   criada_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE transacoes (
+CREATE TABLE IF NOT EXISTS transacoes (
   id_transacao INTEGER PRIMARY KEY CHECK (id_transacao > 0),
   id_conta INTEGER NOT NULL REFERENCES contas(id_conta),
   tipo_operacao TEXT NOT NULL CHECK (tipo_operacao IN ('PIX_ENVIADO','PIX_RECEBIDO','DEPOSITO','SAQUE','EMPRESTIMO_CREDITO','PAGAMENTO_PARCELA')),
@@ -73,7 +73,7 @@ CREATE TABLE transacoes (
   status_transacao TEXT NOT NULL CHECK (status_transacao IN ('PENDENTE','CONCLUIDA','ESTORNADA','FALHOU')),
   ocorrida_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE cartoes_credito (
+CREATE TABLE IF NOT EXISTS cartoes_credito (
   id_cartao INTEGER PRIMARY KEY CHECK (id_cartao > 0),
   id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
   ultimos_digitos TEXT NOT NULL CHECK (length(ultimos_digitos) = 4),
@@ -83,7 +83,7 @@ CREATE TABLE cartoes_credito (
   status_cartao TEXT NOT NULL CHECK (status_cartao IN ('ATIVO','BLOQUEADO','CANCELADO')),
   emitido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE emprestimos (
+CREATE TABLE IF NOT EXISTS emprestimos (
   id_emprestimo INTEGER PRIMARY KEY CHECK (id_emprestimo > 0),
   id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
   id_conta_destino INTEGER REFERENCES contas(id_conta),
@@ -95,7 +95,7 @@ CREATE TABLE emprestimos (
   status_emprestimo TEXT NOT NULL CHECK (status_emprestimo IN ('SOLICITADO','APROVADO','QUITADO','INADIMPLENTE')),
   contratado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE parcelas_emprestimo (
+CREATE TABLE IF NOT EXISTS parcelas_emprestimo (
   id_parcela INTEGER PRIMARY KEY CHECK (id_parcela > 0),
   id_emprestimo INTEGER NOT NULL REFERENCES emprestimos(id_emprestimo),
   numero_parcela INTEGER NOT NULL CHECK (numero_parcela > 0),
@@ -108,10 +108,10 @@ CREATE TABLE parcelas_emprestimo (
   status_parcela TEXT NOT NULL CHECK (status_parcela IN ('PENDENTE','PAGA','ATRASADA')),
   UNIQUE (id_emprestimo,numero_parcela)
 );
-CREATE INDEX idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
-CREATE INDEX idx_pix_e2e ON transacoes(codigo_e2e_pix);
-CREATE INDEX idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
-CREATE INDEX idx_contas_cliente ON contas(id_cliente);
-CREATE INDEX idx_cartoes_cliente ON cartoes_credito(id_cliente);
-CREATE INDEX idx_emprestimos_cliente ON emprestimos(id_cliente);
+CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
+CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
+CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
+CREATE INDEX IF NOT EXISTS idx_contas_cliente ON contas(id_cliente);
+CREATE INDEX IF NOT EXISTS idx_cartoes_cliente ON cartoes_credito(id_cliente);
+CREATE INDEX IF NOT EXISTS idx_emprestimos_cliente ON emprestimos(id_cliente);
 PRAGMA user_version = 1;

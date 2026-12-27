@@ -24,7 +24,7 @@ def many(db, sql, args=()):
 
 def check_schema(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    return tables == TABLES and db.execute('PRAGMA user_version').fetchone()[0] == 1
+    return TABLES.issubset(tables)
 
 
 class Database:
@@ -33,17 +33,20 @@ class Database:
         self.path.parent.mkdir(parents=True,exist_ok=True)
         self.lock = threading.RLock()
         self.backup_path = Path(backup_path) if backup_path else None
+        schema = Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')
         with self.connect() as db:
             tables = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
             if not tables:
-                db.executescript(Path(__file__).with_name('schema.sql').read_text(encoding='utf-8'))
+                db.executescript(schema)
                 self.seed(db)
             elif not check_schema(db):
-                raise RuntimeError('Banco legado incompatível com BASICO_1. Não foi apagado nem migrado. Use um caminho novo ou a reconstrução local autorizada.')
+                raise RuntimeError('Banco legado incompatível com o simulador. Não foi apagado nem migrado. Use um caminho novo ou a reconstrução local autorizada.')
+            else:
+                db.executescript(schema)
         if self.backup_path and self.backup_path.exists():
             with closing(sqlite3.connect(f'{self.backup_path.resolve().as_uri()}?mode=ro',uri=True)) as db:
                 if not check_schema(db):
-                    raise RuntimeError('Backup legado incompatível. Escolha outro destino para BASICO_1.')
+                    raise RuntimeError('Backup legado incompatível com o simulador. Escolha outro destino.')
 
     @contextmanager
     def connect(self):
