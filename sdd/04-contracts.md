@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-32 — Remoção das rotas de depósito e saque (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Retiradas do inventário fechado as rotas `POST /api/v1/contas/{id_conta}/depositos` e `POST /api/v1/contas/{id_conta}/saques` e o DTO `Movement`, reduzindo o contrato REST para **15 operações** (12 de negócio + 3 técnicas) em OpenAPI 3.0.3. Requisições às rotas removidas retornam `HTTP 404` no envelope padrão `{dados, erro, meta}`. Demais 15 rotas, envelopes e encadeamentos HTTP loopback preservados.
+
 ## CHG-31 — Perfis demonstrativos aprovados
 
 [Dados de exemplo e critérios](changes/CHG-31-perfis-demonstrativos.md). Preservar as 17 rotas e seus formatos. As consultas existentes mostram os nomes dos três perfis, os saldos e as situações de contratos e parcelas. Para o poupador, `GET /api/v1/clientes/3/emprestimos` devolve 200 com `dados.itens: []`. Nenhuma consulta de crédito adicional na entrada.

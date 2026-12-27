@@ -1,5 +1,18 @@
 # Backlog executável e rastreabilidade
 
+## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
+
+[Proposta, impacto e cinco critérios de aceite](changes/CHG-32-remover-saque-e-deposito.md) · RF-91, RF-92 e RNF-40.
+
+- [x] T-280 · Inspecionar código, UI, testes e documentação; criar `CHG-32` e sincronizar os documentos-base SDD.
+- [x] T-281 · Obter aprovação explícita do usuário para `CHG-32` e para o ajuste pontual proposto em `C-03`.
+- [x] T-282 · Remover rotas, DTO `Movement` e `Operations.movement` no backend e atualizar `C-03`.
+- [x] T-283 · Remover atalhos, itens de menu, tela `movement`, ações e submit no frontend (`app.js`), verificando limpeza em HTML/CSS.
+- [x] T-284 · Atualizar testes automatizados, `README.md` e notebook Colab (`build_notebook.py`).
+- [x] T-285 · Rodar `pytest` completo (29 aprovados), reiniciar servidor local para teste e registrar evidências em `validation/chg32.md`.
+
+[Resultados dos 29 testes locais](../validation/chg32.md).
+
 ## CHG-31 — Perfis demonstrativos aprovados
 
 [Proposta, dados e cinco critérios de aceite](changes/CHG-31-perfis-demonstrativos.md) · RF-89, RF-90 e RNF-39.

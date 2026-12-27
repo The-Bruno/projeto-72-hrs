@@ -12,7 +12,7 @@ O cliente é titular dos produtos. Pode possuir zero, uma ou várias contas, bem
 
 ## C-03 — Integridade das operações básicas
 
-Valores financeiros são exatos, expressos em centavos no armazenamento e tratados com Decimal nos cálculos. Saldos e lançamentos conciliam; depósito, saque e Pix respeitam estado da conta, saldo disponível e transações atômicas. A primeira fase não utiliza cheque especial nem aprova/contrata crédito novo. Consultar limite ou dívida cadastrada não cria uma nova concessão. Motor de risco, adequação e avaliação prospectiva pertencem aos incrementos que os introduzirem.
+Valores financeiros são exatos, expressos em centavos no armazenamento e tratados com Decimal nos cálculos. Saldos e lançamentos conciliam; as operações de movimentação disponíveis (como Pix com saldo) respeitam estado da conta, saldo disponível e transações atômicas. A primeira fase não utiliza cheque especial nem aprova/contrata crédito novo. Consultar limite ou dívida cadastrada não cria uma nova concessão. Motor de risco, adequação e avaliação prospectiva pertencem aos incrementos que os introduzirem.
 
 ## C-04 — Privacidade absoluta
 

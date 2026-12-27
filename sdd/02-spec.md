@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
+
+[RF-91, RF-92, RNF-40 e cinco cenários BDD](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Aprovado explicitamente antes do código. Retiradas as ações de **Depositar** e **Sacar** do app (Home com 4 atalhos, Menu e sem tela/handlers de movimentação) e removidos os endpoints `POST /api/v1/contas/{id_conta}/depositos` e `POST /api/v1/contas/{id_conta}/saques`, o DTO `Movement` e `Operations.movement`. Substitui somente o trecho de `RF-84` referente a depósito/saque na API e na UI, preservando saldo/extrato, Pix com saldo, atomicidade/concorrência e o modelo de 10 tabelas `BASICO_1`. 29 testes aprovados localmente.
+
 ## CHG-31 — Perfis demonstrativos aprovados
 
 [RF-89, RF-90, RNF-39 e cinco cenários BDD](changes/CHG-31-perfis-demonstrativos.md). Reutilizar Carlos com parcela vencida, Mariana com contrato quitado e Pedro com R$ 50.000,00 em poupança e sem empréstimos. A condição de cliente sem conta permanece coberta por testes isolados.

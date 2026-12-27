@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
+
+[Plano e cinco BDD](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Executado na branch isolada `feat/chg32-remover-saque-deposito` (preservando `main` em `11676ef` para reversão imediata): removidos do backend os handlers `deposit`/`withdrawal` (`app/main.py`), o modelo `Movement` (`app/models.py`) e o método `Operations.movement` (`app/operations.py`), e do frontend os atalhos/menu/tela/handlers de depósito e saque (`app/static/js/app.js`), confirmando limpeza em `index.html` e `style.css`. Mantidos DDL `BASICO_1` (10 tabelas) e compatibilidade com bancos existentes. Atualizados testes, `README.md`, notebook Colab via `tools/build_notebook.py` e ajuste pontual em `C-03`. 29 testes aprovados localmente.
+
 ## CHG-31 — Perfis demonstrativos aprovados
 
 [Plano e aceite](changes/CHG-31-perfis-demonstrativos.md). Alterar os dados iniciais e as telas de consulta, mantendo o modelo relacional. Conciliar lançamentos históricos e datas. Bancos existentes são preservados até o reset explícito. Executar testes localmente e demonstrar a versão publicada no Google Colab.
