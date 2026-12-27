@@ -71,7 +71,7 @@ if ($LASTEXITCODE -eq 0) {
 # nem deixar a fabrica apontando para arquivos inexistentes entre commits.
 Commit-Group 'docs(sdd): registre evolucoes aprovadas e auditoria obrigatoria' @('sdd')
 Commit-Group 'feat(api): integre servicos e evidencias regulatorias' @('app','requirements.txt','constraints.txt')
-Commit-Group 'feat(colab): atualize carga segura do simulador' @('colab','tools/build_notebook.py','tools/fetch_vendor.py')
+Commit-Group 'feat(colab): atualize carga segura do simulador' @('colab','tools/build_notebook.py','tools/fetch_vendor.py','tools/check_colab_dependencies.py')
 Commit-Group 'test(sdd): valide jornadas e preserve contratos historicos' @('tests','pytest.ini','requirements-test.txt','tools/preview_fixture.py','tools/inspect_static.cjs','tools/validate_runtime.py')
 Commit-Group 'docs(demo): registre validacao e instrucao de publicacao' @('README.md','docs','validation','tools/publish.ps1','.gitignore')
 Invoke-Git diff --check

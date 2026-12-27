@@ -1,5 +1,7 @@
 # Simulador Banestes • Raio-X da API
 
+Correção da célula 1 do Colab: o diagnóstico global de `pip check` fica visível, e `tools/check_colab_dependencies.py` valida os requisitos fixados e as dependências ativas do simulador. Conflitos externos geram aviso; incompatibilidades da aplicação impedem continuar com identificação do requisito. A instalação sozinha não comprova compatibilidade. [Validação local e limites](validation/colab-dependencies.md).
+
 CHG-28: [auditoria regulatória por procedimento](docs/auditoria-regulatoria.md), sem guarda automática de acessos/leituras comuns. Migração6 preserva documentos, hashes e dados financeiros, acrescentando marcos de retenção da autorização SCR. No Colab, reinicie a sessão sem excluir arquivos e execute as quatro células; a primeira imprime o commit carregado. A publicação da versão atual será confirmada pelo SHA remoto no relatório de validação, não apenas pela existência do link abaixo.
 
 CHG-27 implementado localmente: no primeiro acesso, **Continuar** no popup abre as preferências; **Ver depois**, ×, Escape ou Voltar deixam usar a Home. Iniciar crédito com escolhas ainda pendentes reapresenta o aviso. Continuar não autoriza automaticamente; salvar todas desmarcadas resolve a etapa e conserva as regras próprias de ofertas/Pix. 89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](validation/chg27.md). Atualize com Ctrl+F5.
