@@ -60,18 +60,6 @@ class Operations:
             value=self.account(db,account,client)
             return {'id_conta':account,'saldo_atual':reais(value['saldo_atual']),'itens':[dto(r) for r in many(db,'SELECT * FROM transacoes WHERE id_conta=? ORDER BY ocorrida_em DESC,id_transacao DESC LIMIT ?',(account,limit))]}
 
-    def movement(self,account,client,value,nature):
-        value=cents(value)
-        require(0<value<=MAX_MONEY,422,'VALOR_INVALIDO','Informe valor positivo, dentro do limite permitido.')
-        with self.db.transaction() as db:
-            current=self.account(db,account,client,True)
-            balance=current['saldo_atual']+(value if nature=='CREDITO' else -value)
-            require(balance>=0,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum lançamento foi feito.')
-            require(balance<=MAX_MONEY,422,'LIMITE_MONETARIO','O saldo ultrapassaria o limite do modelo.')
-            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(balance,account))
-            transaction=self.db.ledger(db,account,'DEPOSITO' if nature=='CREDITO' else 'SAQUE',nature,value,balance)
-        return {'transacao':dto(transaction),'saldo_atual':reais(balance)}
-
     def keys(self,account,client):
         with self.db.connect() as db:
             self.account(db,account,client)

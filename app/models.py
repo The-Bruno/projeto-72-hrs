@@ -18,10 +18,6 @@ class Enter(Input):
     id_conta: StrictId | None = None
 
 
-class Movement(Input):
-    valor: Money
-
-
 class PixLookup(Input):
     chave_pix: Annotated[str, Field(min_length=1, max_length=150)]
 

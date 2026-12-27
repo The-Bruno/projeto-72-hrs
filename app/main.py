@@ -1,4 +1,4 @@
-"""BASICO_1: quatorze operações bancárias e três técnicas, em uma porta."""
+"""BASICO_1: doze operações bancárias e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -77,10 +77,6 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def account_details(request:Request,id_conta:m.Id):return response(request,operations.account_details(id_conta,client(request)))
     @app.get('/api/v1/contas/{id_conta}/extrato',response_model=m.Envelope,tags=['Contas'])
     async def statement(request:Request,id_conta:m.Id,limite:Annotated[int,Query(ge=1,le=100)]=50):return response(request,operations.statement(id_conta,client(request),limite))
-    @app.post('/api/v1/contas/{id_conta}/depositos',response_model=m.Envelope,status_code=201,tags=['Contas'])
-    async def deposit(request:Request,id_conta:m.Id,body:m.Movement):return changed(request,operations.movement(id_conta,client(request),body.valor,'CREDITO'))
-    @app.post('/api/v1/contas/{id_conta}/saques',response_model=m.Envelope,status_code=201,tags=['Contas'])
-    async def withdrawal(request:Request,id_conta:m.Id,body:m.Movement):return changed(request,operations.movement(id_conta,client(request),body.valor,'DEBITO'))
     @app.get('/api/v1/contas/{id_conta}/chaves-pix',response_model=m.Envelope,tags=['Pix'])
     async def keys(request:Request,id_conta:m.Id):return response(request,operations.keys(id_conta,client(request)))
     @app.post('/api/v1/pix/consultas',response_model=m.Envelope,tags=['Pix'])
