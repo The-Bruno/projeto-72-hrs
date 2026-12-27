@@ -1,0 +1,28 @@
+{
+  "upsert": [
+    {
+      "type": "index",
+      "name": "ix_audit_marcos_evidencia",
+      "tbl_name": "audit_marcos_retencao",
+      "sql": "CREATE INDEX ix_audit_marcos_evidencia ON audit_marcos_retencao(evidencia_id, fundamento, marco_utc)"
+    },
+    {
+      "type": "table",
+      "name": "audit_marcos_retencao",
+      "tbl_name": "audit_marcos_retencao",
+      "sql": "CREATE TABLE audit_marcos_retencao (\n  marco_id TEXT PRIMARY KEY,\n  evidencia_id TEXT NOT NULL REFERENCES audit_evidencias(evidencia_id),\n  fundamento TEXT NOT NULL,\n  tipo_marco TEXT NOT NULL,\n  procedimento_id TEXT NOT NULL,\n  marco_utc TEXT NOT NULL,\n  retencao_minima_ate TEXT NOT NULL,\n  timestamp_utc TEXT NOT NULL,\n  hash_sha256 TEXT NOT NULL,\n  UNIQUE(evidencia_id, fundamento, tipo_marco, procedimento_id)\n)"
+    },
+    {
+      "type": "trigger",
+      "name": "audit_marcos_no_delete",
+      "tbl_name": "audit_marcos_retencao",
+      "sql": "CREATE TRIGGER audit_marcos_no_delete BEFORE DELETE ON audit_marcos_retencao\nBEGIN SELECT RAISE(ABORT, 'marcos de retencao sao imutaveis'); END"
+    },
+    {
+      "type": "trigger",
+      "name": "audit_marcos_no_update",
+      "tbl_name": "audit_marcos_retencao",
+      "sql": "CREATE TRIGGER audit_marcos_no_update BEFORE UPDATE ON audit_marcos_retencao\nBEGIN SELECT RAISE(ABORT, 'marcos de retencao sao imutaveis'); END"
+    }
+  ]
+}

@@ -1,0 +1,1256 @@
+{
+  "paths": {
+    "/api/v1/emprestimos/simular": {
+      "post": {
+        "summary": "Simular crédito",
+        "operationId": "simulate_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Simulation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Avaliação concluída: aprovada, aprovada com alerta ou negada. Consultar dados.aprovada, resultado e motivos; erro é null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaSimulacao"
+                },
+                "examples": {
+                  "aprovada": {
+                    "summary": "Avaliação aprovada — HTTP 200",
+                    "value": {
+                      "meta": {
+                        "versao_contrato": "1.0.0",
+                        "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+                        "sessao_id": "05a25404-7ad0-45d4-9bc4-b66c5f73435c",
+                        "conta_id": "ACC-02",
+                        "origem_api": "INTERNA",
+                        "timestamp_utc": "2026-12-25T13:47:32.644939Z",
+                        "duracao_ms": 52,
+                        "consumidor": "MOTOR_CREDITO_RISCO",
+                        "modo": "DEMONSTRACAO",
+                        "simplificacoes": [
+                          "DADOS_FICTICIOS",
+                          "INTEGRACOES_SIMULADAS",
+                          "CARENCIA_PIX_ABREVIADA"
+                        ]
+                      },
+                      "dados": {
+                        "simulacao_id": "15dbffaf-34a5-4b73-a3b1-08805da0b8e6",
+                        "conta_id": "ACC-02",
+                        "modalidade": "CREDITO_PESSOAL",
+                        "valor_brl": 1000.0,
+                        "prazo_meses": 12,
+                        "taxa_mensal_pct": 3.0,
+                        "parcela_brl": 100.46,
+                        "parcela_pro_forma_brl": 100.51,
+                        "custo_total_simulado_brl": 1205.57,
+                        "total_juros_brl": 205.57,
+                        "exclusoes_custo": [
+                          "IOF",
+                          "SEGUROS",
+                          "TARIFAS"
+                        ],
+                        "expira_em": "2026-12-25T12:10:00.000000Z",
+                        "aprovada": true,
+                        "resultado": "APROVADO",
+                        "motivos": [],
+                        "exige_ciencia_alerta": false,
+                        "cronograma": [
+                          {
+                            "numero": 1,
+                            "vencimento": "2027-01-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 70.46,
+                            "juros_brl": 30.0,
+                            "saldo_apos_brl": 929.54,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 2,
+                            "vencimento": "2027-02-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 72.57,
+                            "juros_brl": 27.89,
+                            "saldo_apos_brl": 856.97,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 3,
+                            "vencimento": "2027-03-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 74.75,
+                            "juros_brl": 25.71,
+                            "saldo_apos_brl": 782.22,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 4,
+                            "vencimento": "2027-04-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 76.99,
+                            "juros_brl": 23.47,
+                            "saldo_apos_brl": 705.23,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 5,
+                            "vencimento": "2027-05-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 79.3,
+                            "juros_brl": 21.16,
+                            "saldo_apos_brl": 625.93,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 6,
+                            "vencimento": "2027-06-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 81.68,
+                            "juros_brl": 18.78,
+                            "saldo_apos_brl": 544.25,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 7,
+                            "vencimento": "2027-07-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 84.13,
+                            "juros_brl": 16.33,
+                            "saldo_apos_brl": 460.12,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 8,
+                            "vencimento": "2027-08-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 86.66,
+                            "juros_brl": 13.8,
+                            "saldo_apos_brl": 373.46,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 9,
+                            "vencimento": "2027-09-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 89.26,
+                            "juros_brl": 11.2,
+                            "saldo_apos_brl": 284.2,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 10,
+                            "vencimento": "2027-10-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 91.93,
+                            "juros_brl": 8.53,
+                            "saldo_apos_brl": 192.27,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 11,
+                            "vencimento": "2027-11-25",
+                            "valor_brl": 100.46,
+                            "amortizacao_brl": 94.69,
+                            "juros_brl": 5.77,
+                            "saldo_apos_brl": 97.58,
+                            "status": "A_VENCER"
+                          },
+                          {
+                            "numero": 12,
+                            "vencimento": "2027-12-25",
+                            "valor_brl": 100.51,
+                            "amortizacao_brl": 97.58,
+                            "juros_brl": 2.93,
+                            "saldo_apos_brl": 0.0,
+                            "status": "A_VENCER"
+                          }
+                        ],
+                        "antes": {
+                          "renda_mensal_brl": 6000.0,
+                          "parcela_mensal_consolidada_brl": 600.0,
+                          "indice_comprometimento_renda_pct": 10.0,
+                          "renda_livre_brl": 5400.0
+                        },
+                        "depois": {
+                          "renda_mensal_brl": 6000.0,
+                          "parcela_mensal_consolidada_brl": 700.51,
+                          "indice_comprometimento_renda_pct": 11.675166666666666,
+                          "renda_livre_brl": 5299.49
+                        },
+                        "parcela_maxima_segura": 1500.0
+                      },
+                      "erro": null,
+                      "auditoria": {
+                        "evidencia_id": "636ee613-2e56-43b7-8744-96e05ef7a53b",
+                        "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+                        "timestamp_utc": "2026-12-25T13:47:32.644939Z",
+                        "retencao_ate": "2031-12-25T13:47:32.644939Z",
+                        "politica_retencao": "BCB_5_ANOS_IMUTAVEL",
+                        "hash_sha256": "00718ef4d65da2692e4c3f0bea2530ab112fe37ea5c9fd4e8173a5b3ccad92ae",
+                        "registrada": true,
+                        "aplicavel": true,
+                        "evidencias_relacionadas": [
+                          "2869c65e-fab3-4e6c-97ff-4acd239dd98d",
+                          "ce247655-35ce-4bd2-8bb6-432659f8a3dd"
+                        ]
+                      },
+                      "motor_decisao": {
+                        "aplicavel": true,
+                        "resultado": "APROVADO",
+                        "regras_versao": "POL-DEMO-1",
+                        "fit_versao": "FIT-DEMO-1",
+                        "produto_versao": "PROD-1",
+                        "canal": "SOLICITACAO_CLIENTE",
+                        "flag_vulnerabilidade": "BAIXA",
+                        "fit_produto": "ALTO_FIT",
+                        "trilha_arvore": [
+                          {
+                            "ordem": 1,
+                            "no": "N1_GOVERNANCA",
+                            "nome": "Governança / Opt-in",
+                            "status": "PASSOU",
+                            "regra_chave": "N1_GOVERNANCA",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": "SOLICITACAO_CLIENTE",
+                            "limite": null,
+                            "motivo": "Solicitação voluntária ou autorização vigente."
+                          },
+                          {
+                            "ordem": 2,
+                            "no": "N2_VULNERABILIDADE",
+                            "nome": "Vulnerabilidade",
+                            "status": "PASSOU",
+                            "regra_chave": "N2_VULNERABILIDADE",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": 10.0,
+                            "limite": 35,
+                            "motivo": "Capacidade atual avaliada com fontes consolidadas."
+                          },
+                          {
+                            "ordem": 3,
+                            "no": "N3_FIT",
+                            "nome": "Adequação PF",
+                            "status": "PASSOU",
+                            "regra_chave": "N3_FIT",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": "BOM_PAGADOR",
+                            "limite": null,
+                            "motivo": "Produto elegível no cenário fictício."
+                          },
+                          {
+                            "ordem": 4,
+                            "no": "PRO_FORMA",
+                            "nome": "Avaliação prospectiva",
+                            "status": "PASSOU",
+                            "regra_chave": "parcela_maxima_segura",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": 100.51,
+                            "limite": 1500.0,
+                            "motivo": "Antes → Depois da nova operação."
+                          }
+                        ],
+                        "prospectiva": {
+                          "aplicavel": true,
+                          "antes": {
+                            "renda_mensal_brl": 6000.0,
+                            "parcela_mensal_consolidada_brl": 600.0,
+                            "indice_comprometimento_renda_pct": 10.0,
+                            "renda_livre_brl": 5400.0
+                          },
+                          "depois": {
+                            "renda_mensal_brl": 6000.0,
+                            "parcela_mensal_consolidada_brl": 700.51,
+                            "indice_comprometimento_renda_pct": 11.675166666666666,
+                            "renda_livre_brl": 5299.49
+                          },
+                          "parcela_nova_brl": 100.51,
+                          "parcela_maxima_segura": 1500.0,
+                          "aprovado": true,
+                          "motivos": []
+                        }
+                      },
+                      "arquitetura_dados": {
+                        "aplicavel": true,
+                        "capacidade": "PAINEL_DIVIDAS",
+                        "execucao_id": "381c076f-bf84-4269-9c23-6226a1fa0bb5",
+                        "semantica_versao": "SEM-1",
+                        "revisao_dados": 1,
+                        "completude": "COMPLETA",
+                        "atualizado_em": "2026-12-25T13:47:32.637356Z",
+                        "fontes": [
+                          "CORE_BANESTES",
+                          "OPEN_FINANCE",
+                          "SCR_BACEN"
+                        ],
+                        "bronze": {
+                          "registros": 3
+                        },
+                        "silver": {
+                          "registros_historicos_e_atuais": 12,
+                          "contratos_atuais_unicos": 2,
+                          "duplicatas_atuais_removidas": 1
+                        },
+                        "gold": {
+                          "registros": 1,
+                          "catalogo_versao": "SEM-1"
+                        },
+                        "qualidade": {
+                          "completa": true,
+                          "conflitos": [],
+                          "rejeitados": 0
+                        }
+                      },
+                      "chamadas_externas": [
+                        {
+                          "evento_id": "1ee5bed4-11f4-4afa-a37a-e927c8f40047",
+                          "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+                          "origem_api": "EXTERNA_OPEN_FINANCE",
+                          "metodo": "GET",
+                          "endpoint": "/external/open-finance/v1/contas/ACC-02/contratos",
+                          "status_http": 200,
+                          "duracao_ms": 8,
+                          "evidencia_id": "2869c65e-fab3-4e6c-97ff-4acd239dd98d"
+                        },
+                        {
+                          "evento_id": "01105887-f8dc-4fe9-9864-f7e273a61f70",
+                          "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+                          "origem_api": "EXTERNA_SCR",
+                          "metodo": "GET",
+                          "endpoint": "/external/scr/v1/clientes/ACC-02/operacoes",
+                          "status_http": 200,
+                          "duracao_ms": 8,
+                          "evidencia_id": "ce247655-35ce-4bd2-8bb6-432659f8a3dd"
+                        }
+                      ],
+                      "trace": {
+                        "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+                        "ultimo_cursor": 16,
+                        "eventos_url": "api/v1/observabilidade/eventos?correlation_id=1796778d-310e-483d-a151-effb142ffc08"
+                      }
+                    }
+                  },
+                  "negada": {
+                    "summary": "Avaliação negada — HTTP 200",
+                    "value": {
+                      "meta": {
+                        "versao_contrato": "1.0.0",
+                        "correlation_id": "a085018a-d330-4e69-8600-39893321c643",
+                        "sessao_id": "05a25404-7ad0-45d4-9bc4-b66c5f73435c",
+                        "conta_id": "ACC-01",
+                        "origem_api": "INTERNA",
+                        "timestamp_utc": "2026-12-25T13:47:32.572907Z",
+                        "duracao_ms": 53,
+                        "consumidor": "MOTOR_CREDITO_RISCO",
+                        "modo": "DEMONSTRACAO",
+                        "simplificacoes": [
+                          "DADOS_FICTICIOS",
+                          "INTEGRACOES_SIMULADAS",
+                          "CARENCIA_PIX_ABREVIADA"
+                        ]
+                      },
+                      "dados": {
+                        "simulacao_id": null,
+                        "conta_id": "ACC-01",
+                        "modalidade": "CREDITO_PESSOAL",
+                        "valor_brl": 1000.0,
+                        "prazo_meses": 12,
+                        "taxa_mensal_pct": 3.0,
+                        "parcela_brl": 100.46,
+                        "parcela_pro_forma_brl": 100.51,
+                        "custo_total_simulado_brl": 1205.57,
+                        "total_juros_brl": 205.57,
+                        "exclusoes_custo": [
+                          "IOF",
+                          "SEGUROS",
+                          "TARIFAS"
+                        ],
+                        "expira_em": null,
+                        "aprovada": false,
+                        "resultado": "NEGADO",
+                        "motivos": [
+                          {
+                            "codigo": "VULNERABILIDADE_ALTA",
+                            "mensagem": "Dinheiro novo indisponível para este risco na política da demonstração.",
+                            "no": "N2_VULNERABILIDADE"
+                          }
+                        ],
+                        "exige_ciencia_alerta": false,
+                        "cronograma": [],
+                        "antes": null,
+                        "depois": null,
+                        "parcela_maxima_segura": null
+                      },
+                      "erro": null,
+                      "auditoria": {
+                        "evidencia_id": "7fbd34a1-3e34-46ea-9378-cda3815f34ac",
+                        "correlation_id": "a085018a-d330-4e69-8600-39893321c643",
+                        "timestamp_utc": "2026-12-25T13:47:32.572907Z",
+                        "retencao_ate": "2031-12-25T13:47:32.572907Z",
+                        "politica_retencao": "BCB_5_ANOS_IMUTAVEL",
+                        "hash_sha256": "324996c89a2ea057551f68242da57b0ba394f61981748cc683f53fdd8c3e0ccd",
+                        "registrada": true,
+                        "aplicavel": true,
+                        "evidencias_relacionadas": [
+                          "76b405c7-35f3-4f8b-b5d7-9a6ae7730335",
+                          "f541cc6c-b820-4dda-a065-5b5f16825738"
+                        ]
+                      },
+                      "motor_decisao": {
+                        "aplicavel": true,
+                        "resultado": "NEGADO",
+                        "regras_versao": "POL-DEMO-1",
+                        "fit_versao": "FIT-DEMO-1",
+                        "produto_versao": "PROD-1",
+                        "canal": "SOLICITACAO_CLIENTE",
+                        "flag_vulnerabilidade": "ALTA",
+                        "fit_produto": null,
+                        "trilha_arvore": [
+                          {
+                            "ordem": 1,
+                            "no": "N1_GOVERNANCA",
+                            "nome": "Governança / Opt-in",
+                            "status": "PASSOU",
+                            "regra_chave": "N1_GOVERNANCA",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": "SOLICITACAO_CLIENTE",
+                            "limite": null,
+                            "motivo": "Solicitação voluntária ou autorização vigente."
+                          },
+                          {
+                            "ordem": 2,
+                            "no": "N2_VULNERABILIDADE",
+                            "nome": "Vulnerabilidade",
+                            "status": "BLOQUEADO",
+                            "regra_chave": "N2_VULNERABILIDADE",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": 45.0,
+                            "limite": 35,
+                            "motivo": "Dinheiro novo indisponível para este risco na política da demonstração."
+                          },
+                          {
+                            "ordem": 3,
+                            "no": "N3_FIT",
+                            "nome": "Adequação PF",
+                            "status": "NAO_AVALIADO",
+                            "regra_chave": "N3_FIT",
+                            "regra_versao": "POL-DEMO-1",
+                            "entrada": null,
+                            "limite": null,
+                            "motivo": "Não executado"
+                          }
+                        ],
+                        "prospectiva": {
+                          "aplicavel": false
+                        }
+                      },
+                      "arquitetura_dados": {
+                        "aplicavel": true,
+                        "capacidade": "PAINEL_DIVIDAS",
+                        "execucao_id": "acdf5b8c-2d8d-47a7-aa42-4409ec6e1d07",
+                        "semantica_versao": "SEM-1",
+                        "revisao_dados": 1,
+                        "completude": "COMPLETA",
+                        "atualizado_em": "2026-12-25T13:47:32.563474Z",
+                        "fontes": [
+                          "CORE_BANESTES",
+                          "OPEN_FINANCE",
+                          "SCR_BACEN"
+                        ],
+                        "bronze": {
+                          "registros": 3
+                        },
+                        "silver": {
+                          "registros_historicos_e_atuais": 12,
+                          "contratos_atuais_unicos": 2,
+                          "duplicatas_atuais_removidas": 1
+                        },
+                        "gold": {
+                          "registros": 1,
+                          "catalogo_versao": "SEM-1"
+                        },
+                        "qualidade": {
+                          "completa": true,
+                          "conflitos": [],
+                          "rejeitados": 0
+                        }
+                      },
+                      "chamadas_externas": [
+                        {
+                          "evento_id": "bc7b128b-fb55-448d-bf95-5cb86ca1253d",
+                          "correlation_id": "a085018a-d330-4e69-8600-39893321c643",
+                          "origem_api": "EXTERNA_OPEN_FINANCE",
+                          "metodo": "GET",
+                          "endpoint": "/external/open-finance/v1/contas/ACC-01/contratos",
+                          "status_http": 200,
+                          "duracao_ms": 8,
+                          "evidencia_id": "76b405c7-35f3-4f8b-b5d7-9a6ae7730335"
+                        },
+                        {
+                          "evento_id": "1a4bdccf-9e30-4306-a6b7-1ebf910ed279",
+                          "correlation_id": "a085018a-d330-4e69-8600-39893321c643",
+                          "origem_api": "EXTERNA_SCR",
+                          "metodo": "GET",
+                          "endpoint": "/external/scr/v1/clientes/ACC-01/operacoes",
+                          "status_http": 200,
+                          "duracao_ms": 8,
+                          "evidencia_id": "f541cc6c-b820-4dda-a065-5b5f16825738"
+                        }
+                      ],
+                      "trace": {
+                        "correlation_id": "a085018a-d330-4e69-8600-39893321c643",
+                        "ultimo_cursor": 15,
+                        "eventos_url": "api/v1/observabilidade/eventos?correlation_id=a085018a-d330-4e69-8600-39893321c643"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autorização ou consentimento necessário ausente/revogado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida; negativa financeira de avaliação concluída retorna 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Empréstimos"
+        ],
+        "description": "Calcular proposta e cronograma com dados consolidados. A resposta pode aprovar, alertar ou negar com justificativa.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nPreferências de ofertas: Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.\n\nConsentimento das fontes: Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.\n\nConsolidação Medallion: Preservar bruto Bronze, normalizar e deduplicar Silver e publicar métricas Gold com linhagem. Não somar o mesmo contrato de OF e SCR duas vezes.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.\n\nAvaliação prospectiva: Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.\n\nAvaliação concluída retorna HTTP 200, inclusive NEGADO. Consultar dados.aprovada, resultado e motivos; erro=null. Consentimento ausente retorna 403, entrada inválida 422 e fonte indisponível 503. A negativa não permite contratar.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PREFERENCIAS",
+              "descricao": "Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.",
+              "referencia": "RF-03/04/09"
+            },
+            {
+              "chave": "FONTES",
+              "descricao": "Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.",
+              "referencia": "RF-10/11"
+            },
+            {
+              "chave": "DADOS",
+              "descricao": "Preservar bruto Bronze, normalizar e deduplicar Silver e publicar métricas Gold com linhagem. Não somar o mesmo contrato de OF e SCR duas vezes.",
+              "referencia": "RF-11/12/13"
+            },
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            },
+            {
+              "chave": "PRO_FORMA",
+              "descricao": "Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.",
+              "referencia": "RF-16"
+            }
+          ],
+          "etapas_dados": [
+            "Core Banestes + Open Finance + SCR",
+            "Bronze: bruto preservado",
+            "Silver: normalização e deduplicação",
+            "Gold: métricas e linhagem"
+          ],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/emprestimos/contratar": {
+      "post": {
+        "summary": "Contratar crédito",
+        "operationId": "contract_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contract"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autorização ou consentimento necessário ausente/revogado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Efetivação recusada por risco, fit ou capacidade; simulação negada ou condições não aceitas. Nenhum contrato ou débito é efetuado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Empréstimos"
+        ],
+        "description": "Efetivar uma simulação válida após nova avaliação e gerar parcelas fictícias.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nConsentimento das fontes: Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.\n\nAvaliação prospectiva: Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.\n\nRevalidação da contratação: Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.\n\nIdempotência: Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.\n\nEfetivação recusada por risco, adequação ou capacidade retorna 422, sem contrato/débito; consentimento ausente mantém 403. Sucesso retorna 201.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "FONTES",
+              "descricao": "Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.",
+              "referencia": "RF-10/11"
+            },
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            },
+            {
+              "chave": "PRO_FORMA",
+              "descricao": "Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.",
+              "referencia": "RF-16"
+            },
+            {
+              "chave": "CONTRATAR",
+              "descricao": "Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.",
+              "referencia": "RF-17/18"
+            },
+            {
+              "chave": "IDEMPOTENCIA",
+              "descricao": "Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.",
+              "referencia": "RNF-08"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Chave obrigatória de idempotência para esta operação.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/pix/confirmar": {
+      "post": {
+        "summary": "Confirmar Pix fictício",
+        "operationId": "pix_payment_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autorização ou consentimento necessário ausente/revogado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Efetivação recusada por risco, fit ou capacidade; simulação negada ou condições não aceitas. Nenhum contrato ou débito é efetuado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pix"
+        ],
+        "description": "Efetivar pagamento sintético com saldo ou crédito elegível, respeitando confirmação, fundos e custos.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes das formas de pagamento. Saldo permanece disponível. Crédito depende de autorização Pix eficaz, modalidade e avaliação do motor. A carência abreviada é identificada no modo demonstração.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.\n\nAvaliação prospectiva: Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.\n\nRevalidação da contratação: Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.\n\nIdempotência: Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.\n\nEfetivação recusada por risco, adequação ou capacidade retorna 422, sem contrato/débito; consentimento ausente mantém 403. Sucesso retorna 201.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes das formas de pagamento. Saldo permanece disponível. Crédito depende de autorização Pix eficaz, modalidade e avaliação do motor. A carência abreviada é identificada no modo demonstração.",
+              "referencia": "RF-07/08"
+            },
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            },
+            {
+              "chave": "PRO_FORMA",
+              "descricao": "Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.",
+              "referencia": "RF-16"
+            },
+            {
+              "chave": "CONTRATAR",
+              "descricao": "Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.",
+              "referencia": "RF-17/18"
+            },
+            {
+              "chave": "IDEMPOTENCIA",
+              "descricao": "Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.",
+              "referencia": "RNF-08"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Chave obrigatória de idempotência para esta operação.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "CapacidadeSimulada": {
+      "properties": {
+        "renda_mensal_brl": {
+          "type": "number",
+          "title": "Renda Mensal Brl"
+        },
+        "parcela_mensal_consolidada_brl": {
+          "type": "number",
+          "title": "Parcela Mensal Consolidada Brl"
+        },
+        "indice_comprometimento_renda_pct": {
+          "type": "number",
+          "title": "Indice Comprometimento Renda Pct"
+        },
+        "renda_livre_brl": {
+          "type": "number",
+          "title": "Renda Livre Brl"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "renda_mensal_brl",
+        "parcela_mensal_consolidada_brl",
+        "indice_comprometimento_renda_pct",
+        "renda_livre_brl"
+      ],
+      "title": "CapacidadeSimulada"
+    },
+    "MotivoSimulacao": {
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "title": "Codigo"
+        },
+        "mensagem": {
+          "type": "string",
+          "title": "Mensagem"
+        },
+        "no": {
+          "type": "string",
+          "title": "No"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "codigo",
+        "mensagem",
+        "no"
+      ],
+      "title": "MotivoSimulacao"
+    },
+    "ParcelaSimulada": {
+      "properties": {
+        "numero": {
+          "type": "integer",
+          "title": "Numero"
+        },
+        "vencimento": {
+          "type": "string",
+          "title": "Vencimento"
+        },
+        "valor_brl": {
+          "type": "number",
+          "title": "Valor Brl"
+        },
+        "amortizacao_brl": {
+          "type": "number",
+          "title": "Amortizacao Brl"
+        },
+        "juros_brl": {
+          "type": "number",
+          "title": "Juros Brl"
+        },
+        "saldo_apos_brl": {
+          "type": "number",
+          "title": "Saldo Apos Brl"
+        },
+        "status": {
+          "type": "string",
+          "title": "Status",
+          "enum": [
+            "A_VENCER"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "numero",
+        "vencimento",
+        "valor_brl",
+        "amortizacao_brl",
+        "juros_brl",
+        "saldo_apos_brl",
+        "status"
+      ],
+      "title": "ParcelaSimulada"
+    },
+    "RespostaSimulacao": {
+      "properties": {
+        "meta": {
+          "$ref": "#/components/schemas/Meta"
+        },
+        "dados": {
+          "$ref": "#/components/schemas/SimulacaoResposta"
+        },
+        "erro": {
+          "type": "object",
+          "title": "Erro",
+          "nullable": true,
+          "enum": [
+            null
+          ]
+        },
+        "auditoria": {
+          "$ref": "#/components/schemas/Audit"
+        },
+        "motor_decisao": {
+          "type": "object",
+          "title": "Motor Decisao"
+        },
+        "arquitetura_dados": {
+          "type": "object",
+          "title": "Arquitetura Dados"
+        },
+        "chamadas_externas": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Chamadas Externas"
+        },
+        "trace": {
+          "type": "object",
+          "title": "Trace"
+        }
+      },
+      "type": "object",
+      "required": [
+        "meta",
+        "dados",
+        "erro",
+        "auditoria",
+        "motor_decisao",
+        "arquitetura_dados",
+        "chamadas_externas",
+        "trace"
+      ],
+      "title": "RespostaSimulacao"
+    },
+    "SimulacaoResposta": {
+      "properties": {
+        "simulacao_id": {
+          "title": "Simulacao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "modalidade": {
+          "type": "string",
+          "enum": [
+            "CONSIGNADO",
+            "EMPRESTIMO_CLT",
+            "CREDITO_PESSOAL",
+            "ANTECIPACAO_CREDITO",
+            "CREDITO_IMOBILIARIO",
+            "FINANCIAMENTO_VEICULOS_BENS",
+            "SAQUE_FGTS"
+          ],
+          "title": "Modalidade"
+        },
+        "valor_brl": {
+          "type": "number",
+          "title": "Valor Brl"
+        },
+        "prazo_meses": {
+          "type": "integer",
+          "title": "Prazo Meses"
+        },
+        "taxa_mensal_pct": {
+          "type": "number",
+          "title": "Taxa Mensal Pct"
+        },
+        "parcela_brl": {
+          "type": "number",
+          "title": "Parcela Brl"
+        },
+        "parcela_pro_forma_brl": {
+          "type": "number",
+          "title": "Parcela Pro Forma Brl"
+        },
+        "custo_total_simulado_brl": {
+          "type": "number",
+          "title": "Custo Total Simulado Brl"
+        },
+        "total_juros_brl": {
+          "type": "number",
+          "title": "Total Juros Brl"
+        },
+        "exclusoes_custo": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Exclusoes Custo"
+        },
+        "expira_em": {
+          "title": "Expira Em",
+          "nullable": true,
+          "type": "string"
+        },
+        "aprovada": {
+          "type": "boolean",
+          "title": "Aprovada"
+        },
+        "resultado": {
+          "type": "string",
+          "enum": [
+            "APROVADO",
+            "APROVADO_COM_ALERTA",
+            "NEGADO"
+          ],
+          "title": "Resultado"
+        },
+        "motivos": {
+          "items": {
+            "$ref": "#/components/schemas/MotivoSimulacao"
+          },
+          "type": "array",
+          "title": "Motivos"
+        },
+        "exige_ciencia_alerta": {
+          "type": "boolean",
+          "title": "Exige Ciencia Alerta"
+        },
+        "cronograma": {
+          "items": {
+            "$ref": "#/components/schemas/ParcelaSimulada"
+          },
+          "type": "array",
+          "title": "Cronograma"
+        },
+        "antes": {
+          "nullable": true,
+          "$ref": "#/components/schemas/CapacidadeSimulada"
+        },
+        "depois": {
+          "nullable": true,
+          "$ref": "#/components/schemas/CapacidadeSimulada"
+        },
+        "parcela_maxima_segura": {
+          "title": "Parcela Maxima Segura",
+          "nullable": true,
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "simulacao_id",
+        "conta_id",
+        "modalidade",
+        "valor_brl",
+        "prazo_meses",
+        "taxa_mensal_pct",
+        "parcela_brl",
+        "parcela_pro_forma_brl",
+        "custo_total_simulado_brl",
+        "total_juros_brl",
+        "exclusoes_custo",
+        "expira_em",
+        "aprovada",
+        "resultado",
+        "motivos",
+        "exige_ciencia_alerta",
+        "cronograma",
+        "antes",
+        "depois",
+        "parcela_maxima_segura"
+      ],
+      "title": "SimulacaoResposta"
+    }
+  }
+}

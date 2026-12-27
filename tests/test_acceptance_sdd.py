@@ -8,13 +8,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-AVAILABLE=all(importlib.util.find_spec(n) for n in ['fastapi','httpx'])
+AVAILABLE=all(importlib.util.find_spec(n) for n in ['fastapi','httpx2'])
 
 
-@unittest.skipUnless(AVAILABLE,'FastAPI/httpx não instalados neste ambiente: aceitação HTTP pendente')
+@unittest.skipUnless(AVAILABLE,'FastAPI/httpx2 não instalados neste ambiente: aceitação HTTP pendente')
 class HttpAcceptance(unittest.TestCase):
     def setUp(self):
-        from fastapi.testclient import TestClient
+        from tests.http_server import LiveClient as TestClient
         from app.main import create_app
         self.temp=tempfile.TemporaryDirectory()
         self.now=datetime(2026,12,24,12,tzinfo=timezone.utc)
@@ -55,7 +55,7 @@ class HttpAcceptance(unittest.TestCase):
         self.assertEqual(self.preferences(False).status_code,200)
         self.assertEqual(self.preferences(True).status_code,409)
         r=self.call('/api/v1/sessao/entrar','POST',{'conta_id':'ACC-02','campo_inesperado':'não persistir'})
-        self.assertEqual(r.status_code,422);self.assertTrue(r.json()['auditoria']['registrada'])
+        self.assertEqual(r.status_code,422);self.assertFalse(r.json()['auditoria']['registrada'])
 
     def test_ca07_confirm_recipient_before_payment(self):
         q=self.call('/api/v1/pix/destinatarios/consultar','POST',{'conta_id':'ACC-02','chave_pix':'destino.demo@example.invalid','valor_brl':50}).json()['dados']
@@ -77,7 +77,7 @@ class HttpAcceptance(unittest.TestCase):
 
     def test_ca08_pix_credit_full_flow(self):
         self.consent();self.preferences();q=self.pix(1000)
-        forms=self.call(f'/api/v1/pix/{q}/formas-pagamento').json()['dados']['formas'];self.assertEqual(len(forms),2)
+        forms=self.call(f'/api/v1/pix/{q}/formas-pagamento').json()['dados']['formas'];self.assertEqual([f['tipo'] for f in forms],['SALDO','CARTAO','CREDITO'])
         simulation=self.call('/api/v1/emprestimos/simular','POST',{'conta_id':'ACC-02','modalidade':'CREDITO_PESSOAL','valor_brl':1000,'prazo_meses':12,'canal':'PIX','consulta_pix_id':q})
         self.assertEqual(simulation.status_code,200)
         r=self.call('/api/v1/pix/confirmar','POST',{'conta_id':'ACC-02','consulta_id':q,'forma_pagamento':'CREDITO','tipo_pix':'IMEDIATO','simulacao_id':simulation.json()['dados']['simulacao_id'],'aceito_condicoes':True,'ciencia_alerta':False},'pix-credit')
@@ -128,7 +128,7 @@ class HttpAcceptance(unittest.TestCase):
         self.consent();simulation=self.simulate().json()['dados']['simulacao_id']
         r=self.call('/external/banco-externo/v1/emprestimos/contratar','POST',{'conta_id':'ACC-02','valor_brl':24000,'prazo_meses':12},'ext1')
         self.assertEqual(r.status_code,201);self.assertEqual(r.json()['meta']['origem_api'],'EXTERNA_BANCO_SICOOB')
-        self.assertEqual(self.call('/api/v1/emprestimos/contratar','POST',{'conta_id':'ACC-02','simulacao_id':simulation,'aceito_condicoes':True},'old').status_code,403)
+        self.assertEqual(self.call('/api/v1/emprestimos/contratar','POST',{'conta_id':'ACC-02','simulacao_id':simulation,'aceito_condicoes':True},'old').status_code,422)
 
     def test_ca21_ca22_ca23_real_trace_and_hash(self):
         self.consent();r=self.call('/api/v1/capacidades/painel-dividas/ACC-02?consumidor=APP_PF_BANESTES').json()
@@ -191,7 +191,9 @@ class HttpAcceptance(unittest.TestCase):
         try:
             r=self.call('/api/v1/emprestimos/contratar','POST',{'conta_id':'ACC-02','simulacao_id':s,'aceito_condicoes':True},'outage')
             self.assertEqual(r.status_code,503);self.assertFalse(r.json()['auditoria']['registrada'])
-            self.assertIsNone(r.json()['auditoria']['evidencia_id'])
+            # A falha não cria prova de contratação; pode referenciar autorização já confirmada.
+            if r.json()['auditoria']['evidencia_id']:
+                self.assertTrue(r.json()['auditoria']['evidencias_relacionadas'])
         finally:
             with self.app.state.store.transaction() as db:db.execute('DROP TRIGGER test_audit_unavailable')
         self.assertEqual(self.call('/api/v1/contas').json()['dados']['itens'],before)

@@ -1,0 +1,6 @@
+{
+  "ValidationError_optional_properties": {
+    "ctx": {"type": "object", "title": "Context"},
+    "input": {"title": "Input"}
+  }
+}

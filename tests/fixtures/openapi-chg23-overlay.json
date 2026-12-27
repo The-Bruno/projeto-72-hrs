@@ -1,0 +1,3101 @@
+{
+  "paths": {
+    "/api/v1/consentimentos/ofertas/{conta_id}": {
+      "get": {
+        "summary": "Consultar preferências de ofertas",
+        "operationId": "preferences_v1_get",
+        "parameters": [
+          {
+            "name": "conta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ACC-01",
+                "ACC-02",
+                "ACC-03"
+              ],
+              "type": "string",
+              "title": "Conta Id"
+            }
+          },
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Consentimentos"
+        ],
+        "description": "Ler a versão atual das sete modalidades e da autorização Pix.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nPreferências de ofertas: Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PREFERENCIAS",
+              "descricao": "Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.",
+              "referencia": "RF-03/04/09"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "x-servico": "consentimentos"
+      },
+      "put": {
+        "summary": "Salvar preferências de ofertas",
+        "operationId": "save_preferences_v1_put",
+        "parameters": [
+          {
+            "name": "conta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ACC-01",
+                "ACC-02",
+                "ACC-03"
+              ],
+              "type": "string",
+              "title": "Conta Id"
+            }
+          },
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Consentimentos"
+        ],
+        "description": "Criar nova versão de escolhas e aplicar autorizações ou revogações granulares.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nConcorrência de consentimento: A versão esperada impede sobrescrever uma escolha feita em outra aba.\n\nPreferências de ofertas: Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "VERSAO",
+              "descricao": "A versão esperada impede sobrescrever uma escolha feita em outra aba.",
+              "referencia": "RF-04/10"
+            },
+            {
+              "chave": "PREFERENCIAS",
+              "descricao": "Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.",
+              "referencia": "RF-03/04/09"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "x-servico": "consentimentos"
+      }
+    },
+    "/api/v1/motor/avaliacoes/cartao-pix": {
+      "post": {
+        "tags": [
+          "Serviço — Motor de Crédito"
+        ],
+        "summary": "Avaliar Cartao",
+        "operationId": "avaliar_cartao_api_v1_motor_avaliacoes_cartao_pix_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvaliarCartao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "motor_credito",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Avaliar cartão com opt-in Pix independente da modalidade Crédito pessoal; reusar capacidade consolidada e considerar reservas ainda fora do Gold. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/motor/capacidade/reservas": {
+      "post": {
+        "tags": [
+          "Serviço — Motor de Crédito"
+        ],
+        "summary": "Reservar Capacidade",
+        "operationId": "reservar_capacidade_api_v1_motor_capacidade_reservas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservarCapacidade"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "motor_credito",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Reservar parcela atomicamente e revalidar a margem disponível; vale para empréstimo e cartão, sem dupla contagem de dívidas já observadas no Gold. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/motor/capacidade/reservas/{reserva_capacidade_id}/efetivar": {
+      "post": {
+        "tags": [
+          "Serviço — Motor de Crédito"
+        ],
+        "summary": "Efetivar Capacidade",
+        "operationId": "efetivar_capacidade_api_v1_motor_capacidade_reservas__reserva_capacidade_id__efetivar_post",
+        "parameters": [
+          {
+            "name": "reserva_capacidade_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Reserva Capacidade Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransicaoCapacidade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "motor_credito",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Comando interno: confirma a evidência da ação raiz na mesma transação financeira, sem duplicá-la por transporte."
+        },
+        "description": "Vincular reserva à dívida canônica comprovada sem liberar a capacidade antes de sua observação pelo Gold. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/motor/capacidade/reservas/{reserva_capacidade_id}/cancelar": {
+      "post": {
+        "tags": [
+          "Serviço — Motor de Crédito"
+        ],
+        "summary": "Cancelar Capacidade",
+        "operationId": "cancelar_capacidade_api_v1_motor_capacidade_reservas__reserva_capacidade_id__cancelar_post",
+        "parameters": [
+          {
+            "name": "reserva_capacidade_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Reserva Capacidade Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransicaoCapacidade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "motor_credito",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Liberar reserva somente com comprovante de ausência definitiva de efeito financeiro; repetição segura é idempotente. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/motor/regras": {
+      "get": {
+        "summary": "Consultar regras do motor",
+        "operationId": "rules_v1_get",
+        "parameters": [
+          {
+            "name": "versao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "title": "Versao",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Motor de crédito"
+        ],
+        "description": "Expor parâmetros versionados, produtos, matriz de adequação e carência Pix. Estes parâmetros são da demonstração.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nConsulta técnica: não gera evidência regulatória.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.\n\nAvaliação prospectiva: Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            },
+            {
+              "chave": "PRO_FORMA",
+              "descricao": "Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.",
+              "referencia": "RF-16"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "x-servico": "motor_credito"
+      }
+    },
+    "/api/v1/pix/{consulta_id}/reconciliar": {
+      "post": {
+        "summary": "Verificar conclusão do Pix",
+        "operationId": "reconciliar_api_v1_pix__consulta_id__reconciliar_post",
+        "parameters": [
+          {
+            "name": "consulta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Consulta Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Resultado ainda em conciliação"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "pix",
+        "description": "Recuperar saga persistida da conta, inclusive após reinício. HTTP 202 mantém reservas e informa pendência; 201 confirma o mesmo Pix/operação, sem novo envio.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CARTAO_PIX",
+              "descricao": "CHG-22/23; instrumentos separados, consentimento e capacidade revalidados.",
+              "referencia": "RF-65…68"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio com evidência append-only de cinco anos."
+        }
+      }
+    },
+    "/api/v1/pix/destinatarios/consultar": {
+      "post": {
+        "summary": "Consultar destinatário Pix fictício",
+        "operationId": "pix_query_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pix"
+        ],
+        "description": "Resolver a chave sintética e criar contexto para confirmação do recebedor.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nCatálogo Pix fictício: Resolver somente chaves do catálogo sintético. Chave desconhecida retorna recurso ausente e é saneada nos registros.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "CHAVE_PIX",
+              "descricao": "Resolver somente chaves do catálogo sintético. Chave desconhecida retorna recurso ausente e é saneada nos registros.",
+              "referencia": "RF-07; RNF-01"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-servico": "pix"
+      }
+    },
+    "/api/v1/pix/destinatarios/confirmar": {
+      "post": {
+        "summary": "Confirmar destinatário Pix",
+        "operationId": "pix_recipient_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixRecipient"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pix"
+        ],
+        "description": "Registrar a confirmação expressa do recebedor antes do pagamento.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-servico": "pix"
+      }
+    },
+    "/api/v1/pix/{consulta_id}/formas-pagamento": {
+      "get": {
+        "summary": "Consultar formas de pagamento Pix",
+        "operationId": "pix_forms_v1_get",
+        "parameters": [
+          {
+            "name": "consulta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Consulta Id"
+            }
+          },
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pix"
+        ],
+        "description": "Listar saldo e, quando autorizado e elegível, crédito para a consulta confirmada.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nPreferências de ofertas: Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.\n\nConsentimento das fontes: Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PREFERENCIAS",
+              "descricao": "Oferta ativa exige autorização da modalidade. Crédito solicitado voluntariamente tem governança própria. Revogação vale na próxima ação.",
+              "referencia": "RF-03/04/09"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            },
+            {
+              "chave": "FONTES",
+              "descricao": "Consolidar Open Finance e SCR simulados exige consentimento válido da conta. Falha de fonte impede publicar dados completos.",
+              "referencia": "RF-10/11"
+            },
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "x-servico": "pix"
+      }
+    },
+    "/api/v1/pix/confirmar": {
+      "post": {
+        "summary": "Confirmar Pix fictício",
+        "operationId": "pix_payment_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Autorização ou consentimento necessário ausente/revogado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Efetivação recusada por risco, fit ou capacidade; simulação negada ou condições não aceitas. Nenhum contrato ou débito é efetuado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Cartão com resultado pendente; consultar a reconciliação, sem novo pagamento."
+          }
+        },
+        "tags": [
+          "Pix"
+        ],
+        "description": "Efetivar pagamento sintético com saldo ou crédito elegível, respeitando confirmação, fundos e custos.\n\nAmbiente de demonstração com dados fictícios e integrações locais simuladas.\n\nAção de domínio: evidência append-only com retenção lógica de cinco anos.\n\nContexto da demonstração: Sessão e conta devem concordar com os identificadores da operação.\n\nIdentificação e autorização Pix: Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.\n\nÁrvore de decisão: Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.\n\nAvaliação prospectiva: Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.\n\nRevalidação da contratação: Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.\n\nIdempotência: Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.\n\nEfetivação recusada por risco, adequação ou capacidade retorna 422, sem contrato/débito; consentimento ausente mantém 403. Sucesso retorna 201.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CONTEXTO",
+              "descricao": "Sessão e conta devem concordar com os identificadores da operação.",
+              "referencia": "sdd/04-contracts.md, seção 1"
+            },
+            {
+              "chave": "PIX",
+              "descricao": "Confirmar o recebedor antes de pagar. SALDO usa saldo; CREDITO contrata empréstimo pessoal; CARTAO compromete o total financiado do limite e cria parcelas próprias. Ambos os financiamentos exigem opt-in Pix eficaz/fontes/capacidade; só empréstimo exige modalidade Crédito pessoal.",
+              "referencia": "RF-65…68 / CHG-22/23"
+            },
+            {
+              "chave": "MOTOR",
+              "descricao": "Percorrer governança, vulnerabilidade e adequação do produto. Primeira recusa impede aprovação e conserva a explicação. Limiares configuráveis são política demonstrativa, não um corte legal universal.",
+              "referencia": "RF-14/15"
+            },
+            {
+              "chave": "PRO_FORMA",
+              "descricao": "Somar parcelas consolidadas e nova parcela calculada, respeitando capacidade e renda livre. A recusa devolve antes/depois e parcela máxima segura.",
+              "referencia": "RF-16"
+            },
+            {
+              "chave": "CONTRATAR",
+              "descricao": "Revalidar conta, validade da simulação, consentimentos, ciência dos custos, regras e dívidas atuais antes de efetivar contrato e parcelas.",
+              "referencia": "RF-17/18"
+            },
+            {
+              "chave": "IDEMPOTENCIA",
+              "descricao": "Repetição da mesma chave, corpo e contexto devolve o resultado original. Reutilizar a chave com conteúdo diferente gera conflito.",
+              "referencia": "RNF-08"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio: evidência append-only com retenção lógica de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Demo-Session-ID",
+            "in": "header",
+            "required": false,
+            "description": "Sessão técnica da demonstração.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Conta-ID",
+            "in": "header",
+            "required": false,
+            "description": "Conta sintética da operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de correlação propagado pelo servidor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Chave obrigatória de idempotência para esta operação.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-servico": "pix"
+      }
+    },
+    "/api/v1/cartoes/regras/pix": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Política do cartão no Pix",
+        "operationId": "regras_api_v1_cartoes_regras_pix_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "description": "Política demonstrativa versionada: 1x a 0%; 2…12x a 2% a.m., Price e ajuste em centavos na última parcela. Sem IOF, seguros ou tarifas; não é CET completo.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CARTAO_PIX",
+              "descricao": "CHG-22/23; instrumentos separados, consentimento e capacidade revalidados.",
+              "referencia": "RF-65…68"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica sem evidência."
+        },
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cartoes/pix/simular": {
+      "post": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Simular cartão no Pix",
+        "operationId": "simular_api_v1_cartoes_pix_simular_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimularCartao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "description": "Confirmar destinatário/valor; avaliar opt-in Pix, fontes, risco, limite e parcela futura. HTTP 200 inclui aprovada=false/NEGADO. Simular não paga nem consome limite.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CARTAO_PIX",
+              "descricao": "CHG-22/23; instrumentos separados, consentimento e capacidade revalidados.",
+              "referencia": "RF-65…68"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio com evidência append-only de cinco anos."
+        },
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cartoes/pix/simulacoes/{simulacao_cartao_id}/contexto": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Simulacao Contexto",
+        "operationId": "simulacao_contexto_api_v1_cartoes_pix_simulacoes__simulacao_cartao_id__contexto_get",
+        "parameters": [
+          {
+            "name": "simulacao_cartao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Simulacao Cartao Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Revalidar a simulação própria do cartão, o Pix e a capacidade; obter reserva existente para recuperação. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/pix/reservas": {
+      "post": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Reservar",
+        "operationId": "reservar_api_v1_cartoes_pix_reservas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservarCartao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Reservar o total financiado do limite com simulação e capacidade comprovadas; não paga o Pix. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/pix/reservas/{reserva_id}": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Reserva",
+        "operationId": "reserva_api_v1_cartoes_pix_reservas__reserva_id__get",
+        "parameters": [
+          {
+            "name": "reserva_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Reserva Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Consultar estado durável da reserva da conta, sem expirar resultados financeiros incertos. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/pix/reservas/{reserva_id}/confirmar": {
+      "post": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Confirmar",
+        "operationId": "confirmar_api_v1_cartoes_pix_reservas__reserva_id__confirmar_post",
+        "parameters": [
+          {
+            "name": "reserva_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Reserva Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultadoCartao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Comprovar o Pix efetivado e criar operação/parcelas do cartão exatamente uma vez; não cria contrato de empréstimo. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/pix/reservas/{reserva_id}/cancelar": {
+      "post": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Cancelar",
+        "operationId": "cancelar_api_v1_cartoes_pix_reservas__reserva_id__cancelar_post",
+        "parameters": [
+          {
+            "name": "reserva_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Reserva Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultadoCartao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Liberar limite somente após comprovação de ausência definitiva de pagamento. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/operacoes-pix/{operacao_cartao_id}/parcelas": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Consultar parcelas do cartão",
+        "operationId": "parcelas_api_v1_cartoes_operacoes_pix__operacao_cartao_id__parcelas_get",
+        "parameters": [
+          {
+            "name": "operacao_cartao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Operacao Cartao Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "description": "Parcelas por competência de fatura futura, principal, juros e saldo aberto. Soma corresponde exatamente ao total financiado.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CARTAO_PIX",
+              "descricao": "CHG-22/23; instrumentos separados, consentimento e capacidade revalidados.",
+              "referencia": "RF-65…68"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio com evidência append-only de cinco anos."
+        }
+      }
+    },
+    "/api/v1/cartoes/{conta_id}/contexto": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Contexto",
+        "operationId": "contexto_api_v1_cartoes__conta_id__contexto_get",
+        "parameters": [
+          {
+            "name": "conta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ACC-01",
+                "ACC-02",
+                "ACC-03"
+              ],
+              "type": "string",
+              "title": "Conta Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Consultar cartão sintético e limite total, usado, reservado e disponível; limite não é dívida nem aprovação. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/cartoes/{conta_id}/operacoes-pix": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Consultar operações do cartão",
+        "operationId": "operacoes_api_v1_cartoes__conta_id__operacoes_pix_get",
+        "parameters": [
+          {
+            "name": "conta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ACC-01",
+                "ACC-02",
+                "ACC-03"
+              ],
+              "type": "string",
+              "title": "Conta Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "description": "Operações Pix próprias e limite da conta, separadas de contratos de empréstimo.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            {
+              "chave": "CARTAO_PIX",
+              "descricao": "CHG-22/23; instrumentos separados, consentimento e capacidade revalidados.",
+              "referencia": "RF-65…68"
+            }
+          ],
+          "etapas_dados": [],
+          "auditoria": "Ação de domínio com evidência append-only de cinco anos."
+        }
+      }
+    },
+    "/api/v1/cartoes/{conta_id}/exposicoes": {
+      "get": {
+        "tags": [
+          "Cartões Pix"
+        ],
+        "summary": "Exposicoes",
+        "operationId": "exposicoes_api_v1_cartoes__conta_id__exposicoes_get",
+        "parameters": [
+          {
+            "name": "conta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ACC-01",
+                "ACC-02",
+                "ACC-03"
+              ],
+              "type": "string",
+              "title": "Conta Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "cartoes",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Fornecer por HTTP dívidas canônicas CARTAO_PIX e projeções para a fonte lógica CORE_BANESTES; limite e reservas não são dívidas confirmadas. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/operacoes/pix/consultas/{consulta_id}/resultado": {
+      "get": {
+        "tags": [
+          "Serviço — Operações Bancárias"
+        ],
+        "summary": "Resultado Pix",
+        "operationId": "resultado_pix_api_v1_operacoes_pix_consultas__consulta_id__resultado_get",
+        "parameters": [
+          {
+            "name": "consulta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "title": "Consulta Id"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "operacoes_bancarias",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [],
+          "etapas_dados": [],
+          "auditoria": "Consulta técnica: não gera evidência regulatória."
+        },
+        "description": "Consultar resultado financeiro autoritativo por consulta; ausência só é definitiva quando não há comando financeiro em execução. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    }
+  },
+  "schemas": {
+    "AvaliarCartao": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "contexto_conta": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "painel": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "autorizacao": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "cartao": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "cotacao": {
+          "$ref": "#/components/schemas/CotacaoCartao"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "contexto_conta",
+        "painel",
+        "autorizacao",
+        "cartao",
+        "cotacao"
+      ],
+      "title": "AvaliarCartao"
+    },
+    "AvaliarMotor": {
+      "properties": {
+        "referencia_simulacao_id": {
+          "title": "Referencia Simulacao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "canal": {
+          "type": "string",
+          "enum": [
+            "SOLICITACAO_CLIENTE",
+            "OFERTA_ATIVA",
+            "PIX"
+          ],
+          "title": "Canal"
+        },
+        "modalidade": {
+          "type": "string",
+          "enum": [
+            "CONSIGNADO",
+            "EMPRESTIMO_CLT",
+            "CREDITO_PESSOAL",
+            "ANTECIPACAO_CREDITO",
+            "CREDITO_IMOBILIARIO",
+            "FINANCIAMENTO_VEICULOS_BENS",
+            "SAQUE_FGTS"
+          ],
+          "title": "Modalidade"
+        },
+        "valor_brl": {
+          "title": "Valor Brl",
+          "nullable": true,
+          "type": "number",
+          "multipleOf": 0.01,
+          "maximum": 1000000.0,
+          "exclusiveMinimum": true,
+          "minimum": 0.0
+        },
+        "prazo_meses": {
+          "title": "Prazo Meses",
+          "nullable": true,
+          "type": "integer",
+          "maximum": 120.0,
+          "minimum": 1.0
+        },
+        "contexto_conta": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "painel": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "autorizacao": {
+          "$ref": "#/components/schemas/Comprovado"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "canal",
+        "modalidade",
+        "contexto_conta",
+        "painel",
+        "autorizacao"
+      ],
+      "title": "AvaliarMotor"
+    },
+    "CotacaoCartao": {
+      "properties": {
+        "referencia_simulacao_id": {
+          "title": "Referencia Simulacao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "parcela_maxima_centavos": {
+          "type": "integer",
+          "exclusiveMinimum": true,
+          "title": "Parcela Maxima Centavos",
+          "minimum": 0.0
+        },
+        "total_financiado_centavos": {
+          "type": "integer",
+          "exclusiveMinimum": true,
+          "title": "Total Financiado Centavos",
+          "minimum": 0.0
+        },
+        "politica_versao": {
+          "type": "string",
+          "title": "Politica Versao"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "parcela_maxima_centavos",
+        "total_financiado_centavos",
+        "politica_versao"
+      ],
+      "title": "CotacaoCartao"
+    },
+    "EfetivarPix": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "consulta": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "forma_pagamento": {
+          "type": "string",
+          "enum": [
+            "SALDO",
+            "CREDITO",
+            "CARTAO"
+          ],
+          "title": "Forma Pagamento"
+        },
+        "reserva_cartao": {
+          "nullable": true,
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "simulacao_id": {
+          "title": "Simulacao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "avaliacao": {
+          "nullable": true,
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "aceito_condicoes": {
+          "type": "boolean",
+          "title": "Aceito Condicoes",
+          "default": false
+        },
+        "ciencia_alerta": {
+          "type": "boolean",
+          "title": "Ciencia Alerta",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "consulta",
+        "forma_pagamento"
+      ],
+      "title": "EfetivarPix"
+    },
+    "ExportarCenarios": {
+      "properties": {
+        "cenario_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "maxItems": 13,
+          "minItems": 1,
+          "title": "Cenario Ids"
+        },
+        "modalidades": {
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "CONSIGNADO",
+              "EMPRESTIMO_CLT",
+              "CREDITO_PESSOAL",
+              "ANTECIPACAO_CREDITO",
+              "CREDITO_IMOBILIARIO",
+              "FINANCIAMENTO_VEICULOS_BENS",
+              "SAQUE_FGTS"
+            ]
+          },
+          "type": "object",
+          "maxProperties": 13,
+          "title": "Modalidades"
+        },
+        "formato_pagina": {
+          "type": "string",
+          "title": "Formato Pagina",
+          "default": "A3_PAISAGEM",
+          "enum": [
+            "A3_PAISAGEM"
+          ]
+        },
+        "versao_catalogo": {
+          "type": "string",
+          "title": "Versao Catalogo",
+          "default": "CENARIOS-2"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "cenario_ids"
+      ],
+      "title": "ExportarCenarios"
+    },
+    "PixPayment": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "consulta_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Consulta Id"
+        },
+        "forma_pagamento": {
+          "type": "string",
+          "enum": [
+            "SALDO",
+            "CREDITO",
+            "CARTAO"
+          ],
+          "title": "Forma Pagamento"
+        },
+        "tipo_pix": {
+          "type": "string",
+          "title": "Tipo Pix",
+          "default": "IMEDIATO",
+          "enum": [
+            "IMEDIATO"
+          ]
+        },
+        "simulacao_id": {
+          "title": "Simulacao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "simulacao_cartao_id": {
+          "title": "Simulacao Cartao Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "aceito_condicoes": {
+          "type": "boolean",
+          "title": "Aceito Condicoes",
+          "default": false
+        },
+        "ciencia_alerta": {
+          "type": "boolean",
+          "title": "Ciencia Alerta",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "consulta_id",
+        "forma_pagamento"
+      ],
+      "title": "PixPayment"
+    },
+    "ReservarCapacidade": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "instrumento": {
+          "type": "string",
+          "enum": [
+            "EMPRESTIMO",
+            "CARTAO_PIX"
+          ],
+          "title": "Instrumento"
+        },
+        "referencia_simulacao_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Referencia Simulacao Id"
+        },
+        "consulta_id": {
+          "title": "Consulta Id",
+          "nullable": true,
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "avaliacao": {
+          "$ref": "#/components/schemas/Comprovado"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "instrumento",
+        "referencia_simulacao_id",
+        "avaliacao"
+      ],
+      "title": "ReservarCapacidade"
+    },
+    "ReservarCartao": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "simulacao": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "capacidade": {
+          "$ref": "#/components/schemas/Comprovado"
+        },
+        "aceito_condicoes": {
+          "type": "boolean",
+          "title": "Aceito Condicoes"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "simulacao",
+        "capacidade",
+        "aceito_condicoes"
+      ],
+      "title": "ReservarCartao"
+    },
+    "ResultadoCartao": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "resultado_pix": {
+          "$ref": "#/components/schemas/Comprovado"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "resultado_pix"
+      ],
+      "title": "ResultadoCartao"
+    },
+    "SimularCartao": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "consulta_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "title": "Consulta Id"
+        },
+        "valor_brl": {
+          "type": "number",
+          "multipleOf": 0.01,
+          "maximum": 1000000.0,
+          "exclusiveMinimum": true,
+          "title": "Valor Brl",
+          "minimum": 0.0
+        },
+        "prazo_meses": {
+          "type": "integer",
+          "maximum": 12.0,
+          "minimum": 1.0,
+          "title": "Prazo Meses"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "consulta_id",
+        "valor_brl",
+        "prazo_meses"
+      ],
+      "title": "SimularCartao"
+    },
+    "TransicaoCapacidade": {
+      "properties": {
+        "conta_id": {
+          "type": "string",
+          "enum": [
+            "ACC-01",
+            "ACC-02",
+            "ACC-03"
+          ],
+          "title": "Conta Id"
+        },
+        "instrumento": {
+          "type": "string",
+          "enum": [
+            "EMPRESTIMO",
+            "CARTAO_PIX"
+          ],
+          "title": "Instrumento"
+        },
+        "resultado": {
+          "$ref": "#/components/schemas/Comprovado"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conta_id",
+        "instrumento",
+        "resultado"
+      ],
+      "title": "TransicaoCapacidade"
+    }
+  },
+  "before": {
+    "paths": {
+      "/api/v1/consentimentos/ofertas/{conta_id}": "77c4f5741fff753c7db90fb4782ab507327a74af678227a8c79001355905dbe2",
+      "/api/v1/motor/regras": "5a447daa35ffeb0e05e45a4a0d8ed46f783ae83b2aff0fcc1472d142cd395caa",
+      "/api/v1/pix/destinatarios/consultar": "e674140dccf47dc38c6ac2c287d3c46395f46b67697fe67e29e853695bbd1ada",
+      "/api/v1/pix/destinatarios/confirmar": "a90e7080491a9d2311329aaacc9e7bb55f6cd88d49509756a9264c942d8e39a4",
+      "/api/v1/pix/{consulta_id}/formas-pagamento": "e2124d0d1e42edc3b354e27cf63c24777b47dacbf0a5243ba98fb678242d301a",
+      "/api/v1/pix/confirmar": "03d01047a5cbd47ebc9124cf7a3a9f0819bd4a0d8cd4896334b4c6a54f1fce9c"
+    },
+    "schemas": {
+      "AvaliarMotor": "7197abba7df8ba63e29f371d8358f55dcdbef16b5b6e2229870e544d1cd1af7b",
+      "EfetivarPix": "dd43b5fd4e27783e0f6863d8716028edaccb3e6d849bec4985344a401fa5ec26",
+      "ExportarCenarios": "4cf5a27bca1df8d66bdc5651db33d196647ce048be299ac65f4b6a9887fce670",
+      "PixPayment": "7bb8b717b780e0a906fa599076f3599864f40db8d87ab96c88821fc64b5ff173"
+    }
+  }
+}

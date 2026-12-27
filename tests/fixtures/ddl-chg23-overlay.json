@@ -1,0 +1,105 @@
+{
+  "before": {
+    "table:datalake_silver_dividas": "5b2477c350cd0394a4b7f958ad61ff319692d6a77cab3cfde7876c06afde6533",
+    "table:pix_transacoes": "e9487c457ddc063871eca4143c14fe35b2ac9fe07aca9d8661b5b3b4f7019e4c"
+  },
+  "removed": [],
+  "upsert": [
+    {
+      "type": "index",
+      "name": "ix_cartoes_operacoes_conta",
+      "tbl_name": "cartoes_operacoes_pix",
+      "sql": "CREATE INDEX ix_cartoes_operacoes_conta ON cartoes_operacoes_pix(sessao_id,conta_id,criada_em)"
+    },
+    {
+      "type": "index",
+      "name": "ix_cartoes_parcelas_competencia",
+      "tbl_name": "cartoes_parcelas_pix",
+      "sql": "CREATE INDEX ix_cartoes_parcelas_competencia ON cartoes_parcelas_pix(competencia_fatura,status)"
+    },
+    {
+      "type": "index",
+      "name": "ix_cartoes_reservas_ativas",
+      "tbl_name": "cartoes_reservas_pix",
+      "sql": "CREATE INDEX ix_cartoes_reservas_ativas ON cartoes_reservas_pix(cartao_id,estado)"
+    },
+    {
+      "type": "index",
+      "name": "ix_cartoes_simulacoes_consulta",
+      "tbl_name": "cartoes_simulacoes_pix",
+      "sql": "CREATE INDEX ix_cartoes_simulacoes_consulta ON cartoes_simulacoes_pix(sessao_id,conta_id,consulta_id)"
+    },
+    {
+      "type": "index",
+      "name": "ix_motor_reservas_conta",
+      "tbl_name": "motor_reservas_capacidade",
+      "sql": "CREATE INDEX ix_motor_reservas_conta ON motor_reservas_capacidade(sessao_id,conta_id,estado)"
+    },
+    {
+      "type": "index",
+      "name": "ix_pix_fluxos_pendentes",
+      "tbl_name": "pix_financiamentos_fluxos",
+      "sql": "CREATE INDEX ix_pix_fluxos_pendentes ON pix_financiamentos_fluxos(estado,atualizada_em)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_credito",
+      "tbl_name": "cartoes_credito",
+      "sql": "CREATE TABLE cartoes_credito (\n  cartao_id TEXT PRIMARY KEY,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  alias_ficticio TEXT NOT NULL,\n  final_ficticio TEXT NOT NULL CHECK(length(final_ficticio)=4),\n  limite_total_centavos INTEGER NOT NULL CHECK(limite_total_centavos>=0),\n  status TEXT NOT NULL CHECK(status IN ('ATIVO','BLOQUEADO')),\n  politica_versao TEXT NOT NULL REFERENCES cartoes_politicas_pix(versao),\n  versao INTEGER NOT NULL CHECK(versao>0),\n  criado_em TEXT NOT NULL,\n  atualizado_em TEXT NOT NULL,\n  UNIQUE(sessao_id,conta_id),\n  UNIQUE(cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(sessao_id,conta_id) REFERENCES contas(sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_operacoes_pix",
+      "tbl_name": "cartoes_operacoes_pix",
+      "sql": "CREATE TABLE cartoes_operacoes_pix (\n  operacao_cartao_id TEXT PRIMARY KEY,\n  cartao_id TEXT NOT NULL,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  consulta_id TEXT NOT NULL UNIQUE,\n  reserva_id TEXT NOT NULL UNIQUE,\n  simulacao_cartao_id TEXT NOT NULL UNIQUE,\n  pix_id TEXT NOT NULL UNIQUE REFERENCES pix_transacoes(pix_id),\n  identificador_divida_canonico TEXT NOT NULL UNIQUE,\n  valor_pix_centavos INTEGER NOT NULL CHECK(valor_pix_centavos>0),\n  juros_centavos INTEGER NOT NULL CHECK(juros_centavos>=0),\n  total_financiado_centavos INTEGER NOT NULL,\n  prazo_meses INTEGER NOT NULL CHECK(prazo_meses BETWEEN 1 AND 12),\n  taxa_mensal_decimal TEXT NOT NULL,\n  politica_versao TEXT NOT NULL REFERENCES cartoes_politicas_pix(versao),\n  criada_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  UNIQUE(operacao_cartao_id,sessao_id,conta_id),\n  CHECK(total_financiado_centavos=valor_pix_centavos+juros_centavos),\n  FOREIGN KEY(cartao_id,sessao_id,conta_id) REFERENCES cartoes_credito(cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(reserva_id,sessao_id,conta_id) REFERENCES cartoes_reservas_pix(reserva_id,sessao_id,conta_id),\n  FOREIGN KEY(simulacao_cartao_id,sessao_id,conta_id) REFERENCES cartoes_simulacoes_pix(simulacao_cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(consulta_id,sessao_id,conta_id) REFERENCES pix_consultas(consulta_id,sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_parcelas_pix",
+      "tbl_name": "cartoes_parcelas_pix",
+      "sql": "CREATE TABLE cartoes_parcelas_pix (\n  operacao_cartao_id TEXT NOT NULL REFERENCES cartoes_operacoes_pix(operacao_cartao_id),\n  numero INTEGER NOT NULL CHECK(numero BETWEEN 1 AND 12),\n  competencia_fatura TEXT NOT NULL CHECK(length(competencia_fatura)=7),\n  vencimento TEXT NOT NULL,\n  principal_centavos INTEGER NOT NULL CHECK(principal_centavos>=0),\n  juros_centavos INTEGER NOT NULL CHECK(juros_centavos>=0),\n  valor_centavos INTEGER NOT NULL CHECK(valor_centavos>0),\n  saldo_aberto_centavos INTEGER NOT NULL CHECK(saldo_aberto_centavos BETWEEN 0 AND valor_centavos),\n  status TEXT NOT NULL CHECK(status IN ('PENDENTE','PAGA')),\n  PRIMARY KEY(operacao_cartao_id,numero),\n  CHECK(valor_centavos=principal_centavos+juros_centavos),\n  CHECK((status='PAGA' AND saldo_aberto_centavos=0) OR (status='PENDENTE' AND saldo_aberto_centavos>0))\n)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_politicas_pix",
+      "tbl_name": "cartoes_politicas_pix",
+      "sql": "CREATE TABLE cartoes_politicas_pix (\n  versao TEXT PRIMARY KEY,\n  taxa_uma_parcela_decimal TEXT NOT NULL,\n  taxa_parcelada_decimal TEXT NOT NULL,\n  prazo_min INTEGER NOT NULL CHECK(prazo_min=1),\n  prazo_max INTEGER NOT NULL CHECK(prazo_max BETWEEN 1 AND 12),\n  valor_min_centavos INTEGER NOT NULL CHECK(valor_min_centavos>=1),\n  validade_simulacao_segundos INTEGER NOT NULL CHECK(validade_simulacao_segundos>0),\n  dia_fechamento INTEGER NOT NULL CHECK(dia_fechamento BETWEEN 1 AND 28),\n  dia_vencimento INTEGER NOT NULL CHECK(dia_vencimento BETWEEN 1 AND 28),\n  metodo TEXT NOT NULL CHECK(metodo='PRICE'),\n  criada_em TEXT NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_reservas_pix",
+      "tbl_name": "cartoes_reservas_pix",
+      "sql": "CREATE TABLE cartoes_reservas_pix (\n  reserva_id TEXT PRIMARY KEY,\n  cartao_id TEXT NOT NULL,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  consulta_id TEXT NOT NULL UNIQUE,\n  simulacao_cartao_id TEXT NOT NULL UNIQUE,\n  reserva_capacidade_id TEXT NOT NULL UNIQUE,\n  total_reservado_centavos INTEGER NOT NULL CHECK(total_reservado_centavos>0),\n  estado TEXT NOT NULL CHECK(estado IN ('RESERVADA','CONFIRMADA','CANCELADA','PENDENTE_CONCILIACAO')),\n  pix_id TEXT,\n  chave_idempotencia TEXT NOT NULL,\n  versao INTEGER NOT NULL CHECK(versao>0),\n  criada_em TEXT NOT NULL,\n  expira_em TEXT NOT NULL,\n  atualizada_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  UNIQUE(reserva_id,sessao_id,conta_id),\n  UNIQUE(sessao_id,chave_idempotencia),\n  CHECK(estado<>'CONFIRMADA' OR pix_id IS NOT NULL),\n  CHECK(estado<>'CANCELADA' OR pix_id IS NULL),\n  FOREIGN KEY(cartao_id,sessao_id,conta_id) REFERENCES cartoes_credito(cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(consulta_id,sessao_id,conta_id) REFERENCES pix_consultas(consulta_id,sessao_id,conta_id),\n  FOREIGN KEY(simulacao_cartao_id,sessao_id,conta_id) REFERENCES cartoes_simulacoes_pix(simulacao_cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(reserva_capacidade_id,sessao_id,conta_id) REFERENCES motor_reservas_capacidade(reserva_capacidade_id,sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "cartoes_simulacoes_pix",
+      "tbl_name": "cartoes_simulacoes_pix",
+      "sql": "CREATE TABLE cartoes_simulacoes_pix (\n  simulacao_cartao_id TEXT PRIMARY KEY,\n  cartao_id TEXT NOT NULL,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  consulta_id TEXT NOT NULL,\n  valor_pix_centavos INTEGER NOT NULL CHECK(valor_pix_centavos>0),\n  prazo_meses INTEGER NOT NULL CHECK(prazo_meses BETWEEN 1 AND 12),\n  taxa_mensal_decimal TEXT NOT NULL,\n  parcela_maxima_centavos INTEGER NOT NULL CHECK(parcela_maxima_centavos>0),\n  juros_centavos INTEGER NOT NULL CHECK(juros_centavos>=0),\n  total_financiado_centavos INTEGER NOT NULL,\n  cronograma_json TEXT NOT NULL CHECK(json_valid(cronograma_json)),\n  aprovada INTEGER NOT NULL CHECK(aprovada IN (0,1)),\n  avaliacao_json TEXT NOT NULL CHECK(json_valid(avaliacao_json)),\n  versoes_contexto_json TEXT NOT NULL CHECK(json_valid(versoes_contexto_json)),\n  politica_versao TEXT NOT NULL REFERENCES cartoes_politicas_pix(versao),\n  criada_em TEXT NOT NULL,\n  expira_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  UNIQUE(simulacao_cartao_id,sessao_id,conta_id),\n  CHECK(total_financiado_centavos=valor_pix_centavos+juros_centavos),\n  FOREIGN KEY(cartao_id,sessao_id,conta_id) REFERENCES cartoes_credito(cartao_id,sessao_id,conta_id),\n  FOREIGN KEY(consulta_id,sessao_id,conta_id) REFERENCES pix_consultas(consulta_id,sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "datalake_silver_dividas",
+      "tbl_name": "datalake_silver_dividas",
+      "sql": "CREATE TABLE datalake_silver_dividas (\n  silver_id TEXT PRIMARY KEY,\n  execucao_id TEXT NOT NULL REFERENCES pipeline_execucoes(execucao_id),\n  chave_canonica TEXT NOT NULL,\n  instituicao_id TEXT NOT NULL REFERENCES instituicoes(instituicao_id),\n  contrato_origem_id TEXT NOT NULL,\n  produto_id TEXT NOT NULL,\n  produto_versao TEXT NOT NULL,\n  competencia TEXT NOT NULL CHECK(length(competencia)=7),\n  saldo_centavos INTEGER NOT NULL CHECK(saldo_centavos>=0),\n  parcela_centavos INTEGER NOT NULL CHECK(parcela_centavos>=0),\n  atraso_max_dias INTEGER NOT NULL CHECK(atraso_max_dias>=0),\n  fonte_preferida TEXT NOT NULL CHECK(fonte_preferida IN ('CORE_BANESTES','OPEN_FINANCE','SCR_BACEN')),\n  fontes_json TEXT NOT NULL CHECK(json_valid(fontes_json)),\n  qualidade_json TEXT NOT NULL CHECK(json_valid(qualidade_json)),\n  UNIQUE(execucao_id,chave_canonica,competencia)\n)"
+    },
+    {
+      "type": "table",
+      "name": "motor_reservas_capacidade",
+      "tbl_name": "motor_reservas_capacidade",
+      "sql": "CREATE TABLE motor_reservas_capacidade (\n  reserva_capacidade_id TEXT PRIMARY KEY,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  instrumento TEXT NOT NULL CHECK(instrumento IN ('EMPRESTIMO','CARTAO_PIX')),\n  referencia_simulacao_id TEXT NOT NULL,\n  parcela_reservada_centavos INTEGER NOT NULL CHECK(parcela_reservada_centavos>0),\n  estado TEXT NOT NULL CHECK(estado IN ('ATIVA','EFETIVADA','LIBERADA')),\n  identificador_divida_canonico TEXT,\n  versoes_contexto_json TEXT NOT NULL CHECK(json_valid(versoes_contexto_json)),\n  comprovante_efeito_json TEXT CHECK(comprovante_efeito_json IS NULL OR json_valid(comprovante_efeito_json)),\n  versao INTEGER NOT NULL CHECK(versao>0),\n  criada_em TEXT NOT NULL,\n  expira_em TEXT NOT NULL,\n  atualizada_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  UNIQUE(sessao_id,conta_id,instrumento,referencia_simulacao_id),\n  UNIQUE(reserva_capacidade_id,sessao_id,conta_id),\n  CHECK(estado<>'EFETIVADA' OR identificador_divida_canonico IS NOT NULL),\n  FOREIGN KEY(sessao_id,conta_id) REFERENCES contas(sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "pix_financiamentos_fluxos",
+      "tbl_name": "pix_financiamentos_fluxos",
+      "sql": "CREATE TABLE pix_financiamentos_fluxos (\n  consulta_id TEXT PRIMARY KEY,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  forma_pagamento TEXT NOT NULL CHECK(forma_pagamento IN ('SALDO','CREDITO','CARTAO')),\n  simulacao_id TEXT REFERENCES simulacoes_credito(simulacao_id),\n  simulacao_cartao_id TEXT REFERENCES cartoes_simulacoes_pix(simulacao_cartao_id),\n  reserva_capacidade_id TEXT REFERENCES motor_reservas_capacidade(reserva_capacidade_id),\n  reserva_cartao_id TEXT REFERENCES cartoes_reservas_pix(reserva_id),\n  pix_id TEXT UNIQUE REFERENCES pix_transacoes(pix_id),\n  operacao_cartao_id TEXT UNIQUE REFERENCES cartoes_operacoes_pix(operacao_cartao_id),\n  estado TEXT NOT NULL CHECK(estado IN ('RECEBIDA','RESERVADA','PIX_EM_EFETIVACAO','PIX_EFETIVADO','CONCLUIDA','CANCELADA','PENDENTE_CONCILIACAO')),\n  chave_idempotencia TEXT NOT NULL,\n  request_hash TEXT NOT NULL CHECK(length(request_hash)=64),\n  ultimo_erro_codigo TEXT,\n  versao INTEGER NOT NULL CHECK(versao>0),\n  criada_em TEXT NOT NULL,\n  atualizada_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  UNIQUE(sessao_id,chave_idempotencia),\n  CHECK((forma_pagamento='SALDO' AND simulacao_id IS NULL AND simulacao_cartao_id IS NULL) OR\n        (forma_pagamento='CREDITO' AND simulacao_id IS NOT NULL AND simulacao_cartao_id IS NULL) OR\n        (forma_pagamento='CARTAO' AND simulacao_id IS NULL AND simulacao_cartao_id IS NOT NULL)),\n  CHECK(estado<>'CONCLUIDA' OR pix_id IS NOT NULL),\n  CHECK(estado<>'CANCELADA' OR pix_id IS NULL),\n  FOREIGN KEY(consulta_id,sessao_id,conta_id) REFERENCES pix_consultas(consulta_id,sessao_id,conta_id)\n)"
+    },
+    {
+      "type": "table",
+      "name": "pix_transacoes",
+      "tbl_name": "pix_transacoes",
+      "sql": "CREATE TABLE \"pix_transacoes\" (\n  pix_id TEXT PRIMARY KEY,\n  sessao_id TEXT NOT NULL,\n  conta_id TEXT NOT NULL,\n  consulta_id TEXT NOT NULL UNIQUE,\n  forma_pagamento TEXT NOT NULL CHECK(forma_pagamento IN ('SALDO','CREDITO','CARTAO')),\n  valor_centavos INTEGER NOT NULL CHECK(valor_centavos>0),\n  valor_recebido_centavos INTEGER NOT NULL,\n  contrato_id TEXT UNIQUE REFERENCES contratos_credito(contrato_id),\n  reserva_cartao_id TEXT UNIQUE,\n  criada_em TEXT NOT NULL,\n  correlation_id TEXT NOT NULL,\n  CHECK(valor_recebido_centavos=valor_centavos),\n  CHECK((forma_pagamento='SALDO' AND contrato_id IS NULL AND reserva_cartao_id IS NULL) OR\n        (forma_pagamento='CREDITO' AND contrato_id IS NOT NULL AND reserva_cartao_id IS NULL) OR\n        (forma_pagamento='CARTAO' AND contrato_id IS NULL AND reserva_cartao_id IS NOT NULL)),\n  FOREIGN KEY(consulta_id,sessao_id,conta_id) REFERENCES pix_consultas(consulta_id,sessao_id,conta_id),\n  FOREIGN KEY(reserva_cartao_id,sessao_id,conta_id) REFERENCES cartoes_reservas_pix(reserva_id,sessao_id,conta_id)\n)"
+    }
+  ]
+}

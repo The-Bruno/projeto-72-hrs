@@ -7,7 +7,23 @@ import unittest
 from pathlib import Path
 import socket
 
-AVAILABLE=all(importlib.util.find_spec(n) for n in ['fastapi','httpx','uvicorn','playwright'])
+AVAILABLE=all(importlib.util.find_spec(n) for n in ['fastapi','httpx2','uvicorn','playwright'])
+
+
+def open_options(page):
+    """CHG-25: o acesso ao histórico exige abrir o menu visível."""
+    if not page.locator('.tools').evaluate('e=>e.open'):
+        page.locator('.tools summary').click()
+
+
+def close_options(page):
+    if page.locator('.tools').evaluate('e=>e.open'):
+        page.locator('.tools summary').click()
+
+
+def open_history(page):
+    open_options(page)
+    page.locator('#open-history').click()
 
 
 @unittest.skipUnless(AVAILABLE,'Dependências do servidor/browser ausentes: aceitação visual integrada pendente')
@@ -20,6 +36,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.app=create_app(str(Path(self.temp.name)/'ui.db'))
         sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close()
         self.url=f'http://127.0.0.1:{port}'
+        self.app.state.transport.base_url=self.url
         self.server=uvicorn.Server(uvicorn.Config(self.app,host='127.0.0.1',port=port,log_level='error'))
         self.thread=threading.Thread(target=self.server.run,daemon=True);self.thread.start()
         self.addCleanup(self.stop_server)
@@ -34,7 +51,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.goto(self.url);self.page.get_by_role('button',name='Trocar',exact=True).wait_for()
         self.page.wait_for_function('state.accounts.length === 3')
         self.page.wait_for_function('state.rules !== null')
-        self.page.locator('#flow-blocks').get_by_text('Login Banestes',exact=True).wait_for()
+        self.page.wait_for_function('state.flowMode === \'LOCAL\'')
 
     def stop_server(self):
         self.server.should_exit=True;self.thread.join(5)
@@ -46,6 +63,7 @@ class BrowserAcceptance(unittest.TestCase):
 
     def enter(self):
         self.page.get_by_role('button',name='Entrar',exact=True).click()
+        self.page.locator('#offer-notice-continue').click()  # CHG-27: configurar pelo aviso inicial.
         self.page.get_by_role('button',name='Salvar minhas escolhas').wait_for()
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
         self.page.get_by_role('button',name='Ir para o início').click()
@@ -61,15 +79,17 @@ class BrowserAcceptance(unittest.TestCase):
 
     def test_ca03_ca04_ca05_ca06_ui_preferences_home_menu(self):
         self.page.get_by_role('button',name='Entrar',exact=True).click()
+        self.page.locator('#offer-notice-continue').click()  # CHG-27: configurar pelo aviso inicial.
         self.page.get_by_role('button',name='Salvar minhas escolhas').wait_for()
         checkboxes=self.page.locator('.phone-body input[type=checkbox]');self.assertEqual(checkboxes.count(),8)
         self.assertTrue(all(not checkboxes.nth(i).is_checked() for i in range(8)))
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
-        self.page.get_by_text('Menu → Novidades → Preferências de Ofertas',exact=True).wait_for()
+        self.page.get_by_text('Início → Preferências de Ofertas',exact=True).wait_for()
         self.page.get_by_role('button',name='Ir para o início').click()
         self.assertEqual(self.page.locator('.home-top').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(0, 82, 224)')
-        self.page.locator('.fab').click();self.page.get_by_role('button',name='Empréstimos',exact=True).click()
-        self.assertEqual(self.page.locator('.loan-list .menu-row').count(),8)
+        self.page.locator('.fab').click()
+        self.assertEqual(self.page.locator('.menu-body [data-product]').count(),1)
+        self.assertEqual(self.page.locator('.menu-body [data-product]').get_attribute('data-product'),'SAQUE_FGTS')
         self.assertEqual(self.page.locator('.phone-heading').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
 
     def test_ca07_ca08_ui_pix_identification(self):
@@ -85,8 +105,8 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.get_by_role('button',name='Autorizar e continuar').click()
         self.page.get_by_text('Contratos consolidados',exact=True).wait_for()
         self.assertTrue(self.page.locator('#flow').is_visible())
-        self.page.locator('#flow-blocks').get_by_text('Camada Semântica · Gold',exact=True).wait_for()
-        self.assertIn('Gold',self.page.locator('#flow-blocks').inner_text())
+        self.page.wait_for_function("state.events.some(c=>c.endpoint.includes('/external/open-finance/')) && flowPresentation.timer===null")
+        self.assertNotIn('Camada Semântica · Gold',self.page.locator('#flow-blocks').inner_text())
         self.assertIn('API INTERNA',self.page.locator('#origin').inner_text())
         self.assertIn('arquitetura_dados',self.page.locator('#response-json').inner_text())
 
@@ -101,9 +121,6 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.locator(f'[data-account={account}]').click()
 
     def open_credit(self):
-        self.page.locator('.fab').click()
-        loans=self.page.get_by_role('button',name='Empréstimos',exact=True)
-        if loans.get_attribute('aria-expanded')!='true':loans.click()
         self.page.locator('[data-product=CREDITO_PESSOAL]').click()
         self.page.locator('[data-form=simulate]').wait_for()
 
@@ -133,7 +150,8 @@ class BrowserAcceptance(unittest.TestCase):
         self.open_credit()
         self.page.get_by_role('button',name='Simular',exact=True).click()
         self.page.wait_for_function("state.screen === 'denied'")
-        self.assertEqual(self.page.locator('#http-status').inner_text(),'403 NEGADO')
+        self.assertEqual(self.page.locator('#http-status').inner_text(),'200 OK')
+        self.assertFalse(self.page.evaluate('selectedHTTP.response.dados.aprovada'))
         self.page.locator('[data-action=debts]').click()
         self.page.wait_for_function("state.screen === 'debts' && state.debts.flag_vulnerabilidade_semantica === 'ALTA'")
         self.assertEqual(self.page.evaluate('state.debts.contratos.length'),4)
@@ -142,6 +160,7 @@ class BrowserAcceptance(unittest.TestCase):
         """Dado opt-in, quando revogar, então bloquear nova oferta sem nova notificação."""
         self.select_account('ACC-02')
         self.page.get_by_role('button',name='Entrar',exact=True).click()
+        self.page.locator('#offer-notice-continue').click()  # CHG-27: configurar pelo aviso inicial.
         self.page.locator('input[name=CREDITO_PESSOAL]').check()
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
         self.page.get_by_role('button',name='Ir para o início').click()
@@ -149,26 +168,30 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.get_by_role('button',name='Autorizar e continuar').click()
         self.page.get_by_text('Contratos consolidados',exact=True).wait_for()
         self.page.locator('[data-offer=CREDITO_PESSOAL]').click()
-        self.page.wait_for_function('state.notices.length === 1')
-        self.page.locator('.history summary').click()
+        self.page.wait_for_function("selectedHTTP?.path==='/api/v1/ofertas/disparar' && selectedHTTP.status===200 && !state.busy")
+        with self.app.state.store.connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ofertas_eventos WHERE resultado='PERMITIDA'").fetchone()[0],1)
+        flow_correlation=self.page.evaluate('state.activeCorrelation')
+        open_history(self.page)
         self.page.locator('#history-list button').filter(has_text='/external/open-finance/').first.click()
-        self.page.wait_for_function("state.flowMode === 'HTTP' && state.activeCorrelation === JSON.parse(document.querySelector('#response-json').textContent).meta.correlation_id")
+        self.page.wait_for_function("selectedHTTP.response.meta.origem_api === 'EXTERNA_OPEN_FINANCE'")
+        self.assertEqual(self.page.evaluate('state.activeCorrelation'),flow_correlation)
         self.assertIn('API EXTERNA',self.page.locator('#origin').inner_text())
         self.page.get_by_role('button',name='Voltar',exact=True).first.click()
-        self.page.locator('.fab').click()
-        self.page.locator('[data-action=preferences]').click()
+        self.page.locator('.quick-actions [data-action=preferences]').click()
         self.page.locator('input[name=CREDITO_PESSOAL]').uncheck()
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
         self.page.get_by_role('button',name='Ir para o início').click()
         self.page.locator('[data-offer=CREDITO_PESSOAL]').click()
-        self.page.wait_for_function("document.querySelector('#http-status').textContent === '403 NEGADO'")
-        self.assertEqual(self.page.evaluate('state.notices.length'),1)
+        self.page.wait_for_function("document.querySelector('#http-status').textContent === '403 Forbidden'")
+        with self.app.state.store.connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ofertas_eventos WHERE resultado='PERMITIDA'").fetchone()[0],1)
 
     def test_chg01_ca01_ca02_local_flow_is_visible_without_fake_http(self):
         """Dado o login, quando navegar localmente, então mostrar fluxo sem criar requisições."""
         self.page.wait_for_function("state.flowMode === 'LOCAL'")
         self.assertTrue(self.page.locator('#flow').is_visible())
-        self.assertIn('Login Banestes',self.page.locator('#flow-blocks').inner_text())
+        self.assertEqual(self.page.locator('.flow-block').count(),0)
         previous=self.page.locator('#response-json').inner_text()
         history=self.page.evaluate('state.history.length')
         with self.app.state.store.connect() as db:proofs=db.execute('SELECT COUNT(*) FROM audit_evidencias').fetchone()[0]
@@ -176,8 +199,8 @@ class BrowserAcceptance(unittest.TestCase):
             self.page.get_by_role('button',name=button,exact=True).click()
             self.page.wait_for_function('(scene)=>state.screen === scene',arg=scene)
             self.assertTrue(self.page.locator('#flow').is_visible())
-            self.page.locator('#flow-blocks').get_by_text('Interface atualizada',exact=True).wait_for()
-            self.assertEqual(self.page.locator('#flow-blocks .flow-block').count(),3)
+            self.page.wait_for_function("state.flowMode==='LOCAL'")
+            self.assertEqual(self.page.locator('#flow-blocks .flow-block').count(),0)
             self.assertNotIn('Não aplicável',self.page.locator('#flow-blocks').inner_text())
             self.assertEqual(self.page.locator('#response-json').inner_text(),previous)
         self.assertEqual(self.page.evaluate('state.history.length'),history)
@@ -186,32 +209,32 @@ class BrowserAcceptance(unittest.TestCase):
     def test_chg01_ca03_internal_api_flow_and_local_form_choice(self):
         """Dada uma escolha local seguida de API interna, então distinguir seus caminhos."""
         self.page.get_by_role('button',name='Entrar',exact=True).click()
+        self.page.locator('#offer-notice-continue').click()  # CHG-27: configurar pelo aviso inicial.
         self.page.locator('input[name=CREDITO_PESSOAL]').check()
-        self.page.locator('#flow-blocks').get_by_text('Alterar Crédito pessoal',exact=True).wait_for()
-        self.assertIn('Alterar Crédito pessoal',self.page.locator('#flow-blocks').inner_text())
-        self.assertIn('sem requisição HTTP',self.page.locator('#flow-correlation').inner_text())
+        self.assertEqual(self.page.locator('.flow-block').count(),0)
+        self.assertEqual(self.page.locator('.flow-context').count(),0)
         self.page.get_by_role('button',name='Salvar minhas escolhas').click()
         self.page.get_by_role('button',name='Ir para o início').wait_for()
         self.assertTrue(self.page.locator('#flow').is_visible())
         self.assertEqual(self.page.evaluate('state.flowMode'),'HTTP')
         self.assertIn('API INTERNA',self.page.locator('#origin').inner_text())
-        self.page.locator('#flow-blocks').get_by_text('Auditoria · 5 anos',exact=True).wait_for()
-        self.assertIn('Auditoria',self.page.locator('#flow-blocks').inner_text())
+        self.page.wait_for_function("state.events.some(c=>c.metodo==='PUT') && flowPresentation.timer===null")
+        self.assertNotIn('Auditoria',self.page.locator('#flow-blocks').inner_text())
         self.page.locator('.tools summary').click()
         self.page.get_by_role('button',name='Regras do Motor',exact=True).click()
         self.page.wait_for_function("state.flowMode === 'HTTP' && document.querySelector('#endpoint-path').textContent === '/api/v1/motor/regras'")
         self.assertTrue(self.page.locator('#flow').is_visible())
 
-    def test_chg01_ca04_hide_survives_polling_next_interaction_reopens(self):
-        """Dado fechamento manual, quando apenas consultar trace, então não reabrir sem interação."""
-        self.page.locator('#close-flow').click()
-        self.assertFalse(self.page.locator('#flow').is_visible())
+    def test_chg01_ca04_flow_remains_visible_without_hide_controls(self):
+        """CHG-09: fluxo sempre visível; polling estranho não substitui a interação."""
+        self.assertEqual(self.page.locator('#close-flow, [data-tool=flow]').count(),0)
+        generation=self.page.evaluate('flowContext.id')
         self.page.evaluate("readEvents('10000000-0000-4000-8000-000000000001')")
-        self.assertFalse(self.page.locator('#flow').is_visible())
+        self.assertTrue(self.page.locator('#flow').is_visible())
+        self.assertEqual(self.page.evaluate('flowContext.id'),generation)
         self.page.get_by_role('button',name='Home — Área de Trabalho',exact=True).click()
         self.assertTrue(self.page.locator('#flow').is_visible())
-        self.page.locator('#flow-blocks').get_by_text('Área de Trabalho',exact=True).wait_for()
-        self.assertIn('Área de Trabalho',self.page.locator('#flow-blocks').inner_text())
+        self.assertEqual(self.page.locator('.flow-block').count(),0)
 
     def test_visual_responsive_and_json_escaping(self):
         for width,height in [(1920,1080),(1440,900),(1280,720),(390,844)]:

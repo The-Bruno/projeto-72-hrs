@@ -1,0 +1,1005 @@
+{
+  "paths": {
+    "/api/v1/motor/cenarios/avaliar": {
+      "post": {
+        "tags": [
+          "Documentação didática"
+        ],
+        "summary": "Motor Cenario Didatico",
+        "operationId": "motor_cenario_didatico_api_v1_motor_cenarios_avaliar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvaliarCenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaAvaliacaoCenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "motor_credito",
+        "description": "Projetar cenário controlado do servidor pela mesma regra do Motor. Somente leitura; comprovante EDUCACIONAL não autoriza operações financeiras. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            "CHG-13 / RF-51…53"
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta/exportação técnica: não gera evidência regulatória.",
+          "finalidade": "EDUCACIONAL"
+        },
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/documentacao/contratos": {
+      "get": {
+        "tags": [
+          "Documentação didática"
+        ],
+        "summary": "Documentacao Contratos",
+        "operationId": "documentacao_contratos_api_v1_documentacao_contratos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chamador/contexto/autorizações recusados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, revisão, simulação ou contexto conflitante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada ou efetivação financeira recusada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependência, prazo ou persistência indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "documentacao",
+        "description": "Inventário técnico versionado das operações OpenAPI; consumo interno somente pela Documentação. Comunicação HTTP/TCP em loopback, no mesmo FastAPI/SQLite. Contexto de serviço obrigatório; chamadas públicas retornam 403. Prazo por dependência até 5s, orçamento raiz 15s. Sem retry automático de mutações.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            "CHG-13 / RF-51…53"
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta/exportação técnica: não gera evidência regulatória.",
+          "finalidade": "EDUCACIONAL"
+        },
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ContextoInterno": []
+          }
+        ],
+        "x-interno": true
+      }
+    },
+    "/api/v1/documentacao/cenarios": {
+      "get": {
+        "tags": [
+          "Documentação didática"
+        ],
+        "summary": "Documentacao Catalogo",
+        "operationId": "documentacao_catalogo_api_v1_documentacao_cenarios_get",
+        "parameters": [
+          {
+            "name": "versao_catalogo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "title": "Versao Catalogo",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "documentacao",
+        "description": "Documentação didática com premissas fictícias controladas pelo servidor. Não usa a conta ativa como fotografia, não cria operações financeiras, notificações ou evidências regulatórias e não altera o Fluxo atual. GET de fluxograma e PDF compartilham o mesmo grafo/paginação; resultado esperado não representa uma execução da sessão.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            "CHG-13 / RF-51…53"
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta/exportação técnica: não gera evidência regulatória.",
+          "finalidade": "EDUCACIONAL"
+        }
+      }
+    },
+    "/api/v1/documentacao/cenarios/{cenario_id}/fluxograma": {
+      "get": {
+        "tags": [
+          "Documentação didática"
+        ],
+        "summary": "Documentacao Fluxograma",
+        "operationId": "documentacao_fluxograma_api_v1_documentacao_cenarios__cenario_id__fluxograma_get",
+        "parameters": [
+          {
+            "name": "cenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cenario Id"
+            }
+          },
+          {
+            "name": "modalidade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "title": "Modalidade",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "versao_catalogo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "title": "Versao Catalogo",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "versao_politica",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "title": "Versao Politica",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaFluxograma"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "documentacao",
+        "description": "Documentação didática com premissas fictícias controladas pelo servidor. Não usa a conta ativa como fotografia, não cria operações financeiras, notificações ou evidências regulatórias e não altera o Fluxo atual. GET de fluxograma e PDF compartilham o mesmo grafo/paginação; resultado esperado não representa uma execução da sessão.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            "CHG-13 / RF-51…53"
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta/exportação técnica: não gera evidência regulatória.",
+          "finalidade": "EDUCACIONAL"
+        }
+      }
+    },
+    "/api/v1/documentacao/cenarios/pdf": {
+      "post": {
+        "tags": [
+          "Documentação didática"
+        ],
+        "summary": "Documentacao Pdf",
+        "operationId": "documentacao_pdf_api_v1_documentacao_cenarios_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportarCenarios"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "PDF vetorial A3 paisagem",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Política/consentimento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso ausente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação/pro-forma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dados/auditoria indisponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "x-servico": "documentacao",
+        "description": "Documentação didática com premissas fictícias controladas pelo servidor. Não usa a conta ativa como fotografia, não cria operações financeiras, notificações ou evidências regulatórias e não altera o Fluxo atual. GET de fluxograma e PDF compartilham o mesmo grafo/paginação; resultado esperado não representa uma execução da sessão.",
+        "x-demo": {
+          "origem_api": "INTERNA",
+          "regras_aplicaveis": [
+            "CHG-13 / RF-51…53"
+          ],
+          "etapas_dados": [],
+          "auditoria": "Consulta/exportação técnica: não gera evidência regulatória.",
+          "finalidade": "EDUCACIONAL"
+        },
+        "parameters": [
+          {
+            "name": "X-Interacao-ID",
+            "in": "header",
+            "required": false,
+            "description": "UUID de um clique/submit do apresentador. Agrupa raízes; não concede privilégios.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "ArestaGrafica": {
+      "properties": {
+        "origem": {
+          "type": "string",
+          "title": "Origem"
+        },
+        "destino": {
+          "type": "string",
+          "title": "Destino"
+        },
+        "condicao": {
+          "type": "string",
+          "title": "Condicao"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "origem",
+        "destino",
+        "condicao"
+      ],
+      "title": "ArestaGrafica"
+    },
+    "AvaliacaoCenarioDTO": {
+      "properties": {
+        "finalidade": {
+          "type": "string",
+          "title": "Finalidade",
+          "enum": [
+            "EDUCACIONAL"
+          ]
+        },
+        "cenario_id": {
+          "type": "string",
+          "title": "Cenario Id"
+        },
+        "premissas": {
+          "type": "object",
+          "title": "Premissas"
+        },
+        "resultado": {
+          "type": "string",
+          "title": "Resultado"
+        },
+        "aprovada": {
+          "type": "boolean",
+          "title": "Aprovada"
+        },
+        "motivos": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Motivos"
+        },
+        "motor_decisao": {
+          "type": "object",
+          "title": "Motor Decisao"
+        },
+        "painel": {
+          "type": "object",
+          "title": "Painel"
+        },
+        "cotacao": {
+          "type": "object",
+          "title": "Cotacao"
+        },
+        "versoes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object",
+          "title": "Versoes"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "finalidade",
+        "cenario_id",
+        "premissas",
+        "resultado",
+        "aprovada",
+        "motivos",
+        "motor_decisao",
+        "painel",
+        "cotacao",
+        "versoes"
+      ],
+      "title": "AvaliacaoCenarioDTO"
+    },
+    "AvaliarCenario": {
+      "properties": {
+        "cenario_id": {
+          "type": "string",
+          "maxLength": 5,
+          "title": "Cenario Id"
+        },
+        "modalidade": {
+          "type": "string",
+          "enum": [
+            "CONSIGNADO",
+            "EMPRESTIMO_CLT",
+            "CREDITO_PESSOAL",
+            "ANTECIPACAO_CREDITO",
+            "CREDITO_IMOBILIARIO",
+            "FINANCIAMENTO_VEICULOS_BENS",
+            "SAQUE_FGTS"
+          ],
+          "title": "Modalidade",
+          "default": "CREDITO_PESSOAL"
+        },
+        "versao_politica": {
+          "title": "Versao Politica",
+          "nullable": true,
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "cenario_id"
+      ],
+      "title": "AvaliarCenario"
+    },
+    "CenarioGraficoDTO": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Id"
+        },
+        "titulo": {
+          "type": "string",
+          "title": "Titulo"
+        },
+        "objetivo": {
+          "type": "string",
+          "title": "Objetivo"
+        },
+        "perfil": {
+          "type": "string",
+          "title": "Perfil"
+        },
+        "modalidade": {
+          "type": "string",
+          "title": "Modalidade"
+        },
+        "aviso": {
+          "type": "string",
+          "title": "Aviso"
+        },
+        "premissas": {
+          "type": "object",
+          "title": "Premissas"
+        },
+        "versoes": {
+          "type": "object",
+          "title": "Versoes"
+        },
+        "gerado_em_utc": {
+          "type": "string",
+          "title": "Gerado Em Utc"
+        },
+        "avaliacao": {
+          "type": "object",
+          "title": "Avaliacao"
+        },
+        "nos": {
+          "items": {
+            "$ref": "#/components/schemas/NoGrafico"
+          },
+          "type": "array",
+          "title": "Nos"
+        },
+        "arestas": {
+          "items": {
+            "$ref": "#/components/schemas/ArestaGrafica"
+          },
+          "type": "array",
+          "title": "Arestas"
+        },
+        "paginas": {
+          "items": {
+            "$ref": "#/components/schemas/PaginaGrafica"
+          },
+          "type": "array",
+          "title": "Paginas"
+        },
+        "referencias": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Referencias"
+        },
+        "contratos": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Contratos"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "titulo",
+        "objetivo",
+        "perfil",
+        "modalidade",
+        "aviso",
+        "premissas",
+        "versoes",
+        "gerado_em_utc",
+        "avaliacao",
+        "nos",
+        "arestas",
+        "paginas",
+        "referencias",
+        "contratos"
+      ],
+      "title": "CenarioGraficoDTO"
+    },
+    "ExportarCenarios": {
+      "properties": {
+        "cenario_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "maxItems": 13,
+          "minItems": 1,
+          "title": "Cenario Ids"
+        },
+        "modalidades": {
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "CONSIGNADO",
+              "EMPRESTIMO_CLT",
+              "CREDITO_PESSOAL",
+              "ANTECIPACAO_CREDITO",
+              "CREDITO_IMOBILIARIO",
+              "FINANCIAMENTO_VEICULOS_BENS",
+              "SAQUE_FGTS"
+            ]
+          },
+          "type": "object",
+          "maxProperties": 13,
+          "title": "Modalidades"
+        },
+        "formato_pagina": {
+          "type": "string",
+          "title": "Formato Pagina",
+          "default": "A3_PAISAGEM",
+          "enum": [
+            "A3_PAISAGEM"
+          ]
+        },
+        "versao_catalogo": {
+          "type": "string",
+          "title": "Versao Catalogo",
+          "default": "CENARIOS-1"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "cenario_ids"
+      ],
+      "title": "ExportarCenarios"
+    },
+    "NoGrafico": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Id"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ATOR",
+            "HTTP",
+            "PROCESSAMENTO",
+            "DECISAO",
+            "PERSISTENCIA",
+            "RESULTADO"
+          ],
+          "title": "Tipo"
+        },
+        "responsavel": {
+          "type": "string",
+          "title": "Responsavel"
+        },
+        "titulo": {
+          "type": "string",
+          "title": "Titulo"
+        },
+        "texto": {
+          "type": "string",
+          "title": "Texto"
+        },
+        "metodo": {
+          "title": "Metodo",
+          "nullable": true,
+          "type": "string"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "nullable": true,
+          "type": "string"
+        },
+        "http_esperado": {
+          "title": "Http Esperado",
+          "nullable": true,
+          "type": "integer"
+        },
+        "condicional": {
+          "type": "boolean",
+          "title": "Condicional",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "tipo",
+        "responsavel",
+        "titulo",
+        "texto"
+      ],
+      "title": "NoGrafico"
+    },
+    "PaginaGrafica": {
+      "properties": {
+        "numero": {
+          "type": "integer",
+          "title": "Numero"
+        },
+        "largura": {
+          "type": "number",
+          "title": "Largura"
+        },
+        "altura": {
+          "type": "number",
+          "title": "Altura"
+        },
+        "elementos": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Elementos"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "numero",
+        "largura",
+        "altura",
+        "elementos"
+      ],
+      "title": "PaginaGrafica"
+    },
+    "RespostaAvaliacaoCenario": {
+      "properties": {
+        "meta": {
+          "$ref": "#/components/schemas/Meta"
+        },
+        "dados": {
+          "$ref": "#/components/schemas/AvaliacaoCenarioDTO"
+        },
+        "erro": {
+          "title": "Erro",
+          "nullable": true,
+          "type": "object"
+        },
+        "auditoria": {
+          "$ref": "#/components/schemas/Audit"
+        },
+        "motor_decisao": {
+          "type": "object",
+          "title": "Motor Decisao"
+        },
+        "arquitetura_dados": {
+          "type": "object",
+          "title": "Arquitetura Dados"
+        },
+        "chamadas_externas": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Chamadas Externas"
+        },
+        "trace": {
+          "type": "object",
+          "title": "Trace"
+        }
+      },
+      "type": "object",
+      "required": [
+        "meta",
+        "dados",
+        "erro",
+        "auditoria",
+        "motor_decisao",
+        "arquitetura_dados",
+        "chamadas_externas",
+        "trace"
+      ],
+      "title": "RespostaAvaliacaoCenario"
+    },
+    "RespostaFluxograma": {
+      "properties": {
+        "meta": {
+          "$ref": "#/components/schemas/Meta"
+        },
+        "dados": {
+          "$ref": "#/components/schemas/CenarioGraficoDTO"
+        },
+        "erro": {
+          "title": "Erro",
+          "nullable": true,
+          "type": "object"
+        },
+        "auditoria": {
+          "$ref": "#/components/schemas/Audit"
+        },
+        "motor_decisao": {
+          "type": "object",
+          "title": "Motor Decisao"
+        },
+        "arquitetura_dados": {
+          "type": "object",
+          "title": "Arquitetura Dados"
+        },
+        "chamadas_externas": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array",
+          "title": "Chamadas Externas"
+        },
+        "trace": {
+          "type": "object",
+          "title": "Trace"
+        }
+      },
+      "type": "object",
+      "required": [
+        "meta",
+        "dados",
+        "erro",
+        "auditoria",
+        "motor_decisao",
+        "arquitetura_dados",
+        "chamadas_externas",
+        "trace"
+      ],
+      "title": "RespostaFluxograma"
+    }
+  }
+}

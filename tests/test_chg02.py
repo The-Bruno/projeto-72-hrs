@@ -3,13 +3,17 @@ import json
 import unittest
 
 from tests import test_browser as browser_helpers
+from tests.test_browser import open_history, open_options, close_options
 
 AVAILABLE = browser_helpers.AVAILABLE
 
 
 @unittest.skipUnless(AVAILABLE, 'Dependências de servidor/browser ausentes')
 class DocumentationBrowser(unittest.TestCase):
-    setUp = browser_helpers.BrowserAcceptance.setUp
+    def setUp(self):
+        browser_helpers.BrowserAcceptance.setUp(self)
+        # CHG-05: a abertura não seleciona chamada HTTP; o teste documental a faz explicitamente.
+        self.call('api/v1/motor/regras')
     stop_server = browser_helpers.BrowserAcceptance.stop_server
     tearDown = browser_helpers.BrowserAcceptance.tearDown
 
@@ -31,7 +35,9 @@ class DocumentationBrowser(unittest.TestCase):
     def test_chg02_ca01_ca03_internal_post_rules_and_no_reexecution(self):
         self.call('api/v1/consentimentos/open-finance/ACC-01','POST',{'autorizar':True,'versao_esperada':0})
         result=self.call('api/v1/emprestimos/simular', 'POST', {'conta_id':'ACC-01','modalidade':'CREDITO_PESSOAL','valor_brl':1000,'prazo_meses':12,'canal':'SOLICITACAO_CLIENTE'})
-        self.assertEqual(result['status'],403)
+        self.assertEqual(result['status'],200)
+        self.assertFalse(result['body']['dados']['aprovada'])
+        self.assertEqual(result['body']['dados']['motivos'][0]['codigo'],'VULNERABILIDADE_ALTA')
         self.assertTrue(result['body']['motor_decisao']['aplicavel'])
         previous=self.page.evaluate('JSON.stringify(selectedHTTP)')
         count=self.proofs();history=self.page.evaluate('state.history.length')
@@ -57,7 +63,7 @@ class DocumentationBrowser(unittest.TestCase):
     def test_chg02_ca02_templates_external_history_and_literal_priority(self):
         self.call('api/v1/consentimentos/open-finance/ACC-01', 'POST', {'autorizar':True,'versao_esperada':0})
         self.call('api/v1/capacidades/painel-dividas/ACC-01?consumidor=APP_PF_BANESTES')
-        self.page.locator('.history summary').click()
+        open_history(self.page)
         self.page.locator('#history-list button').filter(has_text='/external/open-finance/').first.click()
         self.open_docs()
         self.assertIn('EXTERNA_OPEN_FINANCE',self.page.locator('#inspector-content').inner_text())
@@ -87,14 +93,15 @@ class DocumentationBrowser(unittest.TestCase):
     def test_chg02_ca05_request_complete_and_get_without_body(self):
         self.call('api/v1/sessao/entrar','POST',{'conta_id':'ACC-01'})
         count=self.proofs()
+        close_options(self.page)
         self.page.get_by_role('button',name='Ampliar Request',exact=True).click()
         self.assertEqual(json.loads(self.page.locator('.inspector-json').inner_text()),{'conta_id':'ACC-01'})
         self.close()
         self.call('api/v1/motor/regras')
         count=self.proofs()
-        self.page.get_by_role('button',name='Ampliar Request',exact=True).click()
-        self.assertIn('não enviou corpo JSON',self.page.locator('#inspector-content').inner_text())
-        self.assertEqual(json.loads(self.page.locator('.inspector-json').inner_text()),None)
+        # CHG-19: absence hides the card; it is no longer an inspectable placeholder.
+        self.assertFalse(self.page.locator('#request-card').is_visible())
+        self.assertTrue(self.page.locator('[data-expand-json=request]').is_disabled())
         self.assertEqual(self.proofs(),count)
 
     def test_chg02_ca06_ca07_response_full_snapshot_and_last_field(self):
@@ -102,6 +109,7 @@ class DocumentationBrowser(unittest.TestCase):
         self.page.evaluate("const response=structuredClone(selectedHTTP.response); response.teste_leitura=Array.from({length:800},(_,i)=>({indice:i,texto:'texto fictício '.repeat(12)}));response.ultimo_campo='FINAL_DO_JSON';showHTTP('/api/v1/motor/regras','GET',null,response,422,1)")
         expected=self.page.evaluate('selectedHTTP.response')
         count=self.proofs()
+        close_options(self.page)
         self.page.get_by_role('button',name='Ampliar Response',exact=True).click()
         self.assertEqual(json.loads(self.page.locator('.inspector-json').inner_text()),expected)
         self.call('api/v1/contas')
@@ -111,7 +119,7 @@ class DocumentationBrowser(unittest.TestCase):
         self.assertGreater(self.page.locator('#inspector-content').evaluate('(el)=>el.scrollTop'),0)
         self.close()
         self.assertIn('/api/v1/contas',self.page.locator('#endpoint-path').inner_text())
-        self.assertEqual(self.proofs(),count+1)
+        self.assertEqual(self.proofs(),count)
 
     def test_chg02_ca08_focus_escape_and_restoration(self):
         opener=self.page.get_by_role('button',name='Ampliar Response',exact=True)
@@ -132,6 +140,7 @@ class DocumentationBrowser(unittest.TestCase):
         self.page.evaluate('(text)=>{const r=structuredClone(selectedHTTP.response);r.payload=text;showHTTP(selectedHTTP.path,selectedHTTP.method,null,r,200,1)}',payload)
         for width,height in [(1920,1080),(1440,900),(1280,720),(390,844)]:
             self.page.set_viewport_size({'width':width,'height':height})
+            close_options(self.page)
             self.page.get_by_role('button',name='Ampliar Response',exact=True).click()
             self.assertEqual(self.page.locator('#inspector-dialog img').count(),0)
             self.assertFalse(self.page.evaluate('Boolean(window.executed)'))
@@ -156,6 +165,7 @@ class DocumentationBrowser(unittest.TestCase):
         self.page.route(self.url+'/prefix/**',proxy)
         self.page.goto(self.url+'/prefix/')
         self.page.wait_for_function('state.rules !== null')
+        self.call('api/v1/motor/regras')
         count=self.proofs();history=self.page.evaluate('state.history.length')
         self.open_docs()
         href=self.page.get_by_role('link',name='Abrir no OpenAPI ↗',exact=True).get_attribute('href')
@@ -169,14 +179,14 @@ class DocumentationContract(unittest.TestCase):
     def test_chg02_all_operations_and_openapi_303_without_evidence(self):
         import tempfile
         from pathlib import Path
-        from fastapi.testclient import TestClient
-        from openapi_spec_validator import validate_spec
+        from tests.http_server import LiveClient as TestClient
+        from openapi_spec_validator import validate
         from app.main import create_app
         with tempfile.TemporaryDirectory() as directory:
             app=create_app(str(Path(directory)/'contract.db'))
             with app.state.store.connect() as db:before=db.execute('SELECT COUNT(*) FROM audit_evidencias').fetchone()[0]
             with TestClient(app) as client:spec=client.get('/openapi.json').json()
-            validate_spec(spec);self.assertEqual(spec['openapi'],'3.0.3')
+            validate(spec);self.assertEqual(spec['openapi'],'3.0.3')
             ids=[]
             for path,item in spec['paths'].items():
                 for method,operation in item.items():

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-import httpx
+import httpx2
 import uvicorn
 from playwright.sync_api import sync_playwright
 from app.main import create_app
@@ -24,6 +24,7 @@ def validate():
         app=create_app(str(Path(directory)/'probe.db'))
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+        app.state.transport.base_url=f'http://127.0.0.1:{port}'
         server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=port,log_level='error'))
         thread=threading.Thread(target=server.run,daemon=True);thread.start()
         try:
@@ -32,7 +33,7 @@ def validate():
                 time.sleep(.05)
             if not server.started:raise RuntimeError('Servidor não iniciou')
             base=f'http://127.0.0.1:{port}'
-            with httpx.Client(base_url=base) as client:
+            with httpx2.Client(base_url=base) as client:
                 session=client.get('/api/v1/demo/estado').json()['dados']['sessao_id']
                 client.headers.update({'X-Demo-Session-ID':session,'X-Conta-ID':'ACC-02'})
                 client.post('/api/v1/consentimentos/open-finance/ACC-02',json={'autorizar':True,'versao_esperada':0}).raise_for_status()
@@ -46,6 +47,7 @@ def validate():
                     page.get_by_role('button',name='Trocar',exact=True).click()
                     page.locator('[data-account=ACC-02]').click()
                     page.get_by_role('button',name='Entrar',exact=True).click()
+                    page.get_by_role('button',name='Continuar',exact=True).click()
                     page.get_by_role('button',name='Salvar minhas escolhas').click()
                     page.get_by_role('button',name='Ir para o início').click()
                     page.locator('.home-top').wait_for()
@@ -56,6 +58,7 @@ def validate():
                     samples=page.evaluate('''async () => {
                       const result=[];
                       for(let i=0;i<31;i++){
+                        localFlow('Amostra de validação');
                         const start=performance.now();
                         const r=await api('api/v1/emprestimos/simular','POST',{
                           conta_id:'ACC-02',modalidade:'CREDITO_PESSOAL',valor_brl:1000,prazo_meses:12});
