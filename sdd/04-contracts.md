@@ -1,5 +1,7 @@
 # Contratos REST e interoperabilidade
 
+Correção CA80-01 (27/12/2026): validação de dependências do notebook tem diagnóstico global visível e bloqueio por incompatibilidades na árvore do simulador. Não modifica rotas, envelopes, status HTTP, contratos entre módulos ou dados persistidos. [Detalhes no CHG-28](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md).
+
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
 
 [CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**

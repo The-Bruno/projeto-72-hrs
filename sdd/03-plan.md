@@ -1,5 +1,7 @@
 # Plano técnico, visual e de dados
 
+Correção CA80-01 (27/12/2026): executar `tools/check_colab_dependencies.py` na célula 1, após instalar requirements. Mostrar `pip check` global e percorrer metadados das distribuições desde requirements.txt, verificando versões/constraints, marcadores e extras das dependências ativas. Não silenciar falhas da aplicação nem alterar versões para resolver pacotes externos. Preservar servidor em thread, quatro células, SQLite e recursos inline.
+
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
 
 [CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**

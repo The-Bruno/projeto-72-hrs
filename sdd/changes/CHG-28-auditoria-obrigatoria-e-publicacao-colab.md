@@ -1,5 +1,13 @@
 # CHG-28 — Evidências obrigatórias e atualização no Google Colab
 
+## Correção de CA80-01 — dependências do Colab (27/12/2026)
+
+Falha relatada na célula 1: `pip check` global retorna 1 e interrompe a inicialização. O pacote conflitante ainda não foi identificado na saída enviada. Correção dentro da atualização Colab já aprovada, sem nova função de negócio: exibir integralmente o diagnóstico global e validar obrigatoriamente os requisitos fixados do simulador e sua árvore de dependências ativas, considerando marcadores e extras. Conflitos de pacotes que não participam dessa árvore são avisos visíveis; pacote ausente, versão incompatível ou violação de constraint na árvore impede continuar. Falha de execução do diagnóstico também impede continuar. Instalação bem-sucedida não constitui prova de compatibilidade.
+
+**BDD complementar:** Dado um ambiente com conflito somente em pacote externo à árvore, quando iniciar a célula 1, então exibir o diagnóstico e continuar após validar a aplicação. Dado um conflito direto/transitivo, dependência ausente ou constraint incompatível da aplicação, quando validar, então interromper identificando o requisito. Dados marcadores e extras, quando percorrer a árvore, então considerar apenas os requisitos ativos. Gerador/notebook sincronizados; sem mudança REST, SQLite, auditoria ou Constituição. Testes devem reproduzir esses casos sem depender de um Colab real.
+
+O XML integral de 27/12 registra 276 testes aprovados; o reflog registra envio de `02d7437` por push. Isso não valida a inicialização no Colab, cuja falha motivou esta correção. Resultados anteriores de bloqueio abaixo descrevem a rodada anterior.
+
 **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.** Implementação local validada; publicação bloqueada pelo ambiente.
 
 ## 1. Objetivo e diagnóstico

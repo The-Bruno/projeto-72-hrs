@@ -1,5 +1,7 @@
 # Backlog executável e rastreabilidade
 
+Correção CA80-01 (27/12/2026), dentro de T-253/254: substituir o bloqueio global indiferenciado por diagnóstico visível e verificação obrigatória da árvore do simulador. Testar conflito externo, incompatibilidade direta/transitiva, ausência, constraints, marcadores/extras e sincronismo do notebook. Publicação desta correção e execução real no Colab serão informadas separadamente dos testes locais.
+
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
 
 [CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**

@@ -1,5 +1,7 @@
 # Especificação funcional e critérios de aceite
 
+Correção CA80-01 (27/12/2026): a célula 1 mostra conflitos globais do Colab, valida obrigatoriamente requisitos/constraints e dependências ativas do simulador e bloqueia incompatibilidades nessa árvore. Conflitos externos são avisos visíveis. [BDD complementar no CHG-28](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). Sem requisito funcional bancário novo.
+
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
 
 [CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**
