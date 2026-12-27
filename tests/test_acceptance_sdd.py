@@ -30,8 +30,17 @@ def test_ca82_02_incompatible_database_is_not_destroyed(tmp_path):
     path=tmp_path/'other.db'
     with sqlite3.connect(path) as db:db.execute('CREATE TABLE legacy(id INTEGER)');db.execute('INSERT INTO legacy VALUES(7)')
     before=path.read_bytes()
-    with pytest.raises(RuntimeError,match='legado'):Database(path)
+    with pytest.raises(RuntimeError,match='incompatível'):Database(path)
     assert path.read_bytes()==before
+    # CA95-01: schema extensivel aceita tabela adicional sem quebrar bancos existentes
+    ext=tmp_path/'extensible.db'
+    Database(ext)
+    with sqlite3.connect(ext) as db:
+        db.execute('CREATE TABLE modulo_futuro_601(id INTEGER PRIMARY KEY, nota TEXT)')
+        db.execute("INSERT INTO modulo_futuro_601 VALUES(1,'ok')")
+    reopened=Database(ext)
+    with reopened.connect() as db:
+        assert db.execute('SELECT nota FROM modulo_futuro_601 WHERE id=1').fetchone()[0]=='ok'
     script=Path('tools/rebuild_local_database.py').read_text(encoding='utf-8')
     assert "ROOT/'runtime'" in script and "'-wal','-shm','-journal'" in script and 'rmtree' not in script
 
@@ -191,7 +200,9 @@ def test_ca88_01_inline_assets_and_notebook_contract(demo):
     notebook=json.loads(Path('colab/simulador_banestes.ipynb').read_text(encoding='utf-8'))
     assert all(not c.get('outputs') for c in notebook['cells'])
     text=''.join(''.join(c['source']) for c in notebook['cells'])
-    assert 'serve_kernel_port_as_window(8000)' in text and 'BASICO_1' in text
+    assert 'serve_kernel_port_as_window(8000)' in text and 'Simulador Banestes' in text and 'BASICO_1' not in text
+    health=demo.client.get('/api/v1/saude')
+    assert health.status_code==200 and health.json()['dados']=={'status':'ok','versao':'1.0'}
 
 def test_ca88_02_approved_scope_and_thirteen_criteria():
     document=Path('sdd/changes/CHG-30-nucleo-bancario-simples.md').read_text(encoding='utf-8')

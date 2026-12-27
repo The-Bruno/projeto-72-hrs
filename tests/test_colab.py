@@ -23,7 +23,7 @@ def test_legacy_local_not_restored_or_modified(tmp_path):
 
 def test_drive_legacy_is_not_copied(tmp_path,monkeypatch):
     fake_drive(monkeypatch)
-    drive=tmp_path/'drive';backup=drive/'MyDrive/BanestesBasico1/simulador.db';backup.parent.mkdir(parents=True)
+    drive=tmp_path/'drive';backup=drive/'MyDrive/SimuladorBanestes/simulador.db';backup.parent.mkdir(parents=True)
     with sqlite3.connect(backup) as db:db.execute('CREATE TABLE old(id INTEGER)')
     local=tmp_path/'local.db';before=backup.read_bytes()
     with pytest.raises(RuntimeError,match='incompatível'):configurar_banco(local,True,drive)
@@ -31,7 +31,7 @@ def test_drive_legacy_is_not_copied(tmp_path,monkeypatch):
 
 def test_basic_backup_restores_only_when_local_missing(tmp_path,monkeypatch):
     fake_drive(monkeypatch)
-    drive=tmp_path/'drive';backup=drive/'MyDrive/BanestesBasico1/simulador.db'
+    drive=tmp_path/'drive';backup=drive/'MyDrive/SimuladorBanestes/simulador.db'
     database=Database(tmp_path/'source.db',backup)
     with database.transaction() as db:db.execute("UPDATE clientes SET nome_completo='Cliente Backup Demo' WHERE id_cliente=1")
     database.backup()
@@ -53,5 +53,6 @@ def test_notebook_four_main_cells_valid_and_reproducible():
     assert len(codes)==6
     for cell in codes:ast.parse(''.join(cell['source']));assert cell['outputs']==[]
     main=''.join(''.join(c['source']) for c in codes[:4])
-    assert '/content/banestes-basico1/simulador.db' in main
+    assert '/content/simulador.db' in main
+    assert 'BASICO_1' not in main
     assert main.count('CÉLULA ')==4
