@@ -14,9 +14,13 @@ def configurar_banco(local_db, persistir_no_drive=False, drive_root='/content/dr
     if persistir_no_drive:
         from google.colab import drive
         drive.mount(str(drive_root))
-        backup_db = Path(drive_root) / 'MyDrive/BanestesDemo/simulador.db'
+        backup_db = Path(drive_root) / 'MyDrive/BanestesBasico1/simulador.db'
         # O banco local em uso tem prioridade sobre o backup do Drive.
         if backup_db.exists() and not local_db.exists():
+            from app.database import check_schema
+            with closing(sqlite3.connect(f'{backup_db.resolve().as_uri()}?mode=ro',uri=True)) as source:
+                if not check_schema(source):
+                    raise RuntimeError('Backup incompatível com BASICO_1. Nenhum banco foi restaurado ou apagado.')
             temporary = local_db.with_suffix('.restore.tmp')
             try:
                 with closing(sqlite3.connect(backup_db)) as source, closing(sqlite3.connect(temporary)) as target:
@@ -24,6 +28,11 @@ def configurar_banco(local_db, persistir_no_drive=False, drive_root='/content/dr
                 temporary.replace(local_db)
             finally:
                 temporary.unlink(missing_ok=True)
+    if local_db.exists():
+        from app.database import check_schema
+        with closing(sqlite3.connect(f'{local_db.resolve().as_uri()}?mode=ro',uri=True)) as source:
+            if not check_schema(source):
+                raise RuntimeError('Banco legado incompatível com BASICO_1. Escolha um caminho novo; nenhum dado foi apagado.')
     os.environ['BANESTES_DB_PATH'] = str(local_db)
     if backup_db:
         os.environ['BANESTES_BACKUP_PATH'] = str(backup_db)

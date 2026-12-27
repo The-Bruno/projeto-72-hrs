@@ -22,7 +22,7 @@ Dados 100% fictícios. Use **Ambiente de execução → Executar tudo**. Quatro 
 
 Para atualizar: **Ambiente de execução → Reiniciar sessão**, depois **Executar tudo**. Não exclua arquivos: o banco existente é preservado. Com Drive desligado, ele dura somente enquanto os arquivos do runtime existirem.
 
-Modo demonstrativo: carência de crédito no Pix abreviada de 24h para 0h. Limiares de risco são política demonstrativa. Evidências das áreas ainda pendentes.
+Modelo **BASICO_1**: contas, saldo/extrato, depósito, saque, Pix com saldo e consulta de cartões/empréstimos. Funções BCB serão adicionadas em incrementos futuros. O banco legado não é importado; Drive usa uma pasta nova e valida o schema antes de restaurar.
 ''')
 add('code','''
 # CÉLULA 1 — Baixar o projeto e instalar as dependências
@@ -50,8 +50,7 @@ add('code','''
 # CÉLULA 2 — Configurar o banco, sem apagar os dados existentes
 from tools.colab_runtime import configurar_banco
 PERSISTIR_NO_DRIVE = False #@param {type:"boolean"}
-MODE = 'DEMONSTRACAO' #@param ["DEMONSTRACAO", "REFERENCIA"]
-LOCAL_DB = Path('/content/banestes-runtime/simulador.db')
+LOCAL_DB = Path('/content/banestes-basico1/simulador.db')
 BACKUP_DB = configurar_banco(LOCAL_DB, persistir_no_drive=PERSISTIR_NO_DRIVE)
 print('SQLite local:', LOCAL_DB, '· Drive:', bool(BACKUP_DB))
 ''')
@@ -61,7 +60,7 @@ import threading, uvicorn
 from app.main import create_app
 from tools.colab_runtime import aguardar_servidor
 if not globals().get('banestes_thread') or not banestes_thread.is_alive():
-    banestes_app = create_app(str(LOCAL_DB), mode=MODE, backup_path=str(BACKUP_DB) if BACKUP_DB else None, internal_base_url='http://127.0.0.1:8000')
+    banestes_app = create_app(str(LOCAL_DB), backup_path=str(BACKUP_DB) if BACKUP_DB else None, internal_base_url='http://127.0.0.1:8000')
     banestes_server = uvicorn.Server(uvicorn.Config(banestes_app, host='0.0.0.0', port=8000, log_level='warning'))
     banestes_thread = threading.Thread(target=banestes_server.run, daemon=True)
     banestes_thread.start()
@@ -96,7 +95,7 @@ EXECUTAR_TESTES = False #@param {type:"boolean"}
 if EXECUTAR_TESTES:
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements-test.txt'], check=True)
     subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True)
-    for command in ([sys.executable, '-m', 'pytest', '-q'], [sys.executable, 'tools/validate_runtime.py']):
+    for command in ([sys.executable, '-m', 'pytest', '-q'], [sys.executable, 'tools/capture_basic_demo.py', '--test-server']):
         result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         print(result.stdout)
         result.check_returncode()
