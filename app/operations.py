@@ -15,8 +15,8 @@ def require(condition,status,code,message):
 
 
 def dto(record):
-    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago'}
-    return {key:reais(value) if key in fields else format(Decimal(value)/10000,'.4f') if key=='taxa_juros_mensal' else value for key,value in record.items()}
+    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel'}
+    return {key:reais(value) if key in fields else bool(value) if key=='saque_aniversario_ativo' else format(Decimal(value)/10000,'.4f') if key=='taxa_juros_mensal' else value for key,value in record.items()}
 
 
 class Operations:
@@ -44,7 +44,24 @@ class Operations:
         with self.db.connect() as db:
             value=self.client(db,client)
             value['endereco']=one(db,'SELECT * FROM enderecos WHERE id_endereco=?',(value['id_endereco'],))
+            prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
+            fgts=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
+            value['dados_profissionais']=dto(prof) if prof else None
+            value['saldo_fgts']=dto(fgts) if fgts else None
             return value
+
+    def professional_data(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
+            require(prof,404,'DADOS_PROFISSIONAIS_AUSENTES','Dados profissionais não cadastrados para este cliente.')
+            return dto(prof)
+
+    def fgts(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            record=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
+            return {'possui_fgts':bool(record),'fgts':dto(record) if record else None}
 
     def accounts(self,client):
         with self.db.connect() as db:
