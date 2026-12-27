@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
+
+[Proposta, regras e três critérios de aceite](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · RF-101, RF-102 e RNF-46.
+
+- [x] T-311 · Definir tabela `modalidades_emprestimo`, regra visual e encadeamento HTTP; criar `CHG-38` e sincronizar documentos-base SDD.
+- [x] T-312 · Obter aprovação explícita do usuário para `CHG-38`.
+- [x] T-313 · Adicionar `modalidades_emprestimo` em `app/schema.sql`/`app/database.py` e rota `/modalidades-emprestimo` em `app/operations.py`, `app/http.py` e `app/main.py`.
+- [x] T-314 · Atualizar tela **Empréstimos** e estilos em `app.js`/`style.css` (somente visualização), mais `README.md`/`app/README.md`.
+- [x] T-315 · Adicionar testes BDD, rodar `pytest` completo (37 aprovados), registrar `validation/chg38.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 37 testes locais](../validation/chg38.md).
+
 ## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
 
 [Proposta, impacto e cinco critérios de aceite](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · RF-99, RF-100 e RNF-45.

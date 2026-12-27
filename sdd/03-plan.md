@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
+
+[Plano e três BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Implementado na branch isolada: tabela `modalidades_emprestimo` (`IF NOT EXISTS` + seed idempotente das 7 modalidades), rota `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` encadeando HTTP loopback para `/dados-profissionais` e `/fgts` (→ Caixa), e lista estilo Menu em `screens.loans()`/`style.css` acima de **Meus contratos**. 37 testes aprovados localmente.
+
 ## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
 
 [Plano e cinco BDD](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Implementado na branch isolada: `GET /external/caixa/v1/fgts/{id_cliente}` em `app/main.py` chamado por `/fgts` via `LocalHTTP`; captura de `/external/*` e `meta.origem_api`/`entidade_externa` em `app/http.py` e `app/models.py`; destaque `.flow-block.is-external` e `.flow-external-tag` no Fluxo (`app.js`, `style.css`). 35 testes aprovados localmente.

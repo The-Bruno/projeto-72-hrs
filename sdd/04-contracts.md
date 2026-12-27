@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-38 — Consulta de modalidades de empréstimo por perfil (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Acrescentada `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` (**19 operações** no OpenAPI 3.0.3), que consulta `dados-profissionais` e `fgts` (→ `/external/caixa/v1/fgts/{id_cliente}`) via HTTP loopback e retorna `dados.itens` com as 7 modalidades e seus sinalizadores `elegivel`, `condicao_diferenciada` e `motivo_indisponibilidade`.
+
 ## CHG-37 — Rota externa simulada da Caixa (FGTS) e `meta.origem_api` (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Acrescentada `GET /external/caixa/v1/fgts/{id_cliente}` (**18 operações** no OpenAPI 3.0.3), chamada via HTTP loopback por `GET /api/v1/clientes/{id_cliente}/fgts`, com os campos técnicos `origem_api` (`INTERNA` ou `EXTERNA_*`) e `entidade_externa` (`"Caixa"`, `"Bacen"`, etc., quando externa) em `meta`.

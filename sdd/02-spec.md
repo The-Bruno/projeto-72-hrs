@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
+
+[RF-101, RF-102, RNF-46 e três cenários BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Aprovado explicitamente antes do código. Ao abrir **Empréstimos**, exibe as 7 modalidades em linhas estilo Menu indicando habilitadas (incluindo condição diferenciada para `CLT_PUBLICO`) e desabilitadas (com motivo) conforme `dados_profissionais` e `fgts`/Caixa, somente para visualização e preservando **Meus contratos**. 37 testes aprovados localmente.
+
 ## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
 
 [RF-99, RF-100, RNF-45 e cinco cenários BDD](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Aprovado explicitamente antes do código. Consulta de FGTS encadeada para `GET /external/caixa/v1/fgts/{id_cliente}` por HTTP real em loopback, com `origem_api = "EXTERNA_CAIXA"` / `entidade_externa = "Caixa"` e destaque visual no Fluxo (borda diferenciada + tag `↗ EXTERNO · Caixa`), reutilizável para futuras APIs externas (`Bacen` — Open Finance/SCR). 35 testes aprovados localmente.

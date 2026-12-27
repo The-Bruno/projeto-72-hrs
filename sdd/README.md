@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
+
+[Requisitos, regras e três BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Aprovado explicitamente antes do código. Catálogo `modalidades_emprestimo` (7 modalidades), rota `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` (`18` → `19` rotas, consultando vínculo e FGTS/Caixa por HTTP loopback) e lista estilo Menu na tela **Empréstimos** diferenciando habilitadas, condição diferenciada e desabilitadas (somente visualização, sem contratação ainda). 37 testes aprovados localmente.
+
 ## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
 
 [Requisitos, impacto e cinco BDD](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Aprovado explicitamente antes do código. `GET /api/v1/clientes/{id_cliente}/fgts` encadeado para `GET /external/caixa/v1/fgts/{id_cliente}` via HTTP loopback (`17` → `18` rotas), `meta.origem_api`/`entidade_externa` no trace/envelope e destaque visual reutilizável no Fluxo em tempo real (borda diferenciada + tag `↗ EXTERNO · Caixa`, pronto para futuras APIs `Bacen` como Open Finance/SCR). 35 testes aprovados localmente.
