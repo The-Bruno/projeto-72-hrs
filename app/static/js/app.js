@@ -60,7 +60,7 @@ function showHTTP(path,method,request,response,status,elapsed,presence={}){
   $('#endpoint-path').disabled=false;
   $('#method').textContent=method;$('#endpoint-path').textContent=path;$('#http-status').textContent=httpStatusLabel(status);$('#http-status').classList.toggle('error',status>=400);$('#duration').textContent=httpDurationLabel(elapsed);
   setJSONCard('request',request,hasRequestBody);setJSONCard('response',response,hasResponseBody);
-  const external=response?.meta?.origem_api?.startsWith('EXTERNA');$('#origin').textContent=external?`API EXTERNA · ${response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
+  const external=response?.meta?.origem_api?.startsWith('EXTERNA');const extEntity=response?.meta?.entidade_externa;$('#origin').textContent=external?`API EXTERNA · ${(extEntity||response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')).toUpperCase()}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
   $('#http-status').classList.toggle('success',status>=200&&status<400);
   $('#correlation').textContent=`Correlation-ID: ${response?.meta?.correlation_id||'—'}`;
   $('#retention').hidden=true;
@@ -245,7 +245,7 @@ function flowSymbol(status){
   const path={PASSOU:'<path d="m3 8 3 3 7-7"/>',BLOQUEADO:'<path d="m4 4 8 8m0-8-8 8"/>',ALERTA:'<path d="M8 3v6m0 3v.1"/>',EM_ANDAMENTO:'<circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/>'}[status]||'';
   return `<svg viewBox="0 0 16 16">${path}</svg>`;
 }
-function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description"><span class="flow-request"><b class="flow-method"></b><span class="flow-endpoint"></span></span><span class="flow-result"><span class="flow-http-status"><span class="flow-http-symbol" aria-hidden="true"></span><span class="flow-http-label"></span></span><span class="flow-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span></span></span></span><span class="flow-decision" hidden></span></small></div>`;}
+function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><span class="flow-external-tag" hidden></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description"><span class="flow-request"><b class="flow-method"></b><span class="flow-endpoint"></span></span><span class="flow-result"><span class="flow-http-status"><span class="flow-http-symbol" aria-hidden="true"></span><span class="flow-http-label"></span></span><span class="flow-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span></span></span></span><span class="flow-decision" hidden></span></small></div>`;}
 function updateFlowElement(item){
   const el=item.element,data=item.data;if(!el)return;
   if(el.dataset.status!==data.status){
@@ -257,9 +257,15 @@ function updateFlowElement(item){
   el.setAttribute('role','button');el.tabIndex=0;
   const call=data.call||{},status=call.estado==='INICIADO'?'Em andamento':httpStatusLabel(call.status_http);
   const duration=httpDurationLabel(call.duracao_ms),denied=call.response?.motor_decisao?.resultado==='NEGADO';
+  const isExternal=Boolean(call.origem_api?.startsWith('EXTERNA')||call.response?.meta?.origem_api?.startsWith('EXTERNA')||call.endpoint?.startsWith('/external/'));
+  const extEntity=call.entidade_externa||call.response?.meta?.entidade_externa||(isExternal?'Externo':'');
+  el.classList.toggle('is-external',isExternal);
+  const extTag=el.querySelector('.flow-external-tag');
+  extTag.hidden=!isExternal;
+  extTag.textContent=isExternal?`↗ EXTERNO · ${extEntity}`:'';
   const parent=data.linkedParent&&flowPresentation.items.get(data.linkedParent)?.data.call;
   const relationship=parent?`Chamada por ${parent.metodo} ${parent.endpoint}`:call.servico_origem==='app'?'Chamada iniciada pelo App':'Chamador não disponível nesta captura';
-  el.setAttribute('aria-label',`Inspecionar ${data.title} · ${call.metodo||''} ${call.endpoint||''} · ${status} · ${duration}${denied?' · Decisão NEGADO':''} · ${relationship}`);
+  el.setAttribute('aria-label',`Inspecionar ${data.title}${isExternal?' · Externo '+extEntity:''} · ${call.metodo||''} ${call.endpoint||''} · ${status} · ${duration}${denied?' · Decisão NEGADO':''} · ${relationship}`);
   el.querySelector('.flow-label').textContent=data.title;
   el.querySelector('.flow-status').textContent=(flowStatusLabels[data.status]||data.status)+'. ';
   // Os badges mostram os mesmos campos da chamada real, sem tempos ou status ilustrativos.
@@ -368,7 +374,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',demo:'Demo'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_open_finance:'Open Finance',externa_scr:'SCR'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);

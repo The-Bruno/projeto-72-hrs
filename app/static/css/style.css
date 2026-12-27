@@ -196,3 +196,9 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .loan-status:is([data-status="INADIMPLENTE"],[data-status="ATRASADA"]){color:#9b2c24;background:#ffebe8}
 .loan-status:is([data-status="QUITADO"],[data-status="PAGA"]){color:#066544;background:#ddfaed}
 .contract-item:has(.loan-status) small{font-size:11px;line-height:1.4;color:#52637d}
+/* CHG-37: destaque visual reutilizável para endpoints externos no Fluxo em tempo real. */
+.flow-block.is-external{border:2px dashed #007d65;border-left:5px solid #007d65;background:linear-gradient(115deg,#f1fcf9,#e4f8f2)}
+.flow-block.is-external.blocked{border-color:#b73326;background:#fff1ef}
+.flow-block.is-external .flow-label{color:#005a46}
+.flow-external-tag{display:inline-flex;align-items:center;gap:4px;margin-bottom:5px;padding:3px 8px;border-radius:6px;background:#006850;color:#fff;font-size:11px;line-height:1.25;font-weight:900;letter-spacing:.2px}
+.flow-block.is-external.blocked .flow-external-tag{background:#a22c20}
