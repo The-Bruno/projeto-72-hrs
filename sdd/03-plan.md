@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+
+[Plano, DDL e quatro BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código: tabela *append-only* `consentimentos_ofertas` com triggers SQLite (16 tabelas), cartão ativo no seed para Mariana (`2002`, `R$ 4.000,00`), rotas de preferências, enriquecimento de `/sessao/entrar`, `/pix/consultas` e `/pix/transferencias` (`forma_pagamento`), data `01/07/2027` em `index.html`, popup seletivo, **Menu → Preferências de Ofertas** e forma de pagamento condicional no Pix.
+
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 
 [Plano, DDL e quatro BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Implementado na branch isolada: tabela `autorizacoes_servicos_externos` *append-only* com triggers SQLite (15 tabelas), rotas de concessão/listagem/revogação, catálogo leve `GET /api/v1/modalidades-emprestimo` e elegibilidade sob demanda `/modalidades-emprestimo/{codigo}/elegibilidade`, bloqueio `403` sem autorização, modal de consentimento, tela de modalidade e **Menu → Autorizações externas**. 37 testes aprovados localmente.

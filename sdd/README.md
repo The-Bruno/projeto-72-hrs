@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+
+[Requisitos, DDL e quatro BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Adiciona tabela *append-only* `consentimentos_ofertas` (guarda de 5 anos, `hash_sha256`, `carencia_ate` +24h na Res. 603), rotas `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações**), data discreta `01/07/2027` na barra superior, popup seletivo inicial (sem aceite em lote), **Menu → Preferências de Ofertas** e exibição/efetivação condicional de **Cartão de crédito no Pix** (Res. 603).
+
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 
 [Requisitos, DDL e quatro BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Aprovado explicitamente antes do código. Criada `autorizacoes_servicos_externos` (*append-only* com `evidencia_id`, `correlation_id`, IP, `user_agent`, termo/finalidade, retenção de 5 anos, `hash_sha256` e triggers), exigida autorização antes de Caixa (FGTS) e Receita Federal (IRPF), adicionada **Menu → Autorizações externas** com revogação, removidos FGTS/IR de **Meu perfil** e tornada sob demanda a elegibilidade das 7 modalidades em **Empréstimos** (24 caminhos / 25 operações). 37 testes aprovados localmente.

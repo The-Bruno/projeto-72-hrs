@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+
+[RF-111…RF-114, RNF-50 e quatro cenários BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Inclui data discreta `01/07/2027` na barra superior, popup seletivo inicial na entrada (7 modalidades Res. 602 + seção separada `CREDITO_NO_PIX` Res. 603, todas desmarcadas e sem aceite em lote), aviso orientando **Menu → Preferências de Ofertas**, alteração/revogação individual com histórico de 5 anos e condicionamento real (UI + API `403`) do pagamento com **Cartão de crédito no Pix** à autorização de `CREDITO_NO_PIX`.
+
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 
 [RF-107…RF-110, RNF-49 e quatro cenários BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Aprovado explicitamente antes do código. Consentimento prévio *append-only* (com prova auditável de 5 anos e revogação em **Menu → Autorizações externas**) exigido antes de Caixa (FGTS) e Receita Federal (IRPF); saldo FGTS restrito a **Saque FGTS** e restituição IR restrita a **Antecipação de Crédito** (removidos de **Meu perfil**); **Empréstimos** lista as 7 modalidades habilitadas via catálogo leve e valida elegibilidade sob demanda no clique. 37 testes aprovados localmente.

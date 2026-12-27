@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-42 — Preferências de ofertas (Res. 602/603) e Pix com cartão condicional (aprovado; em implementação local)
+
+[Escopo e critérios de aceite](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações** OpenAPI 3.0.3), enriquece `POST /api/v1/sessao/entrar` e `POST /api/v1/pix/consultas` com sinalizadores de consentimento e adiciona `forma_pagamento` (`SALDO_CONTA` padrão | `CARTAO_CREDITO`) em `POST /api/v1/pix/transferencias` com bloqueio `HTTP 403` (`CREDITO_NO_PIX_NAO_AUTORIZADO`) sem consentimento ativo.
+
 ## CHG-41 — Autorizações externas e elegibilidade sob demanda por modalidade (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Substituída `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` por `GET /api/v1/modalidades-emprestimo` e `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo/{codigo}/elegibilidade`, e adicionadas `GET/POST /api/v1/clientes/{id_cliente}/autorizacoes-externas` e `POST /api/v1/clientes/{id_cliente}/autorizacoes-externas/{servico_externo}/revogar` (**24 caminhos / 25 operações** OpenAPI 3.0.3). `/fgts` e `/restituicao-ir` retornam `HTTP 403` (`AUTORIZACAO_EXTERNA_NECESSARIA`) sem autorização ativa.
