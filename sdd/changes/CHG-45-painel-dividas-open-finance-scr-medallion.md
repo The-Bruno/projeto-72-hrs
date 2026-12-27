@@ -1,6 +1,6 @@
 # CHG-45 — Capacidade reutilizável do Painel de Dívidas (Res. BCB nº 601): Open Finance, SCR, Medallion e Auditoria 5 anos
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (40 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -158,6 +158,8 @@ CREATE TRIGGER IF NOT EXISTS trg_evidencias_painel_no_delete BEFORE DELETE ON ev
 
 - [x] **T-345** — Modelar fontes externas Open Finance/SCR, pipeline Bronze/Silver/Gold, auditoria de 5 anos e capacidade reutilizável em `CHG-45`, sincronizando documentos-base SDD.
 - [x] **T-346** — Obter aprovação explícita do usuário para `CHG-45`.
-- [ ] **T-347** — Adicionar as 6 novas tabelas, triggers e seed fictício em `app/schema.sql` e `app/database.py`.
-- [ ] **T-348** — Implementar pipeline Medallion (`Bronze → Silver → Gold`), filtros, evolução, auditoria 5 anos e as 4 novas rotas em `app/operations.py`, `app/http.py` e `app/main.py` (incluindo `OPEN_FINANCE`/`SCR` em `list_external_authorizations` e `serviceLabels` em `app.js`).
-- [ ] **T-349** — Atualizar/adicionar testes BDD em `tests/test_acceptance_sdd.py`, rodar `pytest` completo, registrar `validation/chg45.md`, commitar localmente e reiniciar servidor.
+- [x] **T-347** — Adicionar as 6 novas tabelas, triggers e seed fictício em `app/schema.sql` e `app/database.py`.
+- [x] **T-348** — Implementar pipeline Medallion (`Bronze → Silver → Gold`), filtros, evolução, auditoria 5 anos e as 4 novas rotas em `app/operations.py`, `app/http.py` e `app/main.py` (incluindo `OPEN_FINANCE`/`SCR` em `list_external_authorizations` e `serviceLabels` em `app.js`).
+- [x] **T-349** — Atualizar/adicionar testes BDD em `tests/test_acceptance_sdd.py`, rodar `pytest` completo (40 aprovados), registrar `validation/chg45.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-45](../../validation/chg45.md).

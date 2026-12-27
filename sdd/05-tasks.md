@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado; em implementação local)
+## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 
 [Proposta, DDL e quatro critérios de aceite](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md) · RF-122…RF-125 e RNF-53.
 
 - [x] T-345 · Modelar fontes externas Open Finance/SCR, pipeline Bronze/Silver/Gold, auditoria de 5 anos e capacidade reutilizável em `CHG-45`, sincronizando documentos-base SDD.
 - [x] T-346 · Obter aprovação explícita do usuário para `CHG-45`.
-- [ ] T-347 · Adicionar 6 tabelas aditivas, triggers *append-only* e seed fictício (Carlos 50%, Mariana 10%, Pedro 4%) em `app/schema.sql` e `app/database.py`.
-- [ ] T-348 · Implementar pipeline Medallion, filtros, evolução, auditoria 5 anos e 4 novas rotas em `app/operations.py`, `app/http.py`, `app/main.py` e `app/static/js/app.js`.
-- [ ] T-349 · Atualizar/adicionar testes BDD, rodar `pytest` completo, registrar `validation/chg45.md`, commitar localmente e reiniciar servidor.
+- [x] T-347 · Adicionar 6 tabelas aditivas, triggers *append-only* e seed fictício (Carlos 50%, Mariana 10%, Pedro 4%) em `app/schema.sql` e `app/database.py`.
+- [x] T-348 · Implementar pipeline Medallion, filtros, evolução, auditoria 5 anos e 4 novas rotas em `app/operations.py`, `app/http.py`, `app/main.py` e `app/static/js/app.js`.
+- [x] T-349 · Atualizar/adicionar testes BDD, rodar `pytest` completo (40 aprovados), registrar `validation/chg45.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 40 testes locais](../validation/chg45.md).
 
 ## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 

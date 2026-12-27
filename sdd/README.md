@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado; em implementação local)
+## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 
-[Requisitos, DDL e quatro BDD](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md). Proposta Spec-First aguardando aprovação explícita antes do código. Adiciona fontes externas simuladas **Open Finance** e **SCR** (`↗ EXTERNO`), pipeline **Bronze → Silver (deduplicação) → Gold** no SQLite (22 tabelas), auditoria *append-only* de 5 anos (`evidencias_painel_dividas`) e rotas sob demanda `GET /api/v1/capacidades/painel-dividas/{id}` e `/evolucao` (**29 caminhos / 31 operações**).
+[Requisitos, DDL e quatro BDD](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md) · [Validação](../validation/chg45.md). Aprovado explicitamente antes do código. Adicionadas fontes externas simuladas **Open Finance** e **SCR** (`↗ EXTERNO`), pipeline **Bronze → Silver (deduplicação) → Gold** no SQLite (22 tabelas), auditoria *append-only* de 5 anos (`evidencias_painel_dividas`) e rotas sob demanda `GET /api/v1/capacidades/painel-dividas/{id}` e `/evolucao` (**29 caminhos / 31 operações**). 40 testes aprovados localmente.
 
 ## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 

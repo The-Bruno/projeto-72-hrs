@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-45 — APIs externas Open Finance/SCR e capacidade reutilizável do Painel de Dívidas (aprovado; em implementação local)
+## CHG-45 — APIs externas Open Finance/SCR e capacidade reutilizável do Painel de Dívidas (aprovado e implementado localmente)
 
-[Escopo e critérios de aceite](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 4 rotas (**29 caminhos / 31 operações** OpenAPI 3.0.3): `GET /external/open-finance/v1/obrigacoes/{id}`, `GET /external/scr/v1/carteira/{id}`, `GET /api/v1/capacidades/painel-dividas/{id}` (com `consumidor`, `modalidade`, `instituicao`, bloco `arquitetura_dados` e `auditoria`) e `GET /api/v1/capacidades/painel-dividas/{id}/evolucao`.
+[Escopo e critérios de aceite](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md) · [Validação](../validation/chg45.md). Acrescentadas 4 rotas (**29 caminhos / 31 operações** OpenAPI 3.0.3): `GET /external/open-finance/v1/obrigacoes/{id}`, `GET /external/scr/v1/carteira/{id}`, `GET /api/v1/capacidades/painel-dividas/{id}` (com `consumidor`, `modalidade`, `instituicao`, bloco `arquitetura_dados` e `auditoria`) e `GET /api/v1/capacidades/painel-dividas/{id}/evolucao`.
 
 ## CHG-44 — `GET /clientes/{id}/contas` sob demanda no popup de Minhas Contas (aprovado e implementado localmente)
 

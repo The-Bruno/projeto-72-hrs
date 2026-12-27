@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==25
-    assert sum(len(methods) for methods in schema['paths'].values())==27
+    assert len(schema['paths'])==29
+    assert sum(len(methods) for methods in schema['paths'].values())==31
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -295,8 +295,8 @@ def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
     assert origin_info('/api/v1/clientes/1') == ('INTERNA', None)
     assert origin_info('/external/caixa/v1/fgts/1') == ('EXTERNA_CAIXA', 'Caixa')
     assert origin_info('/external/receita/v1/irpf/1') == ('EXTERNA_RECEITA_FEDERAL', 'Receita Federal')
-    assert origin_info('/external/open-finance/v1/clientes/1/obrigacoes') == ('EXTERNA_BACEN_OPEN_FINANCE', 'Bacen')
-    assert origin_info('/external/scr/v1/clientes/1/carteira') == ('EXTERNA_BACEN_SCR', 'Bacen')
+    assert origin_info('/external/open-finance/v1/clientes/1/obrigacoes') == ('EXTERNA_BACEN_OPEN_FINANCE', 'Open Finance · Bacen')
+    assert origin_info('/external/scr/v1/clientes/1/carteira') == ('EXTERNA_BACEN_SCR', 'SCR · Bacen')
 
 
 def test_ca107_ca108_ca110_consent_append_only_and_on_demand_eligibility(demo, tmp_path):
@@ -463,3 +463,94 @@ def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo)
     # Mariana também possui cartão ativo no seed (final 2002, R$ 4.000,00)
     m_cards = demo.client.get('/api/v1/clientes/2/cartoes', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']
     assert len(m_cards) == 1 and m_cards[0]['ultimos_digitos'] == '2002' and m_cards[0]['limite_disponivel'] == '4000.00'
+
+
+def test_ca122_ca125_painel_dividas_medallion_dedup_filters_evolution_and_audit(demo):
+    # Isolamento de titular nas novas rotas
+    assert demo.client.get('/api/v1/capacidades/painel-dividas/2', headers={'X-Cliente-ID': '1'}).status_code == 403
+    assert demo.client.get('/external/open-finance/v1/obrigacoes/2', headers={'X-Cliente-ID': '1'}).status_code == 403
+    assert demo.client.get('/external/scr/v1/carteira/2', headers={'X-Cliente-ID': '1'}).status_code == 403
+
+    # Catálogo de autorizações externas agora inclui OPEN_FINANCE e SCR
+    auth_cat = demo.client.get('/api/v1/clientes/1/autorizacoes-externas', headers={'X-Cliente-ID': '1'}).json()['dados']['catalogo']
+    assert {c['servico_externo'] for c in auth_cat} == {'CAIXA_FGTS', 'RECEITA_IRPF', 'OPEN_FINANCE', 'SCR'}
+
+    # CA122-01: sem consentimento Open Finance/SCR -> somente 1 chamada interna (CORE_BANESTES)
+    inter_int = str(uuid4())
+    r0 = demo.client.get('/api/v1/capacidades/painel-dividas/1?consumidor=APP_PF_BANESTES', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_int})
+    assert r0.status_code == 200
+    d0 = r0.json()['dados']
+    assert d0['fontes']['open_finance_autorizado'] is False and d0['fontes']['scr_autorizado'] is False
+    assert d0['fontes']['consultadas'] == ['CORE_BANESTES']
+    calls0 = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_int}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls0] == ['/api/v1/capacidades/painel-dividas/1']
+
+    # Conceder OPEN_FINANCE e SCR -> encadeamento causal de 3 blocos com tags externas distintas
+    assert demo.client.post('/api/v1/clientes/1/autorizacoes-externas', json={'servico_externo': 'OPEN_FINANCE'}, headers={'X-Cliente-ID': '1'}).status_code == 201
+    assert demo.client.post('/api/v1/clientes/1/autorizacoes-externas', json={'servico_externo': 'SCR'}, headers={'X-Cliente-ID': '1'}).status_code == 201
+
+    inter_ext = str(uuid4())
+    r1 = demo.client.get('/api/v1/capacidades/painel-dividas/1?consumidor=MOTOR_CREDITO', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ext})
+    assert r1.status_code == 200
+    d1 = r1.json()['dados']
+    calls1 = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_ext}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls1] == [
+        '/api/v1/capacidades/painel-dividas/1',
+        '/external/open-finance/v1/obrigacoes/1',
+        '/external/scr/v1/carteira/1',
+    ]
+    assert calls1[1]['origem_api'] == 'EXTERNA_BACEN_OPEN_FINANCE' and calls1[1]['entidade_externa'] == 'Open Finance · Bacen'
+    assert calls1[2]['origem_api'] == 'EXTERNA_BACEN_SCR' and calls1[2]['entidade_externa'] == 'SCR · Bacen'
+
+    # CA123-01: Bronze -> Silver (1 duplicata removida) -> Gold (50.00%, alerta 40%, ALTA)
+    assert d1['arquitetura_dados']['bronze_registros_ingeridos'] == 6
+    assert d1['arquitetura_dados']['silver_contratos_unicos'] == 5
+    assert d1['arquitetura_dados']['duplicatas_removidas'] == 1
+    g1 = d1['resumo_gold']
+    assert g1['salario_mensal'] == '4000.00'
+    assert g1['parcela_mensal_consolidada'] == '2000.00'
+    assert g1['comprometimento_renda_pct'] == '50.00'
+    assert g1['capacidade_mensal_residual'] == '2000.00'
+    assert g1['divida_total_consolidada'] == '16400.00'
+    assert g1['total_vincendo'] == '14400.00' and g1['total_vencido'] == '2000.00'
+    assert g1['alerta_40_pct'] is True and g1['possui_atraso'] is True and g1['maior_atraso_dias'] == 45
+    assert g1['flag_vulnerabilidade'] == 'ALTA'
+    assert any(a['codigo'] == 'COMPROMETIMENTO_40_PCT' for a in d1['alertas_risco'])
+    assert {'CHEQUE_ESPECIAL', 'CARTAO_POS_PAGO', 'OPERACAO_CREDITO'}.issubset({o['tipo_obrigacao'] for o in d1['obrigacoes']})
+    dedup_contract = next(o for o in d1['obrigacoes'] if o['chave_contrato_canonica'] == 'SICOOB-FIN-001')
+    assert dedup_contract['duplicata_removida'] is True and dedup_contract['saldo_devedor_nominal'] == '12000.00'
+
+    # Filtros por instituição e modalidade
+    rf_inst = demo.client.get('/api/v1/capacidades/painel-dividas/1?instituicao=SICOOB', headers={'X-Cliente-ID': '1'}).json()['dados']
+    assert len(rf_inst['obrigacoes']) == 3 and all(o['instituicao'] == 'SICOOB' for o in rf_inst['obrigacoes'])
+    rf_mod = demo.client.get('/api/v1/capacidades/painel-dividas/1?modalidade=CHEQUE_ESPECIAL', headers={'X-Cliente-ID': '1'}).json()['dados']
+    assert len(rf_mod['obrigacoes']) == 1 and rf_mod['obrigacoes'][0]['tipo_obrigacao'] == 'CHEQUE_ESPECIAL'
+
+    # CA124-01 e CA125-01: Evolução sob demanda (1 bloco quando Gold já existe) + imutabilidade de evidencias_painel_dividas
+    inter_ev = str(uuid4())
+    ev = demo.client.get('/api/v1/capacidades/painel-dividas/1/evolucao?consumidor=APP_PF_BANESTES', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ev})
+    assert ev.status_code == 200
+    evd = ev.json()['dados']
+    assert evd['limite_alerta_pct'] == '40.00' and len(evd['meses']) == 6 and evd['meses'][-1]['comprometimento_pct'] == '50.00'
+    assert len(evd['auditoria']['hash_sha256']) == 64 and evd['auditoria']['retencao_ate'] > evd['auditoria']['ocorrido_em']
+    ev_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_ev}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in ev_calls] == ['/api/v1/capacidades/painel-dividas/1/evolucao']
+
+    with demo.database.connect() as db:
+        assert db.execute('SELECT COUNT(*) FROM datalake_bronze_raw WHERE id_cliente=1').fetchone()[0] >= 4
+        assert db.execute('SELECT COUNT(*) FROM datalake_silver_dividas WHERE id_cliente=1').fetchone()[0] >= 5
+        assert db.execute('SELECT COUNT(*) FROM semantic_painel_dividas WHERE id_cliente=1').fetchone()[0] >= 2
+        ev_id = db.execute('SELECT id_evidencia FROM evidencias_painel_dividas WHERE id_cliente=1 LIMIT 1').fetchone()[0]
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE evidencias_painel_dividas SET acao='ALTERADA' WHERE id_evidencia=?", (ev_id,))
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM evidencias_painel_dividas WHERE id_evidencia=?", (ev_id,))
+
+    # CA123-02: Mariana (10.00%, BAIXA) e Pedro (4.00%, BAIXA) com deduplicação
+    for cid, expected_pct in [(2, '10.00'), (3, '4.00')]:
+        for svc in ('OPEN_FINANCE', 'SCR'):
+            assert demo.client.post(f'/api/v1/clientes/{cid}/autorizacoes-externas', json={'servico_externo': svc}, headers={'X-Cliente-ID': str(cid)}).status_code == 201
+        res = demo.client.get(f'/api/v1/capacidades/painel-dividas/{cid}', headers={'X-Cliente-ID': str(cid)}).json()['dados']
+        assert res['resumo_gold']['comprometimento_renda_pct'] == expected_pct
+        assert res['resumo_gold']['alerta_40_pct'] is False and res['resumo_gold']['flag_vulnerabilidade'] == 'BAIXA'
+        assert res['arquitetura_dados']['duplicatas_removidas'] == 1
