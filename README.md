@@ -18,7 +18,16 @@ O banco novo fica em `runtime/simulador.db`. Um banco legado encontrado em outro
 
 ## Primeira entrega
 
-- Carlos Demo possui conta corrente e poupança. Mariana Demo tem conta corrente. Pedro Demo não tem conta e pode consultar seu cartão e empréstimo.
+Em **Trocar**, selecione o perfil e toque em **Entrar → Empréstimos**.
+
+| Perfil | Saldo inicial | Situação |
+| --- | --- | --- |
+| Carlos Devedor | R$ 1.000,00 em conta corrente e R$ 500,00 em poupança | Uma parcela de R$ 100,00 em atraso e duas futuras. |
+| Mariana Boa Pagadora | R$ 2.000,00 em conta corrente | Empréstimo de R$ 300,00 quitado com três pagamentos em dia. |
+| Pedro Poupador | R$ 50.000,00 em poupança | Nenhum empréstimo. |
+
+Em bancos anteriores, **Opções → Resetar Demo** ativa os novos perfis e substitui as movimentações fictícias. Só confirme se puder descartar o extrato atual. A abertura preserva bancos compatíveis. [Critérios dos perfis](sdd/changes/CHG-31-perfis-demonstrativos.md).
+
 - Depósito, saque e Pix com saldo atualizam o livro-razão atomicamente, em centavos. O Pix confirma o destinatário antes da transferência.
 - Cartões mostram limites; empréstimos mostram contratos cadastrados e parcelas. Não há nova contratação nesta fase.
 - Entrada chama cadastro e contas por HTTP. Pix reconsulta a chave por HTTP antes da transação. Ações locais e SQL não viram endpoints no Fluxo.
