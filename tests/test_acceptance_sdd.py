@@ -14,11 +14,16 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==17
+    assert len(schema['paths'])==15
     assert schema['openapi']=='3.0.3';validate(schema)
-    assert schema['paths']['/api/v1/contas/{id_conta}/saques']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
+    assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
+    assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
+    assert '/api/v1/contas/{id_conta}/saques' not in schema['paths']
     for path in ['/api/v1/contas','/api/v1/operacoes/contas/1/contexto','/api/v1/motor/regras','/api/v1/emprestimos/simular','/external/banco-externo/v1/emprestimos/contratar']:
         r=demo.client.get(path);assert r.status_code==404
+        assert set(r.json())=={'dados','erro','meta'}
+    for path in ['/api/v1/contas/1/depositos','/api/v1/contas/1/saques']:
+        r=demo.client.post(path,json={'valor':'10.00'});assert r.status_code==404
         assert set(r.json())=={'dados','erro','meta'}
 
 def test_ca82_02_incompatible_database_is_not_destroyed(tmp_path):
@@ -62,24 +67,32 @@ def test_ca84_01_statement_and_seed_reconcile(demo):
         assert total==Decimal(statement['saldo_atual'])
         assert statement['itens']==sorted(statement['itens'],key=lambda t:(t['ocorrida_em'],t['id_transacao']),reverse=True)
 
-def test_ca84_02_exact_deposit_withdrawal_and_refusal(demo):
-    assert demo.client.post('/api/v1/contas/1/depositos',json={'valor':'0.01'}).json()['dados']['saldo_atual']=='1000.01'
-    assert demo.client.post('/api/v1/contas/1/saques',json={'valor':'0.01'}).json()['dados']['saldo_atual']=='1000.00'
+def test_ca92_removed_deposit_withdraw_and_exact_pix_refusal(demo):
+    import app.main as main_mod, app.models as models_mod, app.operations as ops_mod
+    assert not hasattr(models_mod,'Movement')
+    assert not hasattr(ops_mod.Operations,'movement')
+    assert 'depositos' not in Path(main_mod.__file__).read_text(encoding='utf-8')
+    assert 'saques' not in Path(main_mod.__file__).read_text(encoding='utf-8')
     before=demo.client.get('/api/v1/contas/1/extrato').json()['dados']
+    for path in ['/api/v1/contas/1/depositos','/api/v1/contas/1/saques']:
+        assert demo.client.post(path,json={'valor':'1.00'}).status_code==404
     for value in ['0.00','-1.00','1.001','NaN',True,1.00,'10000000000000.00']:
-        assert demo.client.post('/api/v1/contas/1/saques',json={'valor':value}).status_code==422
-    assert demo.client.post('/api/v1/contas/1/saques',json={'valor':'1000.01'}).status_code==422
+        assert demo.client.post('/api/v1/pix/transferencias',json=transfer_body(valor=value)).status_code==422
+    assert demo.client.post('/api/v1/pix/transferencias',json=transfer_body(valor='1000.01')).status_code==422
     assert demo.client.get('/api/v1/contas/1/extrato').json()['dados']==before
+    assert demo.client.post('/api/v1/pix/transferencias',json=transfer_body(valor='0.01')).json()['dados']['saldo_origem']=='999.99'
     with demo.database.transaction() as db:db.execute("UPDATE contas SET status_conta='BLOQUEADA' WHERE id_conta=1")
-    assert demo.client.post('/api/v1/contas/1/depositos',json={'valor':'1.00'}).status_code==409
+    assert demo.client.post('/api/v1/pix/transferencias',json=transfer_body(valor='1.00')).status_code==409
 
 def transfer_body(**changes):
     return {'id_conta_origem':1,'chave_pix_destino':'mariana.demo@example.invalid','id_conta_destino_confirmada':3,'valor':'25.00','confirmo_destinatario':True}|changes
 
 def test_ca84_03_concurrency_and_pix_rollback(demo,monkeypatch):
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results=list(pool.map(lambda _:demo.client.post('/api/v1/contas/1/saques',json={'valor':'600.00'}).status_code,range(2)))
+        results=list(pool.map(lambda _:demo.client.post('/api/v1/pix/transferencias',json=transfer_body(valor='600.00')).status_code,range(2)))
     assert sorted(results)==[201,422]
+    assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual']=='400.00'
+    assert demo.client.get('/api/v1/contas/3',headers={'X-Cliente-ID':'2'}).json()['dados']['saldo_atual']=='2600.00'
     demo.database.reset()
     original=demo.database.ledger
     def fail_credit(db,account,operation,*args,**kwargs):
@@ -135,6 +148,7 @@ def test_ca88_01_inline_assets_and_notebook_contract(demo):
     r=demo.client.get('/');assert r.status_code==200 and r.headers['cache-control']=='no-store'
     assert 'data:font/ttf;base64,' in r.text and 'data:image/png;base64,' in r.text
     assert '{{' not in r.text and 'data-offer=' not in r.text and 'id="offer-notice"' not in r.text
+    assert '/depositos' not in r.text and '/saques' not in r.text and 'data-form="movement"' not in r.text
     notebook=json.loads(Path('colab/simulador_banestes.ipynb').read_text(encoding='utf-8'))
     assert all(not c.get('outputs') for c in notebook['cells'])
     text=''.join(''.join(c['source']) for c in notebook['cells'])

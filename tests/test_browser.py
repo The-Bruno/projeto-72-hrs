@@ -33,19 +33,16 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     assert '/api/v1/sessao/entrar' in page.locator('#flow-blocks').inner_text()
     assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
     assert page.locator('#offer-notice').count()==0
-    assert page.get_by_role('button',name='Depositar',exact=True).is_visible()
+    assert page.get_by_role('button',name='Depositar',exact=True).count()==0
+    assert page.get_by_role('button',name='Sacar',exact=True).count()==0
+    expect(page.locator('.quick-actions button')).to_have_count(4)
     assert '1000.00' in page.locator('#response-json').inner_text()
 
-def test_ca84_ca85_deposit_withdraw_and_pix(page):
+def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
-    page.get_by_role('button',name='Depositar',exact=True).click()
-    page.get_by_role('button',name='Confirmar depósito',exact=True).click()
-    page.get_by_role('button',name='Voltar ao início',exact=True).click()
-    expect(page.locator('.balance strong')).to_contain_text('1.050,00')
-    page.get_by_role('button',name='Sacar',exact=True).click()
-    page.get_by_role('button',name='Confirmar saque',exact=True).click()
-    page.get_by_role('button',name='Voltar ao início',exact=True).click()
-    page.get_by_role('button',name='Pix',exact=True).click()
+    page.locator('#home-menu').click()
+    expect(page.locator('.menu-row span')).to_have_text(['Início','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
+    page.locator('.menu-row[data-action="pix"]').click()
     page.get_by_role('button',name='Conferir destinatário',exact=True).click()
     page.get_by_role('button',name='Sim, confirmar Pix',exact=True).click()
     page.get_by_role('button',name='Ver extrato',exact=True).click()

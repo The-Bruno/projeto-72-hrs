@@ -53,9 +53,17 @@ def test_ca90_03_saver_has_no_loans(demo):
 
 
 def test_ca90_04_restart_preserves_movements_and_reset_reconciles(demo):
-    assert demo.client.post('/api/v1/contas/1/depositos', json={'valor':'0.01'}).status_code == 201
+    pix = {
+        'id_conta_origem': 1,
+        'chave_pix_destino': 'mariana.demo@example.invalid',
+        'id_conta_destino_confirmada': 3,
+        'valor': '0.01',
+        'confirmo_destinatario': True,
+    }
+    assert demo.client.post('/api/v1/pix/transferencias', json=pix).status_code == 201
     with Database(demo.database.path).connect() as db:
-        assert db.execute('SELECT saldo_atual FROM contas WHERE id_conta=1').fetchone()[0] == 100001
+        assert db.execute('SELECT saldo_atual FROM contas WHERE id_conta=1').fetchone()[0] == 99999
+        assert db.execute('SELECT saldo_atual FROM contas WHERE id_conta=3').fetchone()[0] == 200001
     for _ in range(2):
         assert demo.client.post('/api/v1/demo/reset', json={'confirmar':True}).status_code == 200
         with demo.database.connect() as db:
