@@ -14,7 +14,7 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==18
+    assert len(schema['paths'])==19
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -282,3 +282,40 @@ def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
     assert origin_info('/external/caixa/v1/fgts/1') == ('EXTERNA_CAIXA', 'Caixa')
     assert origin_info('/external/open-finance/v1/clientes/1/obrigacoes') == ('EXTERNA_BACEN_OPEN_FINANCE', 'Bacen')
     assert origin_info('/external/scr/v1/clientes/1/carteira') == ('EXTERNA_BACEN_SCR', 'Bacen')
+
+
+def test_ca101_loan_modalities_by_profile_and_http_chain(demo):
+    def by_code(cid):
+        interaction = str(uuid4())
+        r = demo.client.get(f'/api/v1/clientes/{cid}/modalidades-emprestimo', headers={'X-Cliente-ID': str(cid), 'X-Interacao-ID': interaction})
+        assert r.status_code == 200
+        items = r.json()['dados']['itens']
+        assert len(items) == 7
+        return {m['codigo']: m for m in items}, interaction
+
+    # CA101-01: Carlos (CLT_PRIVADO + FGTS)
+    carlos, interaction = by_code(1)
+    assert carlos['CONSIGNADO']['elegivel'] is False and carlos['CONSIGNADO']['motivo_indisponibilidade']
+    assert carlos['EMPRESTIMO_CLT']['elegivel'] is True and carlos['EMPRESTIMO_CLT']['condicao_diferenciada'] is False
+    assert carlos['SAQUE_FGTS']['elegivel'] is True
+    assert carlos['CREDITO_PESSOAL']['elegivel'] is True
+    # CA101-02: encadeamento HTTP real incluindo Caixa (FGTS)
+    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls] == [
+        '/api/v1/clientes/1/modalidades-emprestimo',
+        '/api/v1/clientes/1/dados-profissionais',
+        '/api/v1/clientes/1/fgts',
+        '/external/caixa/v1/fgts/1',
+    ]
+    assert calls[3]['origem_api'] == 'EXTERNA_CAIXA' and calls[3]['parent_call_id'] == calls[2]['call_id']
+    assert demo.client.get('/api/v1/clientes/2/modalidades-emprestimo', headers={'X-Cliente-ID': '1'}).status_code == 403
+    # Mariana (CLT_PUBLICO + FGTS): Consignado e CLT habilitados com condicao diferenciada
+    mariana, _ = by_code(2)
+    assert mariana['CONSIGNADO']['elegivel'] is True and mariana['CONSIGNADO']['condicao_diferenciada'] is True
+    assert mariana['EMPRESTIMO_CLT']['elegivel'] is True and mariana['EMPRESTIMO_CLT']['condicao_diferenciada'] is True
+    assert mariana['SAQUE_FGTS']['elegivel'] is True
+    # Pedro (SERVIDOR_ESTATUTARIO sem FGTS): Consignado habilitado; CLT e FGTS desabilitados
+    pedro, _ = by_code(3)
+    assert pedro['CONSIGNADO']['elegivel'] is True
+    assert pedro['EMPRESTIMO_CLT']['elegivel'] is False and pedro['EMPRESTIMO_CLT']['motivo_indisponibilidade']
+    assert pedro['SAQUE_FGTS']['elegivel'] is False and pedro['SAQUE_FGTS']['motivo_indisponibilidade']

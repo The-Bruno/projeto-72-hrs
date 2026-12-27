@@ -189,3 +189,29 @@ def test_ca98_01_profile_shows_employment_and_fgts(page):
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
+
+
+def test_ca102_01_loans_lists_modalities_menu_style_by_profile(page):
+    phone = page.locator('#screen')
+    cases = [
+        ('Carlos Devedor', ['CONSIGNADO'], ['EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL'], False),
+        ('Mariana Boa Pagadora', [], ['CONSIGNADO', 'EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL'], True),
+        ('Pedro Poupador', ['EMPRESTIMO_CLT', 'SAQUE_FGTS'], ['CONSIGNADO', 'CREDITO_PESSOAL'], False),
+    ]
+    for name, disabled_codes, enabled_codes, has_diff in cases:
+        page.get_by_role('button', name='Trocar', exact=True).click()
+        phone.get_by_text(name, exact=True).click()
+        enter(page)
+        phone.get_by_role('button', name='Empréstimos', exact=True).click()
+        expect(phone.locator('.modality-row')).to_have_count(7)
+        for code in disabled_codes:
+            expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_disabled()
+        for code in enabled_codes:
+            expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_enabled()
+        expect(phone.locator('.modality-row .badge-new')).to_have_count(2 if has_diff else 0)
+        expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+        # Clicar em modalidade habilitada não abre simulação nem apaga a tela
+        phone.locator('.modality-row[data-modality="CREDITO_PESSOAL"]').click()
+        expect(phone.locator('.modality-row')).to_have_count(7)
+        phone.get_by_role('button', name='Voltar', exact=True).click()
+        phone.get_by_role('button', name='Sair', exact=True).click()
