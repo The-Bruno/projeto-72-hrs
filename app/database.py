@@ -7,7 +7,16 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
-ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts'}
+ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo'}
+MODALITIES = [
+    (1, 'CONSIGNADO', 'Consignado', 'Desconto em folha ou benefício previdenciário', 1, 1),
+    (2, 'EMPRESTIMO_CLT', 'Empréstimo CLT', 'Crédito consignado para trabalhadores CLT', 2, 1),
+    (3, 'CREDITO_PESSOAL', 'Crédito Pessoal', 'Crédito sem garantia com contratação rápida', 3, 1),
+    (4, 'ANTECIPACAO_CREDITO', 'Antecipação de Crédito', 'Antecipação de recebíveis (13º / IR)', 4, 1),
+    (5, 'CREDITO_IMOBILIARIO', 'Crédito Imobiliário', 'Financiamento com garantia de imóvel', 5, 1),
+    (6, 'FINANCIAMENTO_VEICULOS_BENS', 'Financiamento de Veículos/Bens', 'Aquisição de veículos ou bens duráveis', 6, 1),
+    (7, 'SAQUE_FGTS', 'Saque FGTS', 'Antecipação do Saque-Aniversário FGTS', 7, 1),
+]
 
 
 def stamp():
@@ -44,6 +53,7 @@ class Database:
                 raise RuntimeError('Banco legado incompatível com o simulador. Não foi apagado nem migrado. Use um caminho novo ou a reconstrução local autorizada.')
             else:
                 db.executescript(schema)
+                self.seed_modalities(db)
         if self.backup_path and self.backup_path.exists():
             with closing(sqlite3.connect(f'{self.backup_path.resolve().as_uri()}?mode=ro',uri=True)) as db:
                 if not check_schema(db):
@@ -69,8 +79,15 @@ class Database:
             db.execute('BEGIN IMMEDIATE')
             yield db
 
+    def seed_modalities(self, db):
+        db.executemany(
+            'INSERT OR IGNORE INTO modalidades_emprestimo VALUES(?,?,?,?,?,?)',
+            MODALITIES,
+        )
+
     def seed(self, db):
         now = datetime.now(timezone.utc)
+        self.seed_modalities(db)
 
         def days_ago(days):
             return (now - timedelta(days=days)).isoformat().replace('+00:00', 'Z')
@@ -145,7 +162,7 @@ class Database:
 
     def reset(self):
         with self.transaction() as db:
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos']:
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             self.seed(db)
 

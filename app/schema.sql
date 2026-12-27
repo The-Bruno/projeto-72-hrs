@@ -126,6 +126,14 @@ CREATE TABLE IF NOT EXISTS saldos_fgts (
   saque_aniversario_ativo INTEGER NOT NULL DEFAULT 0 CHECK (saque_aniversario_ativo IN (0,1)),
   atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS modalidades_emprestimo (
+  id_modalidade INTEGER PRIMARY KEY CHECK (id_modalidade > 0),
+  codigo TEXT NOT NULL UNIQUE,
+  nome TEXT NOT NULL,
+  descricao TEXT NOT NULL,
+  ordem_exibicao INTEGER NOT NULL CHECK (ordem_exibicao > 0),
+  ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0,1))
+);
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
