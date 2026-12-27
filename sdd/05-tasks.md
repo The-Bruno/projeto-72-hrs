@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 
 [Proposta, DDL e quatro critérios de aceite](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · RF-111…RF-114 e RNF-50.
 
 - [x] T-331 · Modelar `consentimentos_ofertas` (*append-only*), rotas de preferências e Pix com cartão condicional; criar `CHG-42` e sincronizar documentos-base SDD.
 - [x] T-332 · Obter aprovação explícita do usuário para `CHG-42`.
-- [ ] T-333 · Implementar `consentimentos_ofertas`, cartão de Mariana no seed, rotas `/preferencias-ofertas` e Pix condicional (`SALDO_CONTA` / `CARTAO_CREDITO`) no backend.
-- [ ] T-334 · Implementar data `01/07/2027`, popup seletivo inicial, aviso pós-salvamento, **Menu → Preferências de Ofertas** e forma de pagamento condicional no Pix na UI.
-- [ ] T-335 · Atualizar/adicionar testes BDD, rodar `pytest` completo, registrar `validation/chg42.md`, commitar localmente e reiniciar servidor.
+- [x] T-333 · Implementar `consentimentos_ofertas`, cartão de Mariana no seed, rotas `/preferencias-ofertas` e Pix condicional (`SALDO_CONTA` / `CARTAO_CREDITO`) no backend.
+- [x] T-334 · Implementar data `01/07/2027`, popup seletivo inicial, aviso pós-salvamento, **Menu → Preferências de Ofertas** e forma de pagamento condicional no Pix na UI.
+- [x] T-335 · Atualizar/adicionar testes BDD, rodar `pytest` completo (39 aprovados), registrar `validation/chg42.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 39 testes locais](../validation/chg42.md).
 
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 

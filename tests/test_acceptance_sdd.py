@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==24
-    assert sum(len(methods) for methods in schema['paths'].values())==25
+    assert len(schema['paths'])==25
+    assert sum(len(methods) for methods in schema['paths'].values())==27
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -376,6 +376,85 @@ def test_ca107_ca108_ca110_consent_append_only_and_on_demand_eligibility(demo, t
     reopened = Database(legacy_path)
     with reopened.connect() as db:
         tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert {'restituicoes_ir', 'autorizacoes_servicos_externos'}.issubset(tables)
+        assert {'restituicoes_ir', 'autorizacoes_servicos_externos', 'consentimentos_ofertas'}.issubset(tables)
         assert 'banco_recebimento_salario' in {r[1] for r in db.execute('PRAGMA table_info(dados_profissionais)')}
         assert db.execute('SELECT nome_completo FROM clientes WHERE id_cliente=1').fetchone()[0] == 'Carlos Migrado'
+
+
+def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo):
+    all_codes = [
+        'CONSIGNADO', 'EMPRESTIMO_CLT', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO',
+        'CREDITO_IMOBILIARIO', 'FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS', 'CREDITO_NO_PIX',
+    ]
+    # Estado inicial: pendente, todas não autorizadas, login sinaliza pendente=True
+    enter_r = demo.client.post('/api/v1/sessao/entrar', json={'id_cliente': 1})
+    assert enter_r.status_code == 200
+    assert enter_r.json()['dados']['preferencias_ofertas_pendentes'] is True
+    assert enter_r.json()['dados']['credito_no_pix_autorizado'] is False
+
+    # Isolamento por X-Cliente-ID
+    assert demo.client.get('/api/v1/clientes/2/preferencias-ofertas', headers={'X-Cliente-ID': '1'}).status_code == 403
+
+    prefs0 = demo.client.get('/api/v1/clientes/1/preferencias-ofertas', headers={'X-Cliente-ID': '1'})
+    assert prefs0.status_code == 200
+    d0 = prefs0.json()['dados']
+    assert d0['pendente_configuracao_inicial'] is True and d0['credito_no_pix_autorizado'] is False
+    assert len(d0['itens']) == 8 and all(not i['autorizada'] and i['status_atual'] == 'NAO_CONFIGURADA' for i in d0['itens'])
+
+    # Sem autorização Res. 603: consulta Pix não expõe cartão e transferência no cartão é bloqueada com 403
+    lk0 = demo.client.post('/api/v1/pix/consultas', json={'chave_pix': 'mariana.demo@example.invalid'})
+    assert lk0.status_code == 200
+    assert lk0.json()['dados']['credito_no_pix_autorizado'] is False
+    assert lk0.json()['dados']['cartao_credito_disponivel'] is None
+
+    blocked_pix = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='50.00', forma_pagamento='CARTAO_CREDITO'))
+    assert blocked_pix.status_code == 403 and blocked_pix.json()['erro']['codigo'] == 'CREDITO_NO_PIX_NAO_AUTORIZADO'
+
+    # Salvar escolhas individuais: 2 autorizadas (CONSIGNADO e CREDITO_NO_PIX) e 6 recusadas
+    escolhas = [{'tipo_oferta': c, 'autorizada': c in ('CONSIGNADO', 'CREDITO_NO_PIX')} for c in all_codes]
+    saved = demo.client.post('/api/v1/clientes/1/preferencias-ofertas', json={'escolhas': escolhas}, headers={'X-Cliente-ID': '1'})
+    assert saved.status_code == 200
+    sd = saved.json()['dados']
+    assert sd['pendente_configuracao_inicial'] is False and sd['credito_no_pix_autorizado'] is True
+    assert len(sd['eventos_registrados']) == 8
+    assert sum(1 for e in sd['eventos_registrados'] if e['acao'] == 'AUTORIZADA') == 2
+    assert sum(1 for e in sd['eventos_registrados'] if e['acao'] == 'RECUSADA') == 6
+    pix_ev = next(e for e in sd['eventos_registrados'] if e['tipo_oferta'] == 'CREDITO_NO_PIX')
+    assert pix_ev['norma_referencia'] == 'BCB_603' and pix_ev['carencia_ate'] is not None and pix_ev['carencia_ate'] > pix_ev['ocorrido_em']
+    assert len(pix_ev['hash_sha256']) == 64 and pix_ev['retencao_ate'] > pix_ev['ocorrido_em']
+
+    # Imutabilidade append-only via triggers SQLite
+    with demo.database.connect() as db:
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE consentimentos_ofertas SET acao='REVOGADA' WHERE id_consentimento=?", (pix_ev['id_consentimento'],))
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM consentimentos_ofertas WHERE id_consentimento=?", (pix_ev['id_consentimento'],))
+
+    # Agora consulta Pix expõe cartão e transferência no cartão debita limite sem mexer no saldo da conta
+    lk1 = demo.client.post('/api/v1/pix/consultas', json={'chave_pix': 'mariana.demo@example.invalid'})
+    assert lk1.status_code == 200
+    assert lk1.json()['dados']['credito_no_pix_autorizado'] is True
+    assert lk1.json()['dados']['cartao_credito_disponivel']['ultimos_digitos'] == '1001'
+
+    ok_pix = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='50.00', forma_pagamento='CARTAO_CREDITO'))
+    assert ok_pix.status_code == 201
+    pd = ok_pix.json()['dados']
+    assert pd['forma_pagamento'] == 'CARTAO_CREDITO' and pd['debito'] is None
+    assert pd['saldo_origem'] == '1000.00' and pd['cartao']['limite_disponivel'] == '2950.00'
+    assert demo.client.get('/api/v1/contas/3', headers={'X-Cliente-ID': '2'}).json()['dados']['saldo_atual'] == '2050.00'
+
+    # Limite insuficiente no cartão é recusado com 422
+    over = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='2950.01', forma_pagamento='CARTAO_CREDITO'))
+    assert over.status_code == 422 and over.json()['erro']['codigo'] == 'LIMITE_CARTAO_INSUFICIENTE'
+
+    # Revogar apenas CREDITO_NO_PIX grava 1 novo evento REVOGADA e volta a bloquear 403
+    rev = demo.client.post('/api/v1/clientes/1/preferencias-ofertas', json={'escolhas': [{'tipo_oferta': 'CREDITO_NO_PIX', 'autorizada': False}]}, headers={'X-Cliente-ID': '1'})
+    assert rev.status_code == 200
+    rd = rev.json()['dados']
+    assert len(rd['eventos_registrados']) == 1 and rd['eventos_registrados'][0]['acao'] == 'REVOGADA'
+    assert rd['credito_no_pix_autorizado'] is False and len(rd['historico']) == 9
+    assert demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='10.00', forma_pagamento='CARTAO_CREDITO')).status_code == 403
+
+    # Mariana também possui cartão ativo no seed (final 2002, R$ 4.000,00)
+    m_cards = demo.client.get('/api/v1/clientes/2/cartoes', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']
+    assert len(m_cards) == 1 and m_cards[0]['ultimos_digitos'] == '2002' and m_cards[0]['limite_disponivel'] == '4000.00'

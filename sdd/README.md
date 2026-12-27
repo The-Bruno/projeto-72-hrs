@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 
-[Requisitos, DDL e quatro BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Adiciona tabela *append-only* `consentimentos_ofertas` (guarda de 5 anos, `hash_sha256`, `carencia_ate` +24h na Res. 603), rotas `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações**), data discreta `01/07/2027` na barra superior, popup seletivo inicial (sem aceite em lote), **Menu → Preferências de Ofertas** e exibição/efetivação condicional de **Cartão de crédito no Pix** (Res. 603).
+[Requisitos, DDL e quatro BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · [Validação](../validation/chg42.md). Aprovado explicitamente antes do código. Criada `consentimentos_ofertas` (*append-only* com retenção de 5 anos, `hash_sha256`, `carencia_ate` +24h na Res. 603 e triggers), adicionadas rotas `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações**), cartão ativo para Mariana no seed, data discreta `01/07/2027`, popup seletivo inicial (sem aceite em lote), **Menu → Preferências de Ofertas** e opção/efetivação condicional de **Cartão de crédito no Pix** (Res. 603). 39 testes aprovados localmente.
 
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 

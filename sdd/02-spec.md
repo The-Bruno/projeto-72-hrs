@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado; em implementação local)
+## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 
-[RF-111…RF-114, RNF-50 e quatro cenários BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Inclui data discreta `01/07/2027` na barra superior, popup seletivo inicial na entrada (7 modalidades Res. 602 + seção separada `CREDITO_NO_PIX` Res. 603, todas desmarcadas e sem aceite em lote), aviso orientando **Menu → Preferências de Ofertas**, alteração/revogação individual com histórico de 5 anos e condicionamento real (UI + API `403`) do pagamento com **Cartão de crédito no Pix** à autorização de `CREDITO_NO_PIX`.
+[RF-111…RF-114, RNF-50 e quatro cenários BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · [Validação](../validation/chg42.md). Aprovado explicitamente antes do código. Incluídos data discreta `01/07/2027` na barra superior, popup seletivo inicial na entrada (7 modalidades Res. 602 + seção separada `CREDITO_NO_PIX` Res. 603, todas desmarcadas e sem aceite em lote), aviso orientando **Menu → Preferências de Ofertas**, alteração/revogação individual com histórico de 5 anos e condicionamento real (UI + API `403`) do pagamento com **Cartão de crédito no Pix** à autorização de `CREDITO_NO_PIX`. 39 testes aprovados localmente.
 
 ## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
 

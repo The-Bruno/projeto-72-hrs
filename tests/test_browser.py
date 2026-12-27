@@ -21,18 +21,23 @@ def page(browser,demo):
         assert errors==[]
         page.close()
 
-def enter(page):
+def enter(page, dismiss_offers=True):
     page.get_by_role('button',name='Entrar',exact=True).click()
     page.locator('.home-top').wait_for()
+    if dismiss_offers and page.locator('#offer-consent-modal').count():
+        page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
+        page.locator('#offer-consent-modal').wait_for(state='detached')
 
 def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     assert page.get_by_text('Olá, Carlos Devedor',exact=True).is_visible()
+    assert page.locator('#phone-date').inner_text()=='01/07/2027'
     assert page.locator('#flow-blocks .flow-block').count()==0
-    enter(page)
+    enter(page, dismiss_offers=False)
     expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
     assert '/api/v1/sessao/entrar' in page.locator('#flow-blocks').inner_text()
     assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
-    assert page.locator('#offer-notice').count()==0
+    expect(page.locator('#offer-consent-modal')).to_be_visible()
+    page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
     assert page.get_by_role('button',name='Depositar',exact=True).count()==0
     assert page.get_by_role('button',name='Sacar',exact=True).count()==0
     expect(page.locator('.quick-actions button')).to_have_count(4)
@@ -41,7 +46,7 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
     page.locator('#home-menu').click()
-    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Autorizações externas','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
+    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Preferências de Ofertas','Autorizações externas','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
     page.locator('.menu-row[data-action="pix"]').click()
     page.get_by_role('button',name='Conferir destinatário',exact=True).click()
     page.get_by_role('button',name='Sim, confirmar Pix',exact=True).click()
@@ -249,3 +254,70 @@ def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('3.800,00')
     expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Receita Federal')
+
+
+def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
+    phone = page.locator('#screen')
+    expect(page.locator('#phone-date')).to_have_text('01/07/2027')
+
+    # 1. Primeiro acesso abre popup seletivo com 8 opções desmarcadas e sem "Marcar todas"
+    enter(page, dismiss_offers=False)
+    modal = phone.locator('#offer-consent-modal')
+    expect(modal).to_be_visible()
+    boxes = modal.locator('input[name="offer"]')
+    expect(boxes).to_have_count(8)
+    for i in range(8):
+        expect(boxes.nth(i)).not_to_be_checked()
+    assert 'marcar todas' not in modal.inner_text().lower()
+
+    # 2. Recusar todas -> exibe aviso com caminho Menu -> Preferências de Ofertas -> não reabre ao relogar
+    modal.get_by_role('button', name='Não quero receber ofertas', exact=True).click()
+    expect(phone.locator('#offer-saved-modal')).to_be_visible()
+    expect(phone.locator('#offer-saved-modal')).to_contain_text('Menu → Preferências de Ofertas')
+    phone.get_by_role('button', name='Ir para o início', exact=True).click()
+    expect(phone.locator('#offer-saved-modal')).to_have_count(0)
+
+    phone.get_by_role('button', name='Sair', exact=True).click()
+    enter(page, dismiss_offers=False)
+    expect(phone.locator('#offer-consent-modal')).to_have_count(0)
+
+    # 3. Pix sem CREDITO_NO_PIX mostra apenas Saldo da conta
+    phone.get_by_role('button', name='Pix', exact=True).click()
+    phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)
+    expect(phone.locator('.pay-option')).to_have_count(1)
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+
+    # 4. Menu -> Preferências de Ofertas -> autorizar CREDITO_NO_PIX -> salvar
+    page.locator('#home-menu').click()
+    phone.locator('.menu-row[data-action="preferences"]').click()
+    phone.locator('input[name="offer"][value="CREDITO_NO_PIX"]').check()
+    phone.get_by_role('button', name='Salvar alterações', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('Carência 24h')
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+
+    # 5. Pix com CREDITO_NO_PIX autorizado exibe Cartão de crédito e debita do limite
+    phone.get_by_role('button', name='Pix', exact=True).click()
+    phone.locator('input[name="amount"]').fill('50.00')
+    phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    expect(phone.locator('[data-pix-credit-option]')).to_be_visible()
+    phone.locator('input[name="pix_pay"][value="CARTAO_CREDITO"]').check()
+    phone.get_by_role('button', name='Sim, confirmar Pix', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('Pix no cartão confirmado')
+    expect(phone.locator('.phone-body')).to_contain_text('2.950,00')
+    phone.get_by_role('button', name='Voltar ao início', exact=True).click()
+    expect(phone.locator('.balance strong')).to_contain_text('1.000,00')
+
+    # 6. Revogar CREDITO_NO_PIX em Preferências -> grava Revogada e opção some do Pix
+    page.locator('#home-menu').click()
+    phone.locator('.menu-row[data-action="preferences"]').click()
+    phone.locator('input[name="offer"][value="CREDITO_NO_PIX"]').uncheck()
+    phone.get_by_role('button', name='Salvar alterações', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('Revogada')
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Pix', exact=True).click()
+    phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)

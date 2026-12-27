@@ -1,6 +1,6 @@
 # CHG-42 — Consentimento seletivo de ofertas (Res. BCB nº 602 e 603) e crédito condicional no Pix
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (39 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -95,6 +95,8 @@ CREATE TRIGGER IF NOT EXISTS trg_consentimentos_ofertas_no_delete
 
 - [x] **T-331** — Modelar `consentimentos_ofertas` (*append-only*), rotas de preferências e Pix com cartão condicional; criar `CHG-42` e sincronizar documentos-base SDD.
 - [x] **T-332** — Obter aprovação explícita do usuário para `CHG-42`.
-- [ ] **T-333** — Adicionar `consentimentos_ofertas` e cartão ativo de Mariana em `app/schema.sql`/`app/database.py`, DTOs em `app/models.py` e regras/rotas em `app/operations.py`, `app/http.py` e `app/main.py`.
-- [ ] **T-334** — Adicionar data `01/07/2027` na barra superior (`app/templates/index.html`), popup seletivo inicial, aviso pós-salvamento, tela **Menu → Preferências de Ofertas** e opção condicional de cartão no Pix em `app/static/js/app.js`/`app/static/css/style.css`, mais `README.md`/`app/README.md`.
-- [ ] **T-335** — Atualizar/adicionar testes BDD em `tests/test_acceptance_sdd.py` e `tests/test_browser.py`, rodar `pytest` completo, registrar `validation/chg42.md`, commitar localmente em `main` (separando `docs(sdd):` da implementação) e reiniciar servidor local.
+- [x] **T-333** — Adicionar `consentimentos_ofertas` e cartão ativo de Mariana em `app/schema.sql`/`app/database.py`, DTOs em `app/models.py` e regras/rotas em `app/operations.py`, `app/http.py` e `app/main.py`.
+- [x] **T-334** — Adicionar data `01/07/2027` na barra superior (`app/templates/index.html`), popup seletivo inicial, aviso pós-salvamento, tela **Menu → Preferências de Ofertas** e opção condicional de cartão no Pix em `app/static/js/app.js`/`app/static/css/style.css`, mais `README.md`/`app/README.md`.
+- [x] **T-335** — Atualizar/adicionar testes BDD em `tests/test_acceptance_sdd.py` e `tests/test_browser.py`, rodar `pytest` completo (39 aprovados), registrar `validation/chg42.md`, commitar localmente em `main` (separando `docs(sdd):` da implementação) e reiniciar servidor local.
+
+[Relatório de validação do CHG-42](../../validation/chg42.md).

@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-42 — Preferências de ofertas (Res. 602/603) e Pix com cartão condicional (aprovado; em implementação local)
+## CHG-42 — Preferências de ofertas (Res. 602/603) e Pix com cartão condicional (aprovado e implementado localmente)
 
-[Escopo e critérios de aceite](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações** OpenAPI 3.0.3), enriquece `POST /api/v1/sessao/entrar` e `POST /api/v1/pix/consultas` com sinalizadores de consentimento e adiciona `forma_pagamento` (`SALDO_CONTA` padrão | `CARTAO_CREDITO`) em `POST /api/v1/pix/transferencias` com bloqueio `HTTP 403` (`CREDITO_NO_PIX_NAO_AUTORIZADO`) sem consentimento ativo.
+[Escopo e critérios de aceite](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · [Validação](../validation/chg42.md). Acrescentadas `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações** OpenAPI 3.0.3), enriquecidas `POST /api/v1/sessao/entrar` e `POST /api/v1/pix/consultas` com sinalizadores de consentimento e adicionado `forma_pagamento` (`SALDO_CONTA` padrão | `CARTAO_CREDITO`) em `POST /api/v1/pix/transferencias` com bloqueio `HTTP 403` (`CREDITO_NO_PIX_NAO_AUTORIZADO`) sem consentimento ativo.
 
 ## CHG-41 — Autorizações externas e elegibilidade sob demanda por modalidade (aprovado e implementado localmente)
 
