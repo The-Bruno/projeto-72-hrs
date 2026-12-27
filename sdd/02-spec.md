@@ -1,5 +1,11 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-30 — Escopo proposto da primeira base simples
+
+[Requisitos RF-82…RF-88, RNF-35…RNF-38 e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md). **Aprovado explicitamente pelo usuário; implementação em andamento.** Cliente torna-se o titular dos produtos; conta é opcional; cartão independe de conta; empréstimo tem destino opcional. Dez tabelas do novo modelo, entrada/seleção, saldo/extrato, depósito/saque e Pix com saldo entre contas fictícias. Cartão/limite e empréstimo/parcelas são somente consulta nesta rodada. Sem CRUD integral, contratação nova, motor, ofertas, consentimentos, Medallion ou fontes externas.
+
+Saldo e livro-razão devem conciliar em centavos. Pix confirma destinatário e grava as duas pontas atomicamente. Preservar apresentação, Raio-X/Fluxo HTTP verdadeiro e Colab. T-265…T-274. Após aceite, este incremento substitui os requisitos anteriores incompatíveis nesta fase; os textos abaixo permanecem como histórico. A Constituição só recebe o ajuste pontual proposto após aprovação explícita.
+
 ## CHG-29 — Execução Colab didática (aprovado)
 
 [RF-81, RNF-34 e CA81-01…08](changes/CHG-29-colab-quatro-celulas-simples.md): quatro células curtas e numeradas para obter/preparar código, configurar SQLite, iniciar/verificar servidor e abrir a interface. **Aprovado por “Aprovo”, em27/12/2026 antes do código.** Implementado preservando dados, atualização segura, validação de dependências e opcionais Drive/túnel/testes. Quatro células:59→42 linhas, sem esconder toda a inicialização em um comando. T-257…264; sem mudança bancária. [Resultados e limites](../validation/chg29.md).

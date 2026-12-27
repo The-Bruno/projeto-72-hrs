@@ -1,5 +1,13 @@
 # Plano técnico, visual e de dados
 
+## CHG-30 — Plano proposto de reconstrução
+
+[Plano, limite destrutivo e BDD](changes/CHG-30-nucleo-bancario-simples.md) · [DDL completo](changes/CHG-30-modelo.sql). **Aprovado explicitamente pelo usuário antes do código.** Uma aplicação FastAPI/porta/SQLite, DTOs, operações diretas, persistência e transporte/trace enxutos; nenhum serviço por tabela ou dupla rota interna/pública para a mesma operação. Empréstimos/cartões existentes são consultas; novas concessões e estruturas regulatórias ficam fora desta fase.
+
+Após aceite: preservar referência recuperável do código local, parar a demo, excluir apenas `runtime/simulador.db` e sidecars explicitamente conferidos, criar dez tabelas/seed e remover inicializadores/rotas/consumidores legados da execução. Não importar/restaurar o banco antigo nem apagar backups/Drive. Dinheiro em INTEGER/centavos; taxa mensal em INTEGER escalado; JSON monetário em strings de reais. Depósito/saque e as duas pontas do Pix usam transação SQLite única sem await HTTP aberto dentro dela. Ver detalhes, seed e verificações no CHG.
+
+Preservar CSS/fontes/marca/colunas/Android/inline e quatro células Colab, adaptando somente os acessos às operações previstas. Trace/histórico técnicos em memória, sem tabela de auditoria/pipeline/sessões. SQL/local não vira card de API. A proposta de Constituição está separada; o arquivo original permanece intacto. Este plano substitui os componentes anteriores incompatíveis somente após aceite.
+
 ## CHG-29 — Simplificação do notebook (aprovado)
 
 [Plano e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). Reorganizar tools/build_notebook.py e colab/simulador_banestes.ipynb, com baseline comparável, quatro células diretas, comentários curtos e opções identificadas. Usar main/requirements/check_colab_dependencies/fetch_vendor existentes; configurar banco fora do clone; criar app pela factory e iniciar Uvicorn em thread, verificando saúde e startup sem aceitar servidor estranho na porta. Manter reinício antes de atualizar código carregado, fast-forward, backup/restauração SQLite e validação de dependências. T-257…264. Sem DDL, módulos bancários ou alteração da Constituição.

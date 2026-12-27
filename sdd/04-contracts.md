@@ -1,5 +1,43 @@
 # Contratos REST e interoperabilidade
 
+## CHG-30 — Contratos propostos para a base simples
+
+**Contratos aprovados explicitamente pelo usuário antes do código.** [Escopo e BDD](changes/CHG-30-nucleo-bancario-simples.md). Inventário fechado: **14 operações de negócio + três técnicas**. Sem alias de compatibilidade para os endpoints legados que saem. Não criar CRUD de endereço/agência/tipo de conta nem rotas paralelas de contexto/efetivação. As definições anteriores deste documento ficam históricas para a fase simples após aprovação.
+
+| Método e rota | Entrada / finalidade | Saída em `dados` / sucesso |
+| --- | --- | --- |
+| GET `/api/v1/clientes` | Lista do seletor, sem filtro livre | `itens` de id/nome/status fictícios /200 |
+| GET `/api/v1/clientes/{id_cliente}` | Consulta de cadastro fictício | Dados do cliente, incluindo endereço /200 |
+| GET `/api/v1/clientes/{id_cliente}/contas` | Contas do titular, inclusive lista vazia | `itens` de contas com agência/tipo/saldo /200 |
+| POST `/api/v1/sessao/entrar` | `{id_cliente, id_conta?}`; seleção demonstrativa | `{cliente, contas, id_conta_selecionada}` (nullable) /200 |
+| GET `/api/v1/contas/{id_conta}` | Dados/saldo da conta selecionada | Conta com titular/agência/tipo/saldo/limite/status /200 |
+| GET `/api/v1/contas/{id_conta}/extrato` | `limite=50`, inteiro de 1 a 100 | `{id_conta, saldo_atual, itens}` ordenados por data/id decrescentes /200 |
+| POST `/api/v1/contas/{id_conta}/depositos` | `{valor}` | `{transacao, saldo_atual}` /201 |
+| POST `/api/v1/contas/{id_conta}/saques` | `{valor}`; saldo próprio suficiente | `{transacao, saldo_atual}` /201 |
+| GET `/api/v1/contas/{id_conta}/chaves-pix` | Chaves da conta selecionada | `itens` /200 |
+| POST `/api/v1/pix/consultas` | `{chave_pix}`; chave sintética conhecida | `{id_chave_pix, id_conta_destino, destinatario, ativa}` /200 |
+| POST `/api/v1/pix/transferencias` | `{id_conta_origem, chave_pix_destino, id_conta_destino_confirmada, valor, confirmo_destinatario:true}` | `{codigo_e2e_pix, debito, credito, saldo_origem}` /201 |
+| GET `/api/v1/clientes/{id_cliente}/cartoes` | Consulta de limites, sem compra/fatura | `itens` de cartão com últimos dígitos/limites/status /200 |
+| GET `/api/v1/clientes/{id_cliente}/emprestimos` | Contratos existentes do cliente | `itens`, com destino nullable e taxa /200 |
+| GET `/api/v1/emprestimos/{id_emprestimo}/parcelas` | Cronograma existente do titular selecionado | `{id_emprestimo, itens}` /200 |
+| GET `/api/v1/saude` | Prontidão técnica | `{status:"ok", modelo:"BASICO_1"}` /200 |
+| POST `/api/v1/demo/reset` | `{confirmar:true}`; base simples já criada | `{reiniciado:true}` /200 |
+| GET `/api/v1/observabilidade/interacoes/{interacao_id}/chamadas` | `apos_cursor=0`; polling técnico em memória | `{itens, proximo_cursor, finalizada}` /200 |
+
+IDs de cadastro são inteiros positivos; interação/correlação/chamada usam UUID técnicos em memória. `X-Cliente-ID` identifica o cliente selecionado para consultas/operações e deve corresponder ao titular; entrada estabelece o novo contexto. Isso é isolamento da demo, **não autenticação de produção**. Lista de clientes e seleção não exigem conta; cliente sem conta conserva acesso a seus produtos. Descrições bancárias são geradas pelo servidor, sem campos livres para dados pessoais.
+
+DTOs usam somente os atributos do modelo-fonte e suas referências de apresentação: dados de cliente/endereço; conta/agência/tipo; chave Pix; transação; cartão/limites; empréstimo e parcela. Não retornar CPF completo no resumo do seletor/destinatário. Nenhuma leitura calcula risco, cria concessão, muda limite ou altera o extrato.
+
+Envelope novo, igual em sucesso/erro: `{dados: objeto|null, erro: {codigo,mensagem}|null, meta:{correlation_id,call_id,parent_call_id,duracao_ms}}`. Saem os blocos obrigatórios de motor, auditoria regulatória, arquitetura Medallion e comprovantes internos. `dados.itens` contém listas; dinheiro é string decimal em reais com duas casas (`"10.00"`), taxa mensal string com quatro casas (`"0.0300"`); converter para Decimal/centavos antes de operar. Rejeitar campos extras, bool como valor, negativo/zero em movimentação, excesso de casas, valor não finito e limite acima de DECIMAL(15,2).
+
+Erros: 404 recurso/chave ausente ou inativa; 403 contexto de titular divergente; 409 estado bloqueado/inativo ou destino alterado desde a conferência; 422 pedido/valor inválido, confirmação ausente, origem igual ao destino ou saldo insuficiente; 503 falha de persistência/dependência sem movimento parcial; 500 erro inesperado com mensagem genérica. Rota retirada retorna 404 e método não oferecido em rota existente, 405; ambos no envelope. Recursos de entrega `/`, `/docs` e `/openapi.json` permanecem; OpenAPI 3.0.3 válido.
+
+**Encadeamentos reais:** Entrar → GET cliente → GET contas do cliente (sem segunda chamada se o cadastro impedir entrada). Confirmar Pix → POST consulta da chave (revalida destino) → gravação atômica local das duas contas/lançamentos. Identificar destinatário é outra ação do usuário e não movimenta valores. Saldo, extrato, depósito e saque não fazem uma chamada HTTP para cada tabela/função; validação final do saldo ocorre dentro da transação. Dependências de dados de apresentação não justificam endpoints artificiais.
+
+HTTP interno continua em loopback, mesma porta, com limite de tempo, correlação e parentesco. Não fazer retry automático de mutação. UI bloqueia duplo envio; o mesmo comando enviado novamente é outra operação nesta base, sem recibo/idempotência financeira durável ainda. Falha com resultado incerto orienta conferir o extrato antes de reenviar. Não criar tabela/saga genérica para antecipar esse incremento.
+
+Trace técnico é memória temporária limitada às últimas 200 interações; consulta só lê eventos reais e informa 404 quando o histórico expirou. Reinício/reset limpa memória e a UI descarta respostas do estado antigo. Request inválido/chave fora do catálogo não persiste entrada pessoal livre; mascarar campos não conhecidos na captura e indicar que houve mascaramento. Só integrações locais com dados fictícios; nenhum acesso bancário externo.
+
 ## CHG-29 — Contratos preservados na execução simples (aprovado)
 
 [RF-81/RNF-34 e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). A simplificação altera a preparação do notebook, mantendo /api/v1/saude, /, /docs, demais REST/envelopes/status, serviços em HTTP loopback8000 e SQLite existentes. Não há novo endpoint ou contrato de negócio. Sucesso de inicialização só é informado após comprovar o servidor pretendido; falhas de preparação permanecem explícitas. Link Colab atual preservado; publicação depende de SHA remoto confirmado.

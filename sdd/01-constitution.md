@@ -2,33 +2,35 @@
 
 Versão inicial 1.0 · 24/12/2026 · Proposta para aprovação.
 
-## C-01 — Propósito e proteção financeira
+## C-01 — Propósito e evolução incremental
 
-O simulador deve tornar visíveis as jornadas de transparência de dívidas, controle de ofertas e crédito no Pix associadas às Resoluções BCB 601, 602 e 603. Deve distinguir obrigações confirmadas, políticas internas demonstrativas e simplificações de protótipo. Valores de referência e interpretações dependem de validação de Compliance/Jurídico e Risco; a aplicação não declara conformidade de produção.
+O produto inicia por um núcleo bancário demonstrativo simples, com dados integralmente fictícios e modelo relacional de clientes, contas, transações, chaves Pix, cartões e empréstimos/parcelas. A fase atual oferece apenas operações básicas explicitamente aprovadas. Funções das Resoluções BCB 601, 602 e 603 serão introduzidas individualmente em incrementos futuros; sua ausência nesta fase deve ficar clara. O protótipo não declara conformidade regulatória de produção.
 
-## C-02 — Autonomia, consentimento e adequação
+## C-02 — Autonomia do cliente e independência de produtos
 
-Preferências de ofertas são granulares para sete modalidades; crédito no Pix exige escolha específica. Nenhuma opção começa marcada. Revogar é tão acessível quanto consentir. A consolidação externa exige consentimento explícito. Oferta ativa e crédito solicitado devem ter contexto de decisão identificável, com explicação amigável e evidência da política aplicada.
+O cliente é titular dos produtos. Pode possuir zero, uma ou várias contas, bem como cartão de crédito ou empréstimo sem conta corrente. A conta de destino do empréstimo é opcional. Entrada e consultas básicas não solicitam preferências de ofertas ou autorizações de fontes ainda não implementadas. Consentimentos e regras específicas serão definidos antes das respectivas funções futuras.
 
-## C-03 — Decisão explicável e prospectiva
+## C-03 — Integridade das operações básicas
 
-Nenhuma aprovação resulta apenas do rótulo de perfil. O motor deve avaliar governança, vulnerabilidade e adequação, com parâmetros versionados e persistidos. Toda nova operação deve considerar parcelas consolidadas atuais mais a nova parcela e demonstrar Antes → Depois, capacidade residual e parcela máxima segura. Clientes vulneráveis não recebem dinheiro novo na política deste protótipo. A falha de dados essenciais não autoriza concessão silenciosa.
+Valores financeiros são exatos, expressos em centavos no armazenamento e tratados com Decimal nos cálculos. Saldos e lançamentos conciliam; depósito, saque e Pix respeitam estado da conta, saldo disponível e transações atômicas. A primeira fase não utiliza cheque especial nem aprova/contrata crédito novo. Consultar limite ou dívida cadastrada não cria uma nova concessão. Motor de risco, adequação e avaliação prospectiva pertencem aos incrementos que os introduzirem.
 
 ## C-04 — Privacidade absoluta
 
 Contas, renda, reservas, saldos, destinatários e contratos são integralmente fictícios. Capturas reais e seus dados pessoais nunca podem entrar em código, banco, telas, documentação pública ou histórico Git. `material-apoio/` e `AGENTS.md` permanecem excluídos do versionamento. Apenas as cinco imagens limpas expressamente autorizadas podem integrar os ativos da aplicação.
 
-## C-05 — Evidências regulatórias e retenção fundamentada
+## C-05 — Livro-razão e histórico da demonstração
 
-Somente procedimentos com fundamento regulatório identificado produzem evidências de guarda obrigatória. Cada tipo de evidência deve identificar sua finalidade, conteúdo necessário, fundamento, prazo mínimo e marco de contagem; o prazo de cinco anos não se aplica automaticamente a chamadas HTTP, acessos ou navegação. As evidências preservam UUID, correlação, UTC, integridade SHA-256 e histórico append-only. Marcos posteriores exigidos pela norma, como a última consulta ao SCR, devem ser vinculados sem reescrever a prova original. Reiniciar ou atualizar a demonstração não apaga nem reescreve evidências. Retenção lógica no SQLite deve ser apresentada com seus limites de armazenamento e persistência, sem promessa de inviolabilidade física do Colab. Nenhuma eliminação automática decorre apenas do vencimento de uma data de referência.
+O livro-razão registra as movimentações básicas e seu saldo posterior de forma consistente. Telemetria HTTP e histórico de inspeção são instrumentos técnicos, sem serem apresentados como evidências de guarda regulatória. Retenção regulatória, seus fundamentos e respectivos controles serão definidos antes das funções futuras que a exigirem.
 
-## C-06 — Capacidade corporativa de dados
+O recomeço aprovado do CHG-30 permite excluir os registros exclusivamente fictícios do banco local de demonstração identificado nesse incremento e criar a base simples do zero, sem migração do legado. Essa exceção não autoriza apagar arquivos de outros projetos, dados reais ou backups externos. Na base simples, “Resetar Demo” restaura os dados sintéticos iniciais e limpa o histórico visual; não promete preservar o banco anterior nem simula retenção de cinco anos.
 
-O Painel de Dívidas é capacidade reutilizável por canais, risco e ofertas. Core, Open Finance e SCR simulados alimentam Bronze, normalização/deduplicação Silver e camada semântica Gold, fonte única das métricas usadas pelo app e motor. Linhagem, temporalidade, qualidade e versão devem acompanhar a informação; um contrato sobreposto não pode ser contado duas vezes.
+## C-06 — Modelo relacional simples
 
-## C-07 — Interoperabilidade e observabilidade
+A fase inicial tem as dez tabelas do novo modelo aprovado: endereços, agências, clientes, tipos_contas, contas, chaves_pix, transacoes, cartoes_credito, emprestimos e parcelas_emprestimo. Referências são garantidas por chaves estrangeiras. Tabelas e serviços adicionais serão justificados por uma função solicitada; não antecipar Data Lake, camadas Medallion, fontes externas ou estruturas de avaliação de crédito.
 
-APIs internas são versionadas em `/api/v1/*`; integrações externas simuladas, em `/external/*`. Contratos tipados e OpenAPI 3.0 devem sustentar integração entre squads sem acoplamento à interface ou às tabelas. Envelope comum contém auditoria, decisão e arquitetura de dados, inclusive em recusas. Smartphone, Raio-X e fluxograma devem mostrar o mesmo evento e correlação, identificando explicitamente as APIs externas.
+## C-07 — APIs claras e observabilidade verdadeira
+
+APIs versionadas em `/api/v1/*`, DTOs tipados e OpenAPI 3.0 descrevem as operações disponíveis. A resposta usa envelope pequeno com dados, erro e metadados; blocos regulatórios ausentes não são simulados. Endpoints chamam outros endpoints por HTTP real quando há dependência de negócio; referências relacionais não exigem uma chamada por tabela. Raio-X e Fluxo mostram requisições efetivas, respostas e relações de origem/destino, sem transformar funções locais ou SQL em endpoints fictícios.
 
 ## C-08 — Experiência e fidelidade
 

@@ -1,0 +1,117 @@
+-- DDL SDD proposto; nao aplicado ao banco da demo.
+-- Monetarios: INTEGER em centavos, mesmos nomes logicos do novo-modelo.md.
+-- Taxa mensal: INTEGER / 10000 (300 = 0.0300 = 3% a.m.).
+-- IDs INTEGER PRIMARY KEY sem AUTOINCREMENT: dez tabelas, sem sqlite_sequence.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE enderecos (
+  id_endereco INTEGER PRIMARY KEY CHECK (id_endereco > 0),
+  logradouro TEXT NOT NULL,
+  numero TEXT NOT NULL,
+  complemento TEXT,
+  bairro TEXT NOT NULL,
+  cidade TEXT NOT NULL,
+  uf TEXT NOT NULL CHECK (length(uf) = 2),
+  cep TEXT NOT NULL CHECK (length(cep) = 8),
+  criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE tipos_contas (
+  id_tipo_conta INTEGER PRIMARY KEY CHECK (id_tipo_conta > 0),
+  codigo TEXT NOT NULL UNIQUE,
+  descricao TEXT NOT NULL,
+  permite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (permite_cheque_especial IN (0,1)),
+  permite_rendimento INTEGER NOT NULL DEFAULT 0 CHECK (permite_rendimento IN (0,1))
+);
+CREATE TABLE agencias (
+  id_agencia INTEGER PRIMARY KEY CHECK (id_agencia > 0),
+  id_endereco INTEGER NOT NULL REFERENCES enderecos(id_endereco),
+  numero_agencia TEXT NOT NULL UNIQUE,
+  nome_agencia TEXT NOT NULL,
+  status_agencia TEXT NOT NULL CHECK (status_agencia IN ('ATIVA','INATIVA')),
+  criada_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE clientes (
+  id_cliente INTEGER PRIMARY KEY CHECK (id_cliente > 0),
+  id_endereco INTEGER NOT NULL REFERENCES enderecos(id_endereco),
+  nome_completo TEXT NOT NULL,
+  cpf TEXT NOT NULL UNIQUE CHECK (length(cpf) = 11),
+  email TEXT NOT NULL UNIQUE,
+  telefone TEXT,
+  data_nascimento TEXT NOT NULL,
+  status_cadastro TEXT NOT NULL CHECK (status_cadastro IN ('ATIVO','BLOQUEADO','INATIVO')),
+  criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE contas (
+  id_conta INTEGER PRIMARY KEY CHECK (id_conta > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  id_agencia INTEGER NOT NULL REFERENCES agencias(id_agencia),
+  id_tipo_conta INTEGER NOT NULL REFERENCES tipos_contas(id_tipo_conta),
+  numero_conta TEXT NOT NULL UNIQUE,
+  saldo_atual INTEGER NOT NULL DEFAULT 0 CHECK (typeof(saldo_atual)='integer' AND saldo_atual BETWEEN 0 AND 999999999999999),
+  limite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (typeof(limite_cheque_especial)='integer' AND limite_cheque_especial BETWEEN 0 AND 999999999999999),
+  status_conta TEXT NOT NULL CHECK (status_conta IN ('ATIVA','ENCERRADA','BLOQUEADA')),
+  aberta_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE chaves_pix (
+  id_chave_pix INTEGER PRIMARY KEY CHECK (id_chave_pix > 0),
+  id_conta INTEGER NOT NULL REFERENCES contas(id_conta),
+  tipo_chave TEXT NOT NULL CHECK (tipo_chave IN ('CPF','EMAIL','TELEFONE','ALEATORIA')),
+  valor_chave TEXT NOT NULL UNIQUE,
+  ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0,1)),
+  criada_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE transacoes (
+  id_transacao INTEGER PRIMARY KEY CHECK (id_transacao > 0),
+  id_conta INTEGER NOT NULL REFERENCES contas(id_conta),
+  tipo_operacao TEXT NOT NULL CHECK (tipo_operacao IN ('PIX_ENVIADO','PIX_RECEBIDO','DEPOSITO','SAQUE','EMPRESTIMO_CREDITO','PAGAMENTO_PARCELA')),
+  natureza TEXT NOT NULL CHECK (natureza IN ('CREDITO','DEBITO')),
+  valor INTEGER NOT NULL CHECK (typeof(valor)='integer' AND valor BETWEEN 1 AND 999999999999999),
+  saldo_apos_operacao INTEGER NOT NULL CHECK (typeof(saldo_apos_operacao)='integer' AND saldo_apos_operacao BETWEEN 0 AND 999999999999999),
+  codigo_e2e_pix TEXT,
+  chave_pix_contraparte TEXT,
+  descricao TEXT,
+  status_transacao TEXT NOT NULL CHECK (status_transacao IN ('PENDENTE','CONCLUIDA','ESTORNADA','FALHOU')),
+  ocorrida_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE cartoes_credito (
+  id_cartao INTEGER PRIMARY KEY CHECK (id_cartao > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  ultimos_digitos TEXT NOT NULL CHECK (length(ultimos_digitos) = 4),
+  bandeira TEXT NOT NULL CHECK (bandeira IN ('VISA','MASTERCARD','ELO')),
+  limite_total INTEGER NOT NULL CHECK (typeof(limite_total)='integer' AND limite_total BETWEEN 0 AND 999999999999999),
+  limite_disponivel INTEGER NOT NULL CHECK (typeof(limite_disponivel)='integer' AND limite_disponivel BETWEEN 0 AND limite_total),
+  status_cartao TEXT NOT NULL CHECK (status_cartao IN ('ATIVO','BLOQUEADO','CANCELADO')),
+  emitido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE emprestimos (
+  id_emprestimo INTEGER PRIMARY KEY CHECK (id_emprestimo > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  id_conta_destino INTEGER REFERENCES contas(id_conta),
+  valor_solicitado INTEGER NOT NULL CHECK (typeof(valor_solicitado)='integer' AND valor_solicitado BETWEEN 1 AND 999999999999999),
+  valor_liberado INTEGER NOT NULL CHECK (typeof(valor_liberado)='integer' AND valor_liberado BETWEEN 0 AND 999999999999999),
+  taxa_juros_mensal INTEGER NOT NULL CHECK (typeof(taxa_juros_mensal)='integer' AND taxa_juros_mensal BETWEEN 0 AND 999999),
+  quantidade_parcelas INTEGER NOT NULL CHECK (quantidade_parcelas > 0),
+  valor_parcela INTEGER NOT NULL CHECK (typeof(valor_parcela)='integer' AND valor_parcela BETWEEN 1 AND 999999999999999),
+  status_emprestimo TEXT NOT NULL CHECK (status_emprestimo IN ('SOLICITADO','APROVADO','QUITADO','INADIMPLENTE')),
+  contratado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE parcelas_emprestimo (
+  id_parcela INTEGER PRIMARY KEY CHECK (id_parcela > 0),
+  id_emprestimo INTEGER NOT NULL REFERENCES emprestimos(id_emprestimo),
+  numero_parcela INTEGER NOT NULL CHECK (numero_parcela > 0),
+  data_vencimento TEXT NOT NULL,
+  valor_principal INTEGER NOT NULL CHECK (typeof(valor_principal)='integer' AND valor_principal BETWEEN 0 AND 999999999999999),
+  valor_juros INTEGER NOT NULL CHECK (typeof(valor_juros)='integer' AND valor_juros BETWEEN 0 AND 999999999999999),
+  valor_total INTEGER NOT NULL CHECK (typeof(valor_total)='integer' AND valor_total BETWEEN 1 AND 999999999999999 AND valor_total=valor_principal+valor_juros),
+  valor_pago INTEGER NOT NULL DEFAULT 0 CHECK (typeof(valor_pago)='integer' AND valor_pago BETWEEN 0 AND valor_total),
+  pago_em TEXT,
+  status_parcela TEXT NOT NULL CHECK (status_parcela IN ('PENDENTE','PAGA','ATRASADA')),
+  UNIQUE (id_emprestimo,numero_parcela)
+);
+CREATE INDEX idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
+CREATE INDEX idx_pix_e2e ON transacoes(codigo_e2e_pix);
+CREATE INDEX idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
+CREATE INDEX idx_contas_cliente ON contas(id_cliente);
+CREATE INDEX idx_cartoes_cliente ON cartoes_credito(id_cliente);
+CREATE INDEX idx_emprestimos_cliente ON emprestimos(id_cliente);
+PRAGMA user_version = 1;

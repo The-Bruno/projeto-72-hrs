@@ -1,5 +1,11 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-30 — Proposta de recomeço simples, para revisão
+
+[Escopo e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md) · [DDL de dez tabelas](changes/CHG-30-modelo.sql) · [ajustes constitucionais propostos](changes/CHG-30-constituicao-proposta.md). O usuário pediu substituir banco/endpoints pelo novo modelo e evoluir uma função por vez. Este pacote apenas documenta a primeira entrega: entrada/contas, saldo/extrato, depósito/saque/Pix com saldo e consulta de cartões/empréstimos existentes. Novas contratações e funções BCB ficam para próximos incrementos.
+
+**Pacote aprovado explicitamente, incluindo exclusão delimitada e ajustes constitucionais.** A Constituição original está intacta. O aceite inclui o alvo local de reconstrução, a lista fechada de rotas e os seis textos constitucionais propostos. [Contratos](04-contracts.md#chg-30--contratos-propostos-para-a-base-simples); tarefas T-265…T-274. Abaixo permanece o histórico das versões anteriores; não é o backlog da nova base.
+
 ## CHG-29 — Colab em quatro células simples (aprovado)
 
 [Plano e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). **Aprovado por “Aprovo”, em27/12/2026 antes do código.** RF-81/RNF-34: baixar/preparar → configurar SQLite → iniciar/verificar FastAPI → abrir interface. Implementação mantém banco/atualização/dependências e opcionais Drive/túnel/testes. Quatro células:59→42 linhas, com etapas principais explícitas e auxiliares dedicados ao backup/prontidão. [Validação e publicação](../validation/chg29.md).
