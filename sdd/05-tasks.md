@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
+
+[Proposta, impacto e cinco critérios de aceite](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · RF-99, RF-100 e RNF-45.
+
+- [x] T-306 · Inspecionar `http.py`, `main.py`, `app.js` e `style.css`; criar `CHG-37` e sincronizar documentos-base SDD.
+- [x] T-307 · Obter aprovação explícita do usuário para `CHG-37`.
+- [x] T-308 · Implementar `GET /external/caixa/v1/fgts/{id_cliente}`, encadeamento loopback em `/fgts` e `meta.origem_api`/`entidade_externa` em `app/http.py`, `app/models.py` e `app/main.py`.
+- [x] T-309 · Aplicar borda diferenciada e tag `↗ EXTERNO · Caixa` nos cards do Fluxo (`app.js`, `style.css`) e atualizar `README.md`/`app/README.md`.
+- [x] T-310 · Adicionar testes BDD, rodar `pytest` completo (35 aprovados), registrar `validation/chg37.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 35 testes locais](../validation/chg37.md).
+
 ## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
 
 [Proposta, DDL e cinco critérios de aceite](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · RF-96, RF-97, RF-98 e RNF-44.

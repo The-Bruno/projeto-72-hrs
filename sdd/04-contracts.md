@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-37 — Rota externa simulada da Caixa (FGTS) e `meta.origem_api` (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Acrescentada `GET /external/caixa/v1/fgts/{id_cliente}` (**18 operações** no OpenAPI 3.0.3), chamada via HTTP loopback por `GET /api/v1/clientes/{id_cliente}/fgts`, com os campos técnicos `origem_api` (`INTERNA` ou `EXTERNA_*`) e `entidade_externa` (`"Caixa"`, `"Bacen"`, etc., quando externa) em `meta`.
+
 ## CHG-36 — Consultas de dados profissionais e saldo FGTS (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Acrescentadas `GET /api/v1/clientes/{id_cliente}/dados-profissionais` e `GET /api/v1/clientes/{id_cliente}/fgts` (**17 operações**: 14 de negócio + 3 técnicas) e incluídos `dados_profissionais` e `saldo_fgts` (`nullable`) em `GET /api/v1/clientes/{id_cliente}`. Valores monetários em string decimal de reais com duas casas; isolamento por `X-Cliente-ID` (`403`).

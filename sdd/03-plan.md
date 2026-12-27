@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
+
+[Plano e cinco BDD](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Implementado na branch isolada: `GET /external/caixa/v1/fgts/{id_cliente}` em `app/main.py` chamado por `/fgts` via `LocalHTTP`; captura de `/external/*` e `meta.origem_api`/`entidade_externa` em `app/http.py` e `app/models.py`; destaque `.flow-block.is-external` e `.flow-external-tag` no Fluxo (`app.js`, `style.css`). 35 testes aprovados localmente.
+
 ## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
 
 [Plano, DDL e cinco BDD](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Implementado na branch isolada: `dados_profissionais` e `saldos_fgts` em `app/schema.sql` (`IF NOT EXISTS`), seed/reset em `app/database.py`, rotas `GET /api/v1/clientes/{id_cliente}/dados-profissionais` e `GET /api/v1/clientes/{id_cliente}/fgts` (além de enriquecimento de `GET /api/v1/clientes/{id_cliente}`) e tela **Meu perfil** em `app/static/js/app.js`. 34 testes aprovados localmente.

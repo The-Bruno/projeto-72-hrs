@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-37 — Endpoint externo simulado da Caixa (FGTS) e destaque no Fluxo (aprovado e implementado localmente)
+
+[Requisitos, impacto e cinco BDD](changes/CHG-37-endpoint-externo-fgts-e-destaque-fluxo.md) · [Validação](../validation/chg37.md). Aprovado explicitamente antes do código. `GET /api/v1/clientes/{id_cliente}/fgts` encadeado para `GET /external/caixa/v1/fgts/{id_cliente}` via HTTP loopback (`17` → `18` rotas), `meta.origem_api`/`entidade_externa` no trace/envelope e destaque visual reutilizável no Fluxo em tempo real (borda diferenciada + tag `↗ EXTERNO · Caixa`, pronto para futuras APIs `Bacen` como Open Finance/SCR). 35 testes aprovados localmente.
+
 ## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
 
 [Requisitos, DDL e cinco BDD](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Aprovado explicitamente antes do código. Adicionadas `dados_profissionais` (`CLT_PRIVADO`, `CLT_PUBLICO`, `SERVIDOR_ESTATUTARIO`, `APOSENTADO_INSS`, `AUTONOMO` e salário mensal em centavos) e `saldos_fgts` (opcional por cliente), duas rotas REST de consulta (`15` → `17` rotas) e a tela somente leitura **Meu perfil**. 34 testes aprovados localmente; Constituição preservada e sem antecipação de modalidades de crédito.
