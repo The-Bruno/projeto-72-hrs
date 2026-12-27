@@ -108,6 +108,24 @@ CREATE TABLE IF NOT EXISTS parcelas_emprestimo (
   status_parcela TEXT NOT NULL CHECK (status_parcela IN ('PENDENTE','PAGA','ATRASADA')),
   UNIQUE (id_emprestimo,numero_parcela)
 );
+CREATE TABLE IF NOT EXISTS dados_profissionais (
+  id_dado_profissional INTEGER PRIMARY KEY CHECK (id_dado_profissional > 0),
+  id_cliente INTEGER NOT NULL UNIQUE REFERENCES clientes(id_cliente),
+  tipo_vinculo TEXT NOT NULL CHECK (tipo_vinculo IN ('CLT_PRIVADO','CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS','AUTONOMO')),
+  empresa_orgao TEXT NOT NULL,
+  cargo_ocupacao TEXT NOT NULL,
+  salario_mensal INTEGER NOT NULL CHECK (typeof(salario_mensal)='integer' AND salario_mensal BETWEEN 1 AND 999999999999999),
+  data_admissao TEXT,
+  atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS saldos_fgts (
+  id_saldo_fgts INTEGER PRIMARY KEY CHECK (id_saldo_fgts > 0),
+  id_cliente INTEGER NOT NULL UNIQUE REFERENCES clientes(id_cliente),
+  saldo_total INTEGER NOT NULL CHECK (typeof(saldo_total)='integer' AND saldo_total BETWEEN 0 AND 999999999999999),
+  saldo_disponivel INTEGER NOT NULL CHECK (typeof(saldo_disponivel)='integer' AND saldo_disponivel BETWEEN 0 AND saldo_total),
+  saque_aniversario_ativo INTEGER NOT NULL DEFAULT 0 CHECK (saque_aniversario_ativo IN (0,1)),
+  atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);

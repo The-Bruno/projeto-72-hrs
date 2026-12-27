@@ -7,6 +7,7 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
+ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts'}
 
 
 def stamp():
@@ -82,6 +83,22 @@ class Database:
             db.execute("INSERT INTO clientes VALUES(?,1,?,?,?,NULL,?,'ATIVO',?)",
                        (i,name,f'{i:011}',f'cliente{i}@example.invalid','2000-01-01',opened))
 
+        db.executemany(
+            "INSERT INTO dados_profissionais VALUES(?,?,?,?,?,?,?,?)",
+            [
+                (1, 1, 'CLT_PRIVADO', 'Transportadora Horizonte Demo Ltda', 'Analista de Logística', 400_000, '2022-03-10', opened),
+                (2, 2, 'CLT_PUBLICO', 'Banestes Demo S.A.', 'Analista Bancária', 600_000, '2019-08-01', opened),
+                (3, 3, 'SERVIDOR_ESTATUTARIO', 'Secretaria Estadual Demo', 'Auditor Fiscal Demo', 800_000, '2016-05-15', opened),
+            ],
+        )
+        db.executemany(
+            "INSERT INTO saldos_fgts VALUES(?,?,?,?,?,?)",
+            [
+                (1, 1, 450_000, 450_000, 1, opened),
+                (2, 2, 1_800_000, 1_800_000, 1, opened),
+            ],
+        )
+
         # O saldo parte do depósito e evolui pelos mesmos lançamentos do extrato.
         for account, client, kind, opening in [
             (1, 1, 1, 70_000), (2, 1, 2, 50_000),
@@ -128,7 +145,7 @@ class Database:
 
     def reset(self):
         with self.transaction() as db:
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','clientes','agencias','tipos_contas','enderecos']:
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos']:
                 db.execute(f'DELETE FROM {table}')
             self.seed(db)
 
