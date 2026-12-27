@@ -209,3 +209,18 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .modality-row .modality-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-weight:500}
 .modality-row .modality-reason{font-size:10px;color:#728398;line-height:1.35}
 .modality-row.is-disabled{opacity:.5;cursor:not-allowed;color:#6b7c93}
+/* CHG-42: data discreta na barra superior, consentimento seletivo 602/603 e forma de pagamento Pix. */
+.status-clock{display:inline-flex;align-items:baseline;gap:5px}
+.status-date{font-size:10px;opacity:.78;font-weight:500}
+.offer-group{margin:10px 0;padding:10px;border:1px solid #dde6f5;border-radius:10px;background:#f8fbff}
+.offer-group h3{margin:0 0 6px;font-size:12px;color:#0e3375}
+.offer-group.is-pix{border-color:#b7d9ff;background:#eef6ff}
+.offer-check{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:12px;line-height:1.35;color:#1e3561;cursor:pointer}
+.offer-check input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.offer-check small{display:block;font-size:10px;color:#52637d}
+.pay-options{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.pay-option{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid #d5e0f2;border-radius:10px;background:#fff;cursor:pointer}
+.pay-option:has(input:checked){border-color:var(--blue);background:#f0f6ff}
+.pay-option input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.pay-option strong{display:block;font-size:12px;color:#0e3375}
+.pay-option small{display:block;font-size:11px;color:#52637d;margin-top:2px}

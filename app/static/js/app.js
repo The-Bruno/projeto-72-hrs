@@ -18,9 +18,22 @@ const externalTerms={
  RECEITA_IRPF:{entidade:'Receita Federal',titulo:'Autorizar consulta à Receita Federal',versao:'TERMO_RECEITA_IRPF_V1',finalidade:'Autorizo o Banestes a consultar a situação e o valor da minha restituição de Imposto de Renda junto à Receita Federal para avaliar elegibilidade à Antecipação de Crédito.'}
 };
 const modalityExternalService={SAQUE_FGTS:'CAIXA_FGTS',ANTECIPACAO_CREDITO:'RECEITA_IRPF'};
+const offerCatalog=[
+ {tipo_oferta:'CONSIGNADO',nome:'Consignado',norma_referencia:'BCB_602'},
+ {tipo_oferta:'EMPRESTIMO_CLT',nome:'Empréstimo CLT',norma_referencia:'BCB_602'},
+ {tipo_oferta:'CREDITO_PESSOAL',nome:'Crédito Pessoal',norma_referencia:'BCB_602'},
+ {tipo_oferta:'ANTECIPACAO_CREDITO',nome:'Antecipação de Crédito',norma_referencia:'BCB_602'},
+ {tipo_oferta:'CREDITO_IMOBILIARIO',nome:'Crédito Imobiliário',norma_referencia:'BCB_602'},
+ {tipo_oferta:'FINANCIAMENTO_VEICULOS_BENS',nome:'Financiamento de Veículos/Bens',norma_referencia:'BCB_602'},
+ {tipo_oferta:'SAQUE_FGTS',nome:'Saque FGTS',norma_referencia:'BCB_602'},
+ {tipo_oferta:'CREDITO_NO_PIX',nome:'Ofertas de crédito no Pix (Cartão de crédito)',norma_referencia:'BCB_603'}
+];
+const offerStatusLabels={AUTORIZADA:'Autorizada',RECUSADA:'Recusada',REVOGADA:'Revogada',NAO_CONFIGURADA:'Não configurada'};
 function selectClient(person){
  Object.assign(state,{client:person.id_cliente,person,account:null,accounts:[],stack:[],
-   loans:[],modalities:[],modalityDetail:null,authorizations:null,pendingConsent:null,parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
+   loans:[],modalities:[],modalityDetail:null,authorizations:null,pendingConsent:null,
+   offerConsentModal:false,offerSavedNotice:false,offerPrefs:null,pixPaymentMethod:'SALDO_CONTA',
+   parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
 const button=(action,text,css='primary',extra='')=>`<button class="${css}" data-action="${action}" ${extra}>${text}</button>`;
@@ -379,7 +392,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -477,11 +490,22 @@ function consentModalHTML(){
  const term=externalTerms[state.pendingConsent.servico];if(!term)return '';
  return `<div id="consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="consent-title"><section><header><h2 id="consent-title">${esc(term.titulo)}</h2><button type="button" data-action="cancel-consent" aria-label="Fechar">×</button></header><p>${esc(term.finalidade)}</p><p class="hint">Órgão externo: ${esc(term.entidade)} · Termo ${esc(term.versao)}. Registro auditável com data/hora UTC e retenção de 5 anos. Você pode revogar em Menu → Autorizações externas.</p><button type="button" class="primary" data-action="confirm-consent">Autorizar consulta</button><button type="button" class="secondary" data-action="cancel-consent">Agora não</button></section></div>`;
 }
+function offerConsentModalHTML(){
+ if(state.offerConsentModal){
+  const items602=offerCatalog.filter(o=>o.norma_referencia==='BCB_602').map(o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}"><span>${esc(o.nome)}</span></label>`).join('');
+  const pixOffer=offerCatalog.find(o=>o.tipo_oferta==='CREDITO_NO_PIX');
+  return `<div id="offer-consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="offer-consent-title"><section><header><h2 id="offer-consent-title">Preferências de ofertas (Res. 602 e 603)</h2><button type="button" data-action="dismiss-offer-modal" aria-label="Fechar">×</button></header><p>Caro cliente, em atendimento às Resoluções BCB nº 602 e nº 603, selecione individualmente quais ofertas deseja receber. Todas começam desmarcadas.</p><form data-form="offer-consent-popup"><div class="offer-group"><h3>Ofertas de crédito (Res. BCB nº 602)</h3>${items602}</div><div class="offer-group is-pix"><h3>Crédito na iniciação do Pix (Res. BCB nº 603)</h3><label class="offer-check"><input type="checkbox" name="offer" value="${esc(pixOffer.tipo_oferta)}"><span><strong>${esc(pixOffer.nome)}</strong><small>Exibe Cartão de crédito ao fazer Pix. Em produção aplica-se carência de 24h.</small></span></label></div><button type="submit" class="primary">Salvar preferências</button><button type="button" class="secondary" data-action="decline-all-offers">Não quero receber ofertas</button></form></section></div>`;
+ }
+ if(state.offerSavedNotice){
+  return `<div id="offer-saved-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="offer-saved-title"><section><header><h2 id="offer-saved-title">Preferências salvas</h2><button type="button" data-action="close-offer-saved" aria-label="Fechar">×</button></header><p>Suas escolhas individuais foram gravadas com registro auditável de 5 anos. Você pode alterar ou revogar qualquer opção a qualquer momento em <strong>Menu → Preferências de Ofertas</strong>.</p><button type="button" class="primary" data-action="close-offer-saved">Ir para o início</button></section></div>`;
+ }
+ return '';
+}
 function render(){
  if(state.screen!=='desktop')state.lastBanestes=state.screen;
  $('#phone').classList.toggle('dark',['login','desktop'].includes(state.screen));
- $('#screen').innerHTML=screens[state.screen]()+consentModalHTML();$('#screen').scrollTop=0;
- $('#home-menu').hidden=state.screen!=='home'||!!state.pendingConsent;queueJSONLayout();
+ $('#screen').innerHTML=screens[state.screen]()+consentModalHTML()+offerConsentModalHTML();$('#screen').scrollTop=0;
+ $('#home-menu').hidden=state.screen!=='home'||!!state.pendingConsent||!!state.offerConsentModal||!!state.offerSavedNotice;queueJSONLayout();
 }
 const screens={
  login(){return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"></div><div class="login-card"><div class="avatar">${esc(initials())}</div><div class="login-details"><strong>Olá, ${esc(state.person.nome_completo)}</strong><small>Cliente demonstrativo<br>Dados 100% fictícios</small></div><div class="login-actions">${button('enter','Entrar','')}${button('clients','Trocar','')}</div></div><div class="login-footer">${button('clients','⇄ Alterar cliente','')}</div></section>`;},
@@ -489,7 +513,21 @@ const screens={
  clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${esc(initials(p))}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
  accounts(){return page('Minhas contas',state.accounts.length?state.accounts.map(a=>`<button class="account-option" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.'));},
  home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos']];return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="Ocultar ou exibir saldo">◉</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>${a?`<button class="debt-banner" data-action="statement"><small>SEU DIA A DIA</small><strong>Seu saldo, com clareza.</strong><span>Consulte as entradas e saídas da sua conta.</span><b aria-hidden="true">↗</b></button>`:callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.')}${button('accounts','Minhas contas','secondary')}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
- menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
+ menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['preferences','Preferências de Ofertas'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
+ preferences(){
+   const data=state.offerPrefs||{itens:[],historico:[]};
+   const rowHTML=o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}" ${o.autorizada?'checked':''}><span><strong>${esc(o.nome)}</strong><small>Status: ${esc(offerStatusLabels[o.status_atual]||o.status_atual)}${o.carencia_ate?' · Carência 24h até '+new Date(o.carencia_ate).toLocaleString('pt-BR'):''}</small></span></label>`;
+   const items602=data.itens.filter(o=>o.norma_referencia==='BCB_602').map(rowHTML).join('');
+   const items603=data.itens.filter(o=>o.norma_referencia==='BCB_603').map(rowHTML).join('');
+   const histHTML=data.historico.length?data.historico.map(h=>`
+     <article class="contract-item">
+       <strong>${esc(h.nome)} · ${esc(offerStatusLabels[h.acao]||h.acao)}</strong>
+       <small>${esc(h.norma_referencia.replace('_',' '))} · ${new Date(h.ocorrido_em).toLocaleString('pt-BR')}</small>
+       ${h.carencia_ate?`<small>Carência 24h (Res. 603): ${new Date(h.carencia_ate).toLocaleString('pt-BR')}</small>`:''}
+       <small>Retenção até ${bankDate(h.retencao_ate)} · Protocolo ${esc(h.evidencia_id.slice(0,8))} · SHA-256 ${esc(h.hash_sha256.slice(0,12))}…</small>
+     </article>`).join(''):'<p>Nenhum registro de consentimento de ofertas ainda.</p>';
+   return page('Preferências de Ofertas',`<p class="hint">Escolha individualmente quais ofertas deseja receber (Res. BCB nº 602 e 603). Desmarcar uma oferta autorizada grava revogação imutável.</p><form data-form="save-preferences"><div class="offer-group"><h3>Ofertas de crédito (Res. BCB nº 602)</h3>${items602}</div><div class="offer-group is-pix"><h3>Crédito na iniciação do Pix (Res. BCB nº 603)</h3>${items603}</div><button type="submit" class="primary">Salvar alterações</button></form><hr class="divider"><h3>Histórico auditável (5 anos)</h3>${histHTML}`);
+ },
  profile(){
    const p=state.profile;
    return page('Meu perfil',`
@@ -524,7 +562,12 @@ const screens={
  },
  statement(){return page('Extrato',`<h3>${money(state.statement.saldo_atual)}</h3>${hint('Saldo atual · conta '+account().numero_conta)}${state.statement.itens.map(t=>`<article class="contract-item"><strong>${t.natureza==='CREDITO'?'+':'−'} ${money(t.valor)}</strong><small>${esc(t.descricao)}</small><small>${new Date(t.ocorrida_em).toLocaleString('pt-BR')} · Saldo ${money(t.saldo_apos_operacao)}</small></article>`).join('')}`);},
  pix(){const targets=pixCatalog.filter(k=>k.client!==state.client);return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key">${targets.map(k=>`<option value="${esc(k.key)}">${esc(k.key)}</option>`).join('')}</select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('keys','Minhas chaves Pix','secondary')}`);},
- recipient(){return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div>${hint('Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);},
+ recipient(){
+   const a=account(),card=state.query?.credito_no_pix_autorizado?state.query.cartao_credito_disponivel:null;
+   if(!card&&state.pixPaymentMethod==='CARTAO_CREDITO')state.pixPaymentMethod='SALDO_CONTA';
+   const cardOption=card?`<label class="pay-option" data-pix-credit-option="true"><input type="radio" name="pix_pay" value="CARTAO_CREDITO" ${state.pixPaymentMethod==='CARTAO_CREDITO'?'checked':''}><span><strong>Cartão de crédito (limite no Pix)</strong><small>${esc(card.bandeira)} final ${esc(card.ultimos_digitos)} · Disponível ${money(card.limite_disponivel)} · Res. 603</small></span></label>`:'';
+   return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div><h3>Forma de pagamento</h3><div class="pay-options"><label class="pay-option"><input type="radio" name="pix_pay" value="SALDO_CONTA" ${state.pixPaymentMethod!=='CARTAO_CREDITO'?'checked':''}><span><strong>Saldo da conta</strong><small>Disponível: ${money(a?.saldo_atual)}</small></span></label>${cardOption}</div>${hint(card?'Cartão de crédito exibido por autorização na Res. BCB nº 603 (em produção aplica-se carência de 24h).':'Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);
+ },
  cards(){return page('Cartões e limites',state.cards.length?state.cards.map(c=>`<article class="contract-item"><strong>${esc(c.bandeira)} · final ${esc(c.ultimos_digitos)}</strong><small>Limite total: ${money(c.limite_total)}</small><p>Disponível: <strong>${money(c.limite_disponivel)}</strong></p><small>${esc(c.status_cartao)}</small></article>`).join(''):'<p>Nenhum cartão cadastrado.</p>');},
  loans(){
    const modalities=(state.modalities||[]).map(m=>`
@@ -578,7 +621,11 @@ const actions={
  back,clients:()=>go('clients'),accounts:()=>go('accounts'),menu:()=>go('menu'),
  home:()=>{state.stack=[];go('home',false);},eye:()=>{state.hiddenBalance=!state.hiddenBalance;render();},
  banestes:()=>go(state.lastBanestes||'login',false),logout:()=>{state.stack=[];go('login',false);},
- enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.accounts=r.data.contas;state.account=r.data.id_conta_selecionada;state.stack=[];go('home',false);}},
+ enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.accounts=r.data.contas;state.account=r.data.id_conta_selecionada;state.offerConsentModal=Boolean(r.data.preferencias_ofertas_pendentes);state.offerSavedNotice=false;state.stack=[];go('home',false);}},
+ 'dismiss-offer-modal':()=>{state.offerConsentModal=false;render();},
+ 'close-offer-saved':()=>{state.offerSavedNotice=false;render();},
+ 'decline-all-offers':async()=>{const escolhas=offerCatalog.map(o=>({tipo_oferta:o.tipo_oferta,autorizada:false}));const r=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'POST',{escolhas});if(r.ok){state.offerPrefs=r.data;state.offerConsentModal=false;state.offerSavedNotice=true;render();}},
+ preferences:async()=>{const r=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`);if(r.ok){state.offerPrefs=r.data;go('preferences');}},
  profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);state.profile=p.ok?p.data:null;go('profile');},
  authorizations:async()=>{const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`);if(r.ok){state.authorizations=r.data;go('authorizations');}},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
@@ -588,7 +635,7 @@ const actions={
  'cancel-consent':()=>{state.pendingConsent=null;render();},
  'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;await openModality(pending.codigo);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
- transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const r=await api('api/v1/pix/transferencias','POST',{id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true});if(r.ok){updateBalance(r.data.saldo_origem);state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;go('success');}}finally{state.busy=false;renderBusy(false);}}
+ transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
 async function openModality(codigo){
  const r=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo/${codigo}/elegibilidade`);
@@ -599,7 +646,7 @@ async function openModality(codigo){
 }
 function renderBusy(value){$$('#screen button[type=submit],#screen [data-action=transfer]').forEach(b=>b.disabled=value);}
 function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text))throw new Error('Informe até duas casas decimais.');const [a,b='']=text.split('.');return a+'.'+b.padEnd(2,'0');}
-document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
+document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['dismiss-offer-modal','close-offer-saved'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
  else if(target.dataset.openModality)await openModality(target.dataset.openModality);
@@ -621,8 +668,21 @@ document.addEventListener('click',async event=>{const target=event.target.closes
    }finally{state.busy=false;}
  }
  }catch(error){console.error(error);toast(error.message,true);}});
+document.addEventListener('change',event=>{
+ if(event.target.name==='pix_pay'){state.pixPaymentMethod=event.target.value;}
+});
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
- if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}
+ if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;state.pixPaymentMethod='SALDO_CONTA';const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}
+ else if(form.dataset.form==='offer-consent-popup'||form.dataset.form==='save-preferences'){
+   const selected=new Set([...form.querySelectorAll('input[name="offer"]:checked')].map(el=>el.value));
+   const escolhas=offerCatalog.map(o=>({tipo_oferta:o.tipo_oferta,autorizada:selected.has(o.tipo_oferta)}));
+   const r=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'POST',{escolhas});
+   if(r.ok){
+     state.offerPrefs=r.data;
+     if(form.dataset.form==='offer-consent-popup'){state.offerConsentModal=false;state.offerSavedNotice=true;render();}
+     else{toast('Preferências atualizadas com registro auditável.',true);render();}
+   }
+ }
  }catch(error){console.error(error);toast(error.message,true);}finally{state.busy=false;renderBusy(false);}});
 $('#android-back').onclick=()=>{if(!state.busy)back();};
 $('#android-home').onclick=()=>{if(!state.busy){state.stack=[];go('desktop',false);}};

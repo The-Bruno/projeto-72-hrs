@@ -4,7 +4,7 @@ A versão anterior foi substituída pelo CHG-30 aprovado, recuperável na refer�
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| main.py | Fábrica FastAPI e 25 rotas aprovadas (incluindo autorizações externas *append-only*, Caixa FGTS, Receita Federal IRPF e elegibilidade sob demanda). |
+| main.py | Fábrica FastAPI e 27 operações aprovadas (incluindo preferências de ofertas Res. 602/603, Pix com cartão condicional, autorizações externas *append-only*, Caixa FGTS, Receita Federal IRPF e elegibilidade sob demanda). |
 | models.py | DTOs pequenos, dinheiro como string decimal em reais. |
 | operations.py | Leituras e operações bancárias diretas. |
 | database.py / schema.sql | Dez tabelas, seed, conexões e transações financeiras. |
