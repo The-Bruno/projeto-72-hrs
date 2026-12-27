@@ -44,6 +44,8 @@ class Meta(BaseModel):
     call_id: str
     parent_call_id: str | None
     duracao_ms: int
+    origem_api: str = 'INTERNA'
+    entidade_externa: str | None = None
 
 
 class Error(BaseModel):

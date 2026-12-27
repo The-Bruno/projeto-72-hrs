@@ -12,7 +12,27 @@ def identifier(value=None):
     try:return str(UUID(value))
     except (ValueError,TypeError,AttributeError):return str(uuid4())
 
+def origin_info(path):
+    if not path.startswith('/external/'):
+        return 'INTERNA', None
+    parts=[p for p in path.split('/') if p]
+    provider=parts[1].lower() if len(parts)>1 else 'externa'
+    if provider=='caixa':return 'EXTERNA_CAIXA','Caixa'
+    if provider=='open-finance':return 'EXTERNA_BACEN_OPEN_FINANCE','Bacen'
+    if provider=='scr':return 'EXTERNA_BACEN_SCR','Bacen'
+    if provider=='bacen':return 'EXTERNA_BACEN','Bacen'
+    clean=re.sub(r'[^a-z0-9]+','_',provider).strip('_').upper() or 'EXTERNA'
+    label=provider.replace('-',' ').replace('_',' ').title()
+    return f'EXTERNA_{clean}',label
+
 def service(path):
+    if path.startswith('/external/'):
+        parts=[p for p in path.split('/') if p]
+        provider=parts[1].lower() if len(parts)>1 else 'externa'
+        if provider=='caixa':return 'externa_caixa'
+        if provider=='open-finance':return 'externa_open_finance'
+        if provider=='scr':return 'externa_scr'
+        return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
     for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
@@ -39,10 +59,12 @@ class Trace:
             self.interactions[interaction]=[]
             if len(self.interactions)>200:self.interactions.popitem(last=False)
         self.sequence+=1
+        origem,entidade=origin_info(path)
         event={'formato':'HTTP_CALL_V1','interacao_id':interaction,'call_id':request.state.call,
                'correlation_id':request.state.correlation,'parent_call_id':request.state.parent,
                'servico_origem':request.headers.get('X-Servico-Origem','app'),
-               'servico_destino':service(path),'ordem_inicio':self.sequence,'cursor':self.sequence,
+               'servico_destino':service(path),'origem_api':origem,'entidade_externa':entidade,
+               'ordem_inicio':self.sequence,'cursor':self.sequence,
                'metodo':request.method,'endpoint':path,'estado':'INICIADO','status_http':None,
                'duracao_ms':None,'request':body,'response':None}
         self.interactions[interaction].append(event)
@@ -57,7 +79,9 @@ class Trace:
     def clear(self):self.interactions.clear()
 
 def response(request,data=None,status=200,error=None):
-    document={'dados':data,'erro':error,'meta':{'correlation_id':request.state.correlation,'call_id':request.state.call,'parent_call_id':request.state.parent,'duracao_ms':round((perf_counter()-request.state.started)*1000)}}
+    path=request.url.path.removeprefix(request.scope.get('root_path',''))
+    origem,entidade=origin_info(path)
+    document={'dados':data,'erro':error,'meta':{'correlation_id':request.state.correlation,'call_id':request.state.call,'parent_call_id':request.state.parent,'duracao_ms':round((perf_counter()-request.state.started)*1000),'origem_api':origem,'entidade_externa':entidade}}
     return JSONResponse(document,status_code=status,headers={'Cache-Control':'no-store','X-Call-ID':request.state.call,'X-Correlation-ID':request.state.correlation})
 
 def install_capture(app):
@@ -70,7 +94,7 @@ def install_capture(app):
         path=request.url.path.removeprefix(request.scope.get('root_path',''))
         technical=path in ('/api/v1/saude','/api/v1/demo/reset') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
-        if path.startswith('/api/v1/') and not technical:
+        if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
             known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[0-9]{1,10}',route.path),path) for route in app.routes if hasattr(route,'path'))
             raw=await request.body()
             try:body=safe_body(json.loads(raw)) if raw else None

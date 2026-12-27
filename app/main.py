@@ -1,4 +1,4 @@
-"""Simulador Banestes: quatorze operações bancárias e três técnicas, em uma porta."""
+"""Simulador Banestes: quatorze operações internas, uma externa simulada e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -66,6 +66,10 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         return response(request,operations.professional_data(id_cliente))
     @app.get('/api/v1/clientes/{id_cliente}/fgts',response_model=m.Envelope,tags=['Clientes'])
     async def fgts(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,await transport.call(request,'GET',f'/external/caixa/v1/fgts/{id_cliente}'))
+    @app.get('/external/caixa/v1/fgts/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_caixa_fgts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.fgts(id_cliente))
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
