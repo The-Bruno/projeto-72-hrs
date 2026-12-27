@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "versao_contrato": "1.0.0",
+    "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+    "sessao_id": "05a25404-7ad0-45d4-9bc4-b66c5f73435c",
+    "conta_id": "ACC-02",
+    "origem_api": "INTERNA",
+    "timestamp_utc": "2026-12-25T13:47:32.644939Z",
+    "duracao_ms": 52,
+    "consumidor": "MOTOR_CREDITO_RISCO",
+    "modo": "DEMONSTRACAO",
+    "simplificacoes": [
+      "DADOS_FICTICIOS",
+      "INTEGRACOES_SIMULADAS",
+      "CARENCIA_PIX_ABREVIADA"
+    ]
+  },
+  "dados": {
+    "simulacao_id": "15dbffaf-34a5-4b73-a3b1-08805da0b8e6",
+    "conta_id": "ACC-02",
+    "modalidade": "CREDITO_PESSOAL",
+    "valor_brl": 1000.0,
+    "prazo_meses": 12,
+    "taxa_mensal_pct": 3.0,
+    "parcela_brl": 100.46,
+    "parcela_pro_forma_brl": 100.51,
+    "custo_total_simulado_brl": 1205.57,
+    "total_juros_brl": 205.57,
+    "exclusoes_custo": [
+      "IOF",
+      "SEGUROS",
+      "TARIFAS"
+    ],
+    "expira_em": "2026-12-25T12:10:00.000000Z",
+    "aprovada": true,
+    "resultado": "APROVADO",
+    "motivos": [],
+    "exige_ciencia_alerta": false,
+    "cronograma": [
+      {
+        "numero": 1,
+        "vencimento": "2027-01-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 70.46,
+        "juros_brl": 30.0,
+        "saldo_apos_brl": 929.54,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2027-02-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 72.57,
+        "juros_brl": 27.89,
+        "saldo_apos_brl": 856.97,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2027-03-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 74.75,
+        "juros_brl": 25.71,
+        "saldo_apos_brl": 782.22,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2027-04-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 76.99,
+        "juros_brl": 23.47,
+        "saldo_apos_brl": 705.23,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2027-05-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 79.3,
+        "juros_brl": 21.16,
+        "saldo_apos_brl": 625.93,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2027-06-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 81.68,
+        "juros_brl": 18.78,
+        "saldo_apos_brl": 544.25,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 7,
+        "vencimento": "2027-07-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 84.13,
+        "juros_brl": 16.33,
+        "saldo_apos_brl": 460.12,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 8,
+        "vencimento": "2027-08-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 86.66,
+        "juros_brl": 13.8,
+        "saldo_apos_brl": 373.46,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 9,
+        "vencimento": "2027-09-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 89.26,
+        "juros_brl": 11.2,
+        "saldo_apos_brl": 284.2,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 10,
+        "vencimento": "2027-10-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 91.93,
+        "juros_brl": 8.53,
+        "saldo_apos_brl": 192.27,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 11,
+        "vencimento": "2027-11-25",
+        "valor_brl": 100.46,
+        "amortizacao_brl": 94.69,
+        "juros_brl": 5.77,
+        "saldo_apos_brl": 97.58,
+        "status": "A_VENCER"
+      },
+      {
+        "numero": 12,
+        "vencimento": "2027-12-25",
+        "valor_brl": 100.51,
+        "amortizacao_brl": 97.58,
+        "juros_brl": 2.93,
+        "saldo_apos_brl": 0.0,
+        "status": "A_VENCER"
+      }
+    ],
+    "antes": {
+      "renda_mensal_brl": 6000.0,
+      "parcela_mensal_consolidada_brl": 600.0,
+      "indice_comprometimento_renda_pct": 10.0,
+      "renda_livre_brl": 5400.0
+    },
+    "depois": {
+      "renda_mensal_brl": 6000.0,
+      "parcela_mensal_consolidada_brl": 700.51,
+      "indice_comprometimento_renda_pct": 11.675166666666666,
+      "renda_livre_brl": 5299.49
+    },
+    "parcela_maxima_segura": 1500.0
+  },
+  "erro": null,
+  "auditoria": {
+    "evidencia_id": "636ee613-2e56-43b7-8744-96e05ef7a53b",
+    "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+    "timestamp_utc": "2026-12-25T13:47:32.644939Z",
+    "retencao_ate": "2031-12-25T13:47:32.644939Z",
+    "politica_retencao": "BCB_5_ANOS_IMUTAVEL",
+    "hash_sha256": "00718ef4d65da2692e4c3f0bea2530ab112fe37ea5c9fd4e8173a5b3ccad92ae",
+    "registrada": true,
+    "aplicavel": true,
+    "evidencias_relacionadas": [
+      "2869c65e-fab3-4e6c-97ff-4acd239dd98d",
+      "ce247655-35ce-4bd2-8bb6-432659f8a3dd"
+    ]
+  },
+  "motor_decisao": {
+    "aplicavel": true,
+    "resultado": "APROVADO",
+    "regras_versao": "POL-DEMO-1",
+    "fit_versao": "FIT-DEMO-1",
+    "produto_versao": "PROD-1",
+    "canal": "SOLICITACAO_CLIENTE",
+    "flag_vulnerabilidade": "BAIXA",
+    "fit_produto": "ALTO_FIT",
+    "trilha_arvore": [
+      {
+        "ordem": 1,
+        "no": "N1_GOVERNANCA",
+        "nome": "Governança / Opt-in",
+        "status": "PASSOU",
+        "regra_chave": "N1_GOVERNANCA",
+        "regra_versao": "POL-DEMO-1",
+        "entrada": "SOLICITACAO_CLIENTE",
+        "limite": null,
+        "motivo": "Solicitação voluntária ou autorização vigente."
+      },
+      {
+        "ordem": 2,
+        "no": "N2_VULNERABILIDADE",
+        "nome": "Vulnerabilidade",
+        "status": "PASSOU",
+        "regra_chave": "N2_VULNERABILIDADE",
+        "regra_versao": "POL-DEMO-1",
+        "entrada": 10.0,
+        "limite": 35,
+        "motivo": "Capacidade atual avaliada com fontes consolidadas."
+      },
+      {
+        "ordem": 3,
+        "no": "N3_FIT",
+        "nome": "Adequação PF",
+        "status": "PASSOU",
+        "regra_chave": "N3_FIT",
+        "regra_versao": "POL-DEMO-1",
+        "entrada": "BOM_PAGADOR",
+        "limite": null,
+        "motivo": "Produto elegível no cenário fictício."
+      },
+      {
+        "ordem": 4,
+        "no": "PRO_FORMA",
+        "nome": "Avaliação prospectiva",
+        "status": "PASSOU",
+        "regra_chave": "parcela_maxima_segura",
+        "regra_versao": "POL-DEMO-1",
+        "entrada": 100.51,
+        "limite": 1500.0,
+        "motivo": "Antes → Depois da nova operação."
+      }
+    ],
+    "prospectiva": {
+      "aplicavel": true,
+      "antes": {
+        "renda_mensal_brl": 6000.0,
+        "parcela_mensal_consolidada_brl": 600.0,
+        "indice_comprometimento_renda_pct": 10.0,
+        "renda_livre_brl": 5400.0
+      },
+      "depois": {
+        "renda_mensal_brl": 6000.0,
+        "parcela_mensal_consolidada_brl": 700.51,
+        "indice_comprometimento_renda_pct": 11.675166666666666,
+        "renda_livre_brl": 5299.49
+      },
+      "parcela_nova_brl": 100.51,
+      "parcela_maxima_segura": 1500.0,
+      "aprovado": true,
+      "motivos": []
+    }
+  },
+  "arquitetura_dados": {
+    "aplicavel": true,
+    "capacidade": "PAINEL_DIVIDAS",
+    "execucao_id": "381c076f-bf84-4269-9c23-6226a1fa0bb5",
+    "semantica_versao": "SEM-1",
+    "revisao_dados": 1,
+    "completude": "COMPLETA",
+    "atualizado_em": "2026-12-25T13:47:32.637356Z",
+    "fontes": [
+      "CORE_BANESTES",
+      "OPEN_FINANCE",
+      "SCR_BACEN"
+    ],
+    "bronze": {
+      "registros": 3
+    },
+    "silver": {
+      "registros_historicos_e_atuais": 12,
+      "contratos_atuais_unicos": 2,
+      "duplicatas_atuais_removidas": 1
+    },
+    "gold": {
+      "registros": 1,
+      "catalogo_versao": "SEM-1"
+    },
+    "qualidade": {
+      "completa": true,
+      "conflitos": [],
+      "rejeitados": 0
+    }
+  },
+  "chamadas_externas": [
+    {
+      "evento_id": "1ee5bed4-11f4-4afa-a37a-e927c8f40047",
+      "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+      "origem_api": "EXTERNA_OPEN_FINANCE",
+      "metodo": "GET",
+      "endpoint": "/external/open-finance/v1/contas/ACC-02/contratos",
+      "status_http": 200,
+      "duracao_ms": 8,
+      "evidencia_id": "2869c65e-fab3-4e6c-97ff-4acd239dd98d"
+    },
+    {
+      "evento_id": "01105887-f8dc-4fe9-9864-f7e273a61f70",
+      "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+      "origem_api": "EXTERNA_SCR",
+      "metodo": "GET",
+      "endpoint": "/external/scr/v1/clientes/ACC-02/operacoes",
+      "status_http": 200,
+      "duracao_ms": 8,
+      "evidencia_id": "ce247655-35ce-4bd2-8bb6-432659f8a3dd"
+    }
+  ],
+  "trace": {
+    "correlation_id": "1796778d-310e-483d-a151-effb142ffc08",
+    "ultimo_cursor": 16,
+    "eventos_url": "api/v1/observabilidade/eventos?correlation_id=1796778d-310e-483d-a151-effb142ffc08"
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Simulador de App e Raio-X da API</title><style>{{CSS}}</style></head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 5h6M10 19h4"/></symbol>
+  <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M2 7h5m6 0h9M2 17h11m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+  <symbol id="icon-signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M3.5 3.5a12 12 0 0 0 0 17m17-17a12 12 0 0 1 0 17"/></symbol>
+  <symbol id="icon-target" viewBox="0 0 24 24"><path d="m12 12 9-9m-4 0h4v4M20 11a8 8 0 1 1-7-7"/><path d="M16 11a4 4 0 1 1-3-3"/></symbol>
+  <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h6"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+  <symbol id="icon-blocks" viewBox="0 0 24 24"><path d="m12 2 4 2v5l-4 2-4-2V4zm-6 11 4 2v5l-4 2-4-2v-5zm12 0 4 2v5l-4 2-4-2v-5zM12 11v3m-2 3h4M8 4l4 2 4-2M2 15l4 2 4-2m4 0 4 2 4-2"/></symbol>
+  <symbol id="icon-network" viewBox="0 0 24 24"><circle cx="12" cy="4" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m10.5 6.5-4 10m7-10 4 10M8 19h8"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+  <symbol id="icon-tool" viewBox="0 0 24 24"><path d="m14 5 4-3a6 6 0 0 0-8 7l-7 8a2.1 2.1 0 0 0 3 3l8-8a6 6 0 0 0 7-8l-4 4z"/></symbol>
+  <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></symbol>
+  <symbol id="icon-rules" viewBox="0 0 24 24"><path d="m9 3 .6-1h4.8l.6 2 2 .9 2-.5 2.4 4.2-1.4 1.5v2.2l1.4 1.5L19 18l-2-.5-2 .9-.6 2H9.6L9 18.4l-2-.9-2 .5-2.4-4.2L4 12.3v-2.2L2.6 8.6 5 4.4l2 .5L9 4z"/><path d="M7 9h3m3 0h4M7 14h6m3 0h1"/><circle cx="11.5" cy="9" r="1.5"/><circle cx="14.5" cy="14" r="1.5"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 8.6-8 11-4-2.4-8-6-8-11V5zM8 11l3 3 5-5"/></symbol>
+  <symbol id="icon-code-file" viewBox="0 0 24 24"><path d="M14 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14V7zM14 2v6h5M8 12l-3 3 3 3m6-6 3 3-3 3m-2-7-2 8"/></symbol>
+  <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 4H4v16h16v-6"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M21 3v6h-6m6 0a9 9 0 1 0 .1 6"/></symbol>
+</defs></svg>
+<main class="window">
+<header class="workspace-header">
+  <div class="brand"><img class="brand-logo" src="{{logo-app.png}}" alt="Banestes"><h1>simulador de app e raio-x da api</h1><span class="pill">Banestes App • BCB 601, 602 e 603</span></div>
+  <details class="tools"><summary><svg class="ui-icon" aria-hidden="true"><use href="#icon-tool"/></svg> Opções</summary><nav aria-label="Opções da apresentação">
+    <button id="open-history" aria-label="Abrir histórico da sessão" aria-haspopup="dialog" aria-controls="history-dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span>Histórico da sessão</span><small id="history-count">0 chamadas</small></button>
+    <button data-tool="semantic"><svg class="ui-icon" aria-hidden="true"><use href="#icon-layers"/></svg><span>Camada Semântica</span></button>
+    <button data-tool="rules"><svg class="ui-icon" aria-hidden="true"><use href="#icon-rules"/></svg><span>Regras do Motor</span></button>
+    <button data-tool="audit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-shield"/></svg><span>Auditoria 5 Anos</span></button>
+    <button data-tool="scenarios"><svg class="ui-icon" aria-hidden="true"><use href="#icon-network"/></svg><span>Fluxogramas por cenário</span></button>
+    <a href="docs" target="_blank" rel="noopener"><svg class="ui-icon" aria-hidden="true"><use href="#icon-code-file"/></svg><span>OpenAPI /docs</span><svg class="ui-icon external-link-icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+    <button data-tool="reset"><svg class="ui-icon" aria-hidden="true"><use href="#icon-reset"/></svg><span>Resetar Demo</span></button>
+  </nav></details>
+</header>
+<div class="workspace">
+  <section class="simulator" aria-label="Simulador de smartphone">
+    <h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-phone"/></svg>simulador</h2>
+    <div class="phone" id="phone"><div class="android-status" aria-hidden="true"><span id="phone-time">09:41</span><i class="camera"></i><span>▮▮ ▰ 87%</span></div><div class="screen" id="screen" aria-live="polite"></div><button id="home-menu" class="fab" data-action="menu" aria-label="Menu" hidden>☰</button><div id="offer-notice" class="offer-notice" hidden><section role="dialog" aria-modal="true" aria-labelledby="offer-notice-title" aria-describedby="offer-notice-message" tabindex="-1"><header><h2 id="offer-notice-title">Preferências de Ofertas</h2><button id="offer-notice-close" aria-label="Fechar aviso de preferências">×</button></header><p id="offer-notice-message">Em atendimento às Resoluções BCB 602 e 603, para receber ofertas de crédito é necessário autorizar, selecionando o que deseja receber.</p><button id="offer-notice-continue" class="primary">Continuar</button><button id="offer-notice-later" class="secondary">Ver depois</button></section></div><nav class="android-nav" aria-label="Navegação Android"><button id="android-back" aria-label="Voltar">◁</button><button id="android-home" aria-label="Home — Área de Trabalho">▢</button><button id="android-multi" aria-label="Multitarefa — alternar banco">|||</button></nav><div class="phone-toast" id="phone-toast" role="status"></div></div>
+    <div class="offer-controls"><p><svg class="ui-icon" aria-hidden="true"><use href="#icon-target"/></svg><strong>Disparo de ofertas simuladas</strong><small>Res. 602/603</small></p><div><button data-offer="CONSIGNADO">Consignado</button><button data-offer="EMPRESTIMO_CLT">CLT</button><button data-offer="CREDITO_PESSOAL">Pessoal</button><button data-offer="FINANCIAMENTO_VEICULOS_BENS">Veículos/Bens</button><button data-offer="SAQUE_FGTS">Saque FGTS</button></div></div>
+  </section>
+  <aside class="flow" id="flow" aria-label="Fluxo em tempo real"><div class="flow-title"><h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-signal"/></svg>fluxo em tempo real</h2></div><p>As APIs da sua interação, chamada a chamada.</p><div id="flow-blocks"></div></aside>
+  <section class="xray" aria-label="Raio-X da API">
+    <div class="xray-heading"><h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-sliders"/></svg>raio-x da api</h2><span class="origin" id="origin">API INTERNA</span></div>
+    <div class="endpoint" id="endpoint"><strong id="method">GET</strong><button id="endpoint-path" class="endpoint-doc" disabled aria-label="Ver documentação do endpoint" title="Abrir documentação e regras da operação">Aguardando uma ação no app</button><span id="http-status">—</span><small id="duration">— ms</small></div>
+    <div id="json-panels" class="json-panels">
+    <article id="request-card" class="json-card is-empty" hidden><header><svg class="ui-icon" aria-hidden="true"><use href="#icon-file"/></svg><strong>Request <span>(json enviado)</span></strong><button class="expand-json" data-expand-json="request" disabled aria-label="Ampliar Request" title="Ampliar Request"><svg class="ui-icon" aria-hidden="true"><use href="#icon-expand"/></svg></button></header><pre id="request-json" tabindex="0" aria-label="JSON enviado">{}</pre></article>
+    <article id="response-card" class="json-card response is-empty" hidden><header><svg class="ui-icon" aria-hidden="true"><use href="#icon-file"/></svg><strong>Response <span>(json retornado)</span></strong><span class="retention" id="retention">Aguardando chamada</span><button class="expand-json" data-expand-json="response" disabled aria-label="Ampliar Response" title="Ampliar Response"><svg class="ui-icon" aria-hidden="true"><use href="#icon-expand"/></svg></button></header><pre id="response-json" tabindex="0" aria-label="JSON retornado">{}</pre></article>
+    </div>
+    <p class="correlation" id="correlation">Integrações locais simuladas · nenhuma operação financeira real</p>
+  </section>
+
+</div></main>
+<dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title" aria-describedby="history-context"><header class="inspector-heading"><div><h2 id="history-title">Histórico da sessão</h2><p id="history-context"></p></div><button id="close-history" aria-label="Fechar histórico" autofocus>×</button></header><p id="history-empty">Nenhuma chamada nesta sessão.</p><ol id="history-list" aria-label="Chamadas capturadas"></ol></dialog>
+<dialog id="tool-dialog"><div class="dialog-heading"><h2 id="dialog-title"></h2><button id="close-dialog" aria-label="Fechar ferramenta">×</button></div><div id="dialog-content"></div></dialog><div class="global-toast" id="global-toast" role="status"></div>
+<dialog id="inspector-dialog" class="inspector-dialog" aria-labelledby="inspector-title"><header class="inspector-heading"><div><h2 id="inspector-title"></h2><p id="inspector-context"></p></div><button id="close-inspector" aria-label="Fechar visualização" autofocus>×</button></header><div id="inspector-content" class="inspector-content" tabindex="0"></div></dialog>
+<dialog id="scenarios-dialog" class="scenarios-dialog" aria-labelledby="scenarios-title" aria-describedby="scenarios-warning">
+  <header class="dialog-heading"><h2 id="scenarios-title">Fluxogramas por cenário</h2><button id="close-scenarios" aria-label="Fechar fluxogramas" autofocus>×</button></header>
+  <p id="scenarios-warning" class="scenario-warning">Cenário demonstrativo — resultado esperado, não uma execução desta sessão</p>
+  <div class="scenarios-layout"><aside class="scenarios-sidebar" aria-label="Seleção de cenários"><label><input type="checkbox" id="scenarios-all">Selecionar todos</label><div id="scenarios-list"></div></aside>
+    <section class="scenarios-preview" aria-label="Prévia gráfica"><div class="scenario-toolbar"><label>Modalidade <select id="scenario-product"></select></label><button id="scenario-out" aria-label="Diminuir zoom">−</button><span id="scenario-zoom">100%</span><button id="scenario-in" aria-label="Aumentar zoom">+</button><button id="scenario-fit">Ajustar</button><button id="scenario-prev" aria-label="Página anterior">‹</button><span id="scenario-page"></span><button id="scenario-next" aria-label="Próxima página">›</button></div><p id="scenario-premises"></p><div id="scenario-canvas" class="scenario-canvas" tabindex="0" aria-label="Diagrama ampliável; use as setas para deslocar"></div></section>
+  </div><footer class="scenarios-footer"><p id="scenarios-status" role="status" aria-live="polite"></p><button id="scenarios-retry" hidden>Tentar novamente</button><button id="scenarios-download" disabled>Baixar PDF paisagem</button></footer>
+</dialog>
+<script>{{CHART}}</script><script>window.DEMO_ASSETS={desktop:'{{fundo-desktop.jpg}}',login:'{{fundo-app-menina.png}}',logo:'{{logo-app.png}}',banestes:'{{logo-app-banestes.png}}',sicoob:'{{logo-sicoob.png}}'};</script><script>{{JS}}</script></body></html>

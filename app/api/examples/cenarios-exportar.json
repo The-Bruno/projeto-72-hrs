@@ -1,0 +1,9 @@
+{
+  "cenario_ids": ["SC-02", "SC-03"],
+  "modalidades": {
+    "SC-02": "CREDITO_PESSOAL",
+    "SC-03": "CONSIGNADO"
+  },
+  "formato_pagina": "A3_PAISAGEM",
+  "versao_catalogo": "CENARIOS-2"
+}
