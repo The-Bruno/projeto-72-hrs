@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado; em implementação local)
+
+[Requisitos e três BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md). Proposta Spec-First aguardando aprovação explícita antes do código. Altera o título do popup para **Preferência de Ofertas**, faz `POST /api/v1/sessao/entrar` consultar `GET /api/v1/clientes/{id}/preferencias-ofertas` via HTTP loopback real (4 blocos causais no Fluxo) e inclui `data_referencia` (`2027-07-01`) e `vigencia_resolucoes` no retorno JSON.
+
 ## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 
 [Requisitos, DDL e quatro BDD](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · [Validação](../validation/chg42.md). Aprovado explicitamente antes do código. Criada `consentimentos_ofertas` (*append-only* com retenção de 5 anos, `hash_sha256`, `carencia_ate` +24h na Res. 603 e triggers), adicionadas rotas `GET/POST /api/v1/clientes/{id_cliente}/preferencias-ofertas` (**25 caminhos / 27 operações**), cartão ativo para Mariana no seed, data discreta `01/07/2027`, popup seletivo inicial (sem aceite em lote), **Menu → Preferências de Ofertas** e opção/efetivação condicional de **Cartão de crédito no Pix** (Res. 603). 39 testes aprovados localmente.

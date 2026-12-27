@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado; em implementação local)
+
+[Proposta e três critérios de aceite](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md) · RF-115…RF-117 e RNF-51.
+
+- [x] T-336 · Especificar título **Preferência de Ofertas**, chamada HTTP `Entrada → Preferências de Ofertas` e `data_referencia`/`vigencia_resolucoes` em `CHG-43`, sincronizando documentos-base SDD.
+- [x] T-337 · Obter aprovação explícita do usuário para `CHG-43`.
+- [ ] T-338 · Atualizar `app/main.py`, `app/operations.py`, `app/static/js/app.js` e `app/static/css/style.css` (scroll fino/suave no popup).
+- [ ] T-339 · Atualizar testes BDD e Playwright, rodar `pytest` completo, registrar `validation/chg43.md`, commitar localmente e reiniciar servidor.
+
 ## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 
 [Proposta, DDL e quatro critérios de aceite](changes/CHG-42-consentimento-ofertas-602-603-e-pix-credito.md) · RF-111…RF-114 e RNF-50.
