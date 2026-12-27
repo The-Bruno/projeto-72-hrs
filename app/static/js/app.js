@@ -15,7 +15,7 @@ function loanBadge(status){
 const vinculoLabels={CLT_PRIVADO:'Empregado CLT (Privado)',CLT_PUBLICO:'Empregado Público (CLT)',SERVIDOR_ESTATUTARIO:'Servidor Público Estatutário',APOSENTADO_INSS:'Aposentado / Pensionista INSS',AUTONOMO:'Autônomo / Profissional Liberal'};
 function selectClient(person){
  Object.assign(state,{client:person.id_cliente,person,account:null,accounts:[],stack:[],
-   loans:[],modalities:[],parcels:[],cards:[],keys:[],statement:null,profile:null,fgts:null,query:null,result:null,hiddenBalance:false});
+   loans:[],modalities:[],parcels:[],cards:[],keys:[],statement:null,profile:null,fgts:null,ir:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
 const button=(action,text,css='primary',extra='')=>`<button class="${css}" data-action="${action}" ${extra}>${text}</button>`;
@@ -374,7 +374,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_open_finance:'Open Finance',externa_scr:'SCR'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -481,7 +481,8 @@ const screens={
  home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos']];return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="Ocultar ou exibir saldo">◉</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>${a?`<button class="debt-banner" data-action="statement"><small>SEU DIA A DIA</small><strong>Seu saldo, com clareza.</strong><span>Consulte as entradas e saídas da sua conta.</span><b aria-hidden="true">↗</b></button>`:callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.')}${button('accounts','Minhas contas','secondary')}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
  menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
  profile(){
-   const p=state.profile,f=state.fgts;
+   const p=state.profile,f=state.fgts,ir=state.ir;
+   const statusIR={A_RECEBER:'A receber',PAGA:'Paga',MALHA_FINA:'Malha fina'};
    return page('Meu perfil',`
      <h3>Dados profissionais</h3>
      ${p?`<article class="contract-item">
@@ -489,6 +490,7 @@ const screens={
        <small>${esc(p.empresa_orgao)}</small>
        <small>${esc(p.cargo_ocupacao)}</small>
        <p>Salário mensal: <strong>${money(p.salario_mensal)}</strong></p>
+       <small>Banco de recebimento do salário: ${esc(p.banco_recebimento_salario)}</small>
        ${p.data_admissao?`<small>Admissão em ${bankDate(p.data_admissao)}</small>`:''}
      </article>`:'<p>Dados profissionais não cadastrados.</p>'}
      <h3>Saldo FGTS</h3>
@@ -497,6 +499,13 @@ const screens={
        <small>Saldo total: ${money(f.fgts.saldo_total)}</small>
        <small>Saque-Aniversário: ${f.fgts.saque_aniversario_ativo?'Ativo':'Inativo'}</small>
      </article>`:callout('Sem conta FGTS vinculada a este perfil.')}
+     <h3>Restituição IR (Receita Federal)</h3>
+     ${ir?.possui_restituicao&&ir.restituicao?`<article class="contract-item">
+       <strong>${money(ir.restituicao.valor_restituicao)} · Exercício ${esc(ir.restituicao.ano_exercicio)}</strong>
+       <small>Banco de destino: ${esc(ir.restituicao.banco_destino_restituicao)}</small>
+       <small>Situação do lote: ${esc(statusIR[ir.restituicao.status_lote]||ir.restituicao.status_lote)}</small>
+       ${ir.restituicao.previsao_credito?`<small>Previsão de crédito em ${bankDate(ir.restituicao.previsao_credito)}</small>`:''}
+     </article>`:callout('Sem restituição de IR cadastrada para este perfil.')}
      ${hint('Informações cadastrais fictícias usadas apenas para demonstração.')}`);
  },
  statement(){return page('Extrato',`<h3>${money(state.statement.saldo_atual)}</h3>${hint('Saldo atual · conta '+account().numero_conta)}${state.statement.itens.map(t=>`<article class="contract-item"><strong>${t.natureza==='CREDITO'?'+':'−'} ${money(t.valor)}</strong><small>${esc(t.descricao)}</small><small>${new Date(t.ocorrida_em).toLocaleString('pt-BR')} · Saldo ${money(t.saldo_apos_operacao)}</small></article>`).join('')}`);},
@@ -508,7 +517,7 @@ const screens={
      <button type="button" class="menu-row modality-row${m.elegivel?'':' is-disabled'}" data-modality="${esc(m.codigo)}" ${m.elegivel?'':'disabled'}>
        <span class="modality-info">
          <span class="modality-title">${esc(m.nome)}${m.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</span>
-         ${m.motivo_indisponibilidade?`<small class="modality-reason">${esc(m.motivo_indisponibilidade)}</small>`:''}
+         ${m.motivo_indisponibilidade?`<small class="modality-reason">${esc(m.motivo_indisponibilidade)}</small>`:m.detalhes?.resumo?`<small class="modality-reason">${esc(m.detalhes.resumo)}</small>`:''}
        </span>
        <b>${m.elegivel?'›':''}</b>
      </button>`).join('');
@@ -544,7 +553,7 @@ const actions={
  home:()=>{state.stack=[];go('home',false);},eye:()=>{state.hiddenBalance=!state.hiddenBalance;render();},
  banestes:()=>go(state.lastBanestes||'login',false),logout:()=>{state.stack=[];go('login',false);},
  enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.accounts=r.data.contas;state.account=r.data.id_conta_selecionada;state.stack=[];go('home',false);}},
- profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);const f=await api(`api/v1/clientes/${state.client}/fgts`);state.profile=p.ok?p.data:null;state.fgts=f.ok?f.data:null;go('profile');},
+ profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);const f=await api(`api/v1/clientes/${state.client}/fgts`);const ir=await api(`api/v1/clientes/${state.client}/restituicao-ir`);state.profile=p.ok?p.data:null;state.fgts=f.ok?f.data:null;state.ir=ir.ok?ir.data:null;go('profile');},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
  pix:()=>{if(hasAccount())go('pix');},cards:()=>listProducts('cards'),
  loans:async()=>{const m=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo`);if(m.ok){state.modalities=m.data.itens;go('loans');}},
