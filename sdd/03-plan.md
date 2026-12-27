@@ -1,5 +1,11 @@
 # Plano técnico, visual e de dados
 
+## CHG-29 — Simplificação do notebook (aprovado)
+
+[Plano e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). Reorganizar tools/build_notebook.py e colab/simulador_banestes.ipynb, com baseline comparável, quatro células diretas, comentários curtos e opções identificadas. Usar main/requirements/check_colab_dependencies/fetch_vendor existentes; configurar banco fora do clone; criar app pela factory e iniciar Uvicorn em thread, verificando saúde e startup sem aceitar servidor estranho na porta. Manter reinício antes de atualizar código carregado, fast-forward, backup/restauração SQLite e validação de dependências. T-257…264. Sem DDL, módulos bancários ou alteração da Constituição.
+
+Aprovado por “Aprovo”, em27/12/2026 antes do código. Implementado com auxiliares configurar_banco/aguardar_servidor em tools/colab_runtime.py; configuração, factory, Uvicorn/thread e abertura permanecem visíveis no notebook. Restauração SQLite usa arquivo temporário fechado antes da troca; banco local prevalece. Prontidão exige instância Uvicorn iniciada, thread viva e saúde HTTP200, com prazo limitado. [Evidências](../validation/chg29.md).
+
 Correção CA80-01 (27/12/2026): executar `tools/check_colab_dependencies.py` na célula 1, após instalar requirements. Mostrar `pip check` global e percorrer metadados das distribuições desde requirements.txt, verificando versões/constraints, marcadores e extras das dependências ativas. Não silenciar falhas da aplicação nem alterar versões para resolver pacotes externos. Preservar servidor em thread, quatro células, SQLite e recursos inline.
 
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)

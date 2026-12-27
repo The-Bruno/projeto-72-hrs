@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-29 — Execução Colab didática (aprovado)
+
+[RF-81, RNF-34 e CA81-01…08](changes/CHG-29-colab-quatro-celulas-simples.md): quatro células curtas e numeradas para obter/preparar código, configurar SQLite, iniciar/verificar servidor e abrir a interface. **Aprovado por “Aprovo”, em27/12/2026 antes do código.** Implementado preservando dados, atualização segura, validação de dependências e opcionais Drive/túnel/testes. Quatro células:59→42 linhas, sem esconder toda a inicialização em um comando. T-257…264; sem mudança bancária. [Resultados e limites](../validation/chg29.md).
+
 Correção CA80-01 (27/12/2026): a célula 1 mostra conflitos globais do Colab, valida obrigatoriamente requisitos/constraints e dependências ativas do simulador e bloqueia incompatibilidades nessa árvore. Conflitos externos são avisos visíveis. [BDD complementar no CHG-28](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). Sem requisito funcional bancário novo.
 
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)

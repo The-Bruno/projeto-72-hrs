@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-29 — Colab em quatro células simples (aprovado)
+
+[Plano e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). **Aprovado por “Aprovo”, em27/12/2026 antes do código.** RF-81/RNF-34: baixar/preparar → configurar SQLite → iniciar/verificar FastAPI → abrir interface. Implementação mantém banco/atualização/dependências e opcionais Drive/túnel/testes. Quatro células:59→42 linhas, com etapas principais explícitas e auxiliares dedicados ao backup/prontidão. [Validação e publicação](../validation/chg29.md).
+
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
 
 [CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**

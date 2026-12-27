@@ -1,5 +1,22 @@
 # Backlog executável e rastreabilidade
 
+## CHG-29 — Colab em quatro células simples (aprovado)
+
+[Objetivo, requisitos, plano e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). RF-81/RNF-34/CA81-01…08; sem alteração de banco/REST/Constituição.
+
+- [x] T-257 — Inspecionar referência e notebook; criar CHG-29 e sincronizar documentos-base antes do código.
+- [x] T-258 — Obter aprovação explícita do CHG-29 (“Aprovo”, 27/12/2026).
+- [x] T-259 — Preservar baseline e simplificar gerador/notebook em quatro células.
+- [x] T-260 — Organizar opcionais Drive/túnel/testes e atualizar instruções.
+- [x] T-261 — Validar oito BDD e regressões de dependências/factory/SQLite/inline/HTTP.
+- [x] T-262 — Conferir redução de linhas/legibilidade e geração determinística; registrar evidências e limites.
+- [ ] T-263 — Revisar privacidade e versionar SDD separado da implementação.
+- [ ] T-264 — Publicar main, verificar SHA remoto e entregar link Colab atualizado.
+
+Aprovação explícita registrada antes do código; implementação autorizada conforme T-259…264.
+
+Implementado e validado localmente:61 testes aprovados; quatro células59→42 linhas. [Resultados e limites](../validation/chg29.md). T-263/264 pendentes por bloqueio de escrita em .git; nenhum commit/push novo desta entrega. Execução no Colab real da versão nova permanece pendente.
+
 Correção CA80-01 (27/12/2026), dentro de T-253/254: substituir o bloqueio global indiferenciado por diagnóstico visível e verificação obrigatória da árvore do simulador. Testar conflito externo, incompatibilidade direta/transitiva, ausência, constraints, marcadores/extras e sincronismo do notebook. Publicação desta correção e execução real no Colab serão informadas separadamente dos testes locais.
 
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)

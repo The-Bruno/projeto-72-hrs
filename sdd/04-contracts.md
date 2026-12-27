@@ -1,5 +1,11 @@
 # Contratos REST e interoperabilidade
 
+## CHG-29 — Contratos preservados na execução simples (aprovado)
+
+[RF-81/RNF-34 e oito BDD](changes/CHG-29-colab-quatro-celulas-simples.md). A simplificação altera a preparação do notebook, mantendo /api/v1/saude, /, /docs, demais REST/envelopes/status, serviços em HTTP loopback8000 e SQLite existentes. Não há novo endpoint ou contrato de negócio. Sucesso de inicialização só é informado após comprovar o servidor pretendido; falhas de preparação permanecem explícitas. Link Colab atual preservado; publicação depende de SHA remoto confirmado.
+
+Aprovado por “Aprovo”, em27/12/2026 antes do código. Factory e Uvicorn em thread preservados; nenhuma alteração em app/, requirements/constraints ou Constituição. [Verificação e limites](../validation/chg29.md).
+
 Correção CA80-01 (27/12/2026): validação de dependências do notebook tem diagnóstico global visível e bloqueio por incompatibilidades na árvore do simulador. Não modifica rotas, envelopes, status HTTP, contratos entre módulos ou dados persistidos. [Detalhes no CHG-28](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md).
 
 ## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
