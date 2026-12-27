@@ -1,4 +1,4 @@
-param([string]$Python = 'python')
+param([string]$Python = 'python', [switch]$SkipDependencyInstall)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 
@@ -10,11 +10,13 @@ function Invoke-Git {
 
 function Commit-Group {
     param([string]$Message,[string[]]$Paths)
-    Invoke-Git add -- @Paths
+    $existing = @($Paths | Where-Object { Test-Path -LiteralPath $_ })
+    if (-not $existing.Count) { return }
+    Invoke-Git add -- @existing
     $staged = & git diff --cached --name-only
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao revisar arquivos staged.' }
     foreach ($file in $staged) {
-        if ($file -match '(^material-apoio/|(^|/)AGENTS\.md$|\.(db|sqlite|sqlite3)(-|$)|^artifacts/|^\.runtime/)') {
+        if ($file -match '(^material-apoio/|(^|/)AGENTS\.md$|\.(db|sqlite|sqlite3)(-|$)|^artifacts/|^\.runtime/|^runtime/|^output/|^\.agents/|^\.venv/|(^|/)\.env($|\.)|\.(pem|key)$)') {
             throw "Arquivo privado/gerado no staging: $file"
         }
     }
@@ -39,24 +41,47 @@ if (-not (Test-Path -LiteralPath '.venv/Scripts/python.exe')) {
     if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel preparar o Python local.' }
 }
 $testPython = Join-Path (Get-Location) '.venv/Scripts/python.exe'
-& $testPython -m pip install -r requirements-test.txt
-if ($LASTEXITCODE -ne 0) { throw 'Dependencias nao instaladas; push interrompido.' }
+if (-not $SkipDependencyInstall) {
+    & $testPython -m pip install -r requirements-test.txt
+    if ($LASTEXITCODE -ne 0) { throw 'Dependencias nao instaladas; push interrompido.' }
+}
+& $testPython -m pip check
+if ($LASTEXITCODE -ne 0) { throw 'Dependencias inconsistentes; push interrompido.' }
 & $testPython tools/fetch_vendor.py
 if ($LASTEXITCODE -ne 0) { throw 'Chart.js indisponivel; push interrompido.' }
-& $testPython -m playwright install chromium
-if ($LASTEXITCODE -ne 0) { throw 'Chromium indisponivel; push interrompido.' }
+if (-not $SkipDependencyInstall) {
+    & $testPython -m playwright install chromium
+    if ($LASTEXITCODE -ne 0) { throw 'Chromium indisponivel; push interrompido.' }
+}
+& $testPython tools/build_notebook.py
+if ($LASTEXITCODE -ne 0) { throw 'Notebook nao gerado; push interrompido.' }
 & $testPython -m pytest -q --junitxml=artifacts/acceptance.xml
 if ($LASTEXITCODE -ne 0) { throw 'Testes falharam; push interrompido.' }
 [xml]$results = Get-Content -LiteralPath artifacts/acceptance.xml -Raw
 if ($results.SelectNodes('//testcase/skipped').Count -gt 0) { throw 'Testes pulados; push interrompido.' }
 & git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { throw 'Staging preexistente: revise antes de criar commits atomicos.' }
-Commit-Group 'docs(sdd): registre especificacao e aprovacao' @('.gitignore','sdd','especificacao-apresentacao-bcb-601-602-603.md','fundamentacao-regulatoria-e-qa-banca.md','stack-e-metodologias-apresentacao.md','matriz-evidencias-areas.csv','modelo-ata-evidencia-areas.md','mockup-app-raio-x-api.jpg')
-Commit-Group 'feat(db): persista cenarios ficticios e evidencias' @('app/__init__.py','app/finance.py','app/storage','app/audit.py')
-Commit-Group 'feat(api): consolide dividas e avalie credito' @('app/domain.py','app/core.py','app/models.py','app/main.py','app/capabilities','app/engine','requirements.txt')
-Commit-Group 'feat(ui): conecte os apps ao raio x da API' @('app/static','tools/fetch_vendor.py')
-Commit-Group 'feat(colab): prepare execucao no novo repositorio' @('colab','tools/build_notebook.py','README.md')
-Commit-Group 'test(sdd): cubra criterios e registre validacao' @('tests','pytest.ini','requirements-test.txt','.github','tools/preview_fixture.py','tools/inspect_static.cjs','tools/validate_runtime.py','tools/publish.ps1','validation')
+Invoke-Git fetch origin
+& git show-ref --verify --quiet refs/remotes/origin/main
+if ($LASTEXITCODE -eq 0) {
+    & git merge-base --is-ancestor origin/main HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'Main remoto divergiu ou avancou; integre as alteracoes antes de publicar. Nenhum push forcado sera feito.' }
+}
+# Movimentos de modulos e assets sao inseparaveis: nao fabricar commits historicos
+# nem deixar a fabrica apontando para arquivos inexistentes entre commits.
+Commit-Group 'docs(sdd): registre evolucoes aprovadas e auditoria obrigatoria' @('sdd')
+Commit-Group 'feat(api): integre servicos e evidencias regulatorias' @('app','requirements.txt','constraints.txt')
+Commit-Group 'feat(colab): atualize carga segura do simulador' @('colab','tools/build_notebook.py','tools/fetch_vendor.py')
+Commit-Group 'test(sdd): valide jornadas e preserve contratos historicos' @('tests','pytest.ini','requirements-test.txt','tools/preview_fixture.py','tools/inspect_static.cjs','tools/validate_runtime.py')
+Commit-Group 'docs(demo): registre validacao e instrucao de publicacao' @('README.md','docs','validation','tools/publish.ps1','.gitignore')
 Invoke-Git diff --check
 if (& git status --porcelain --untracked-files=no) { throw 'Arquivos rastreados mudaram durante a publicacao.' }
 Invoke-Git push -u origin main
+$localSha = & git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Nao foi possivel ler o SHA local.' }
+$remoteRef = & git ls-remote origin refs/heads/main
+if ($LASTEXITCODE -ne 0 -or -not $remoteRef -or (($remoteRef -split '\s+')[0] -ne $localSha)) {
+    throw 'Push nao confirmado pelo SHA remoto; verifique a rede e o repositorio.'
+}
+Write-Host "Publicado e confirmado: $localSha"
+Write-Host 'Colab: https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb'

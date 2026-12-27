@@ -1,0 +1,22 @@
+{
+  "baseline": 241,
+  "alterados": [
+    "app/README.md",
+    "app/templates/index.html",
+    "app/static/css/style.css",
+    "app/static/js/app.js",
+    "tests/test_browser.py",
+    "tests/test_chg06.py",
+    "tests/test_chg07.py",
+    "tests/test_chg10.py",
+    "tests/test_chg12.py",
+    "tests/test_chg13.py",
+    "tests/test_chg18.py",
+    "tests/test_chg21.py",
+    "tests/test_chg23_browser.py"
+  ],
+  "fixtures_historicas_preservadas": 35,
+  "manifesto_valido": true,
+  "backend_python_banco_notebook_dependencias_imagens_constituicao_preservados": true,
+  "privados_ignorados": true
+}

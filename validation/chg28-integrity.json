@@ -1,0 +1,11 @@
+{
+  "historical_fixtures_unchanged": 36,
+  "historical_sdd_unchanged": true,
+  "constitution_only_C05_changed": true,
+  "constitution_sha256": "987ab7f9d7ced8ce6cb6fa1220764634c4c0b1544b0412c6bdf03a4ad73b0952",
+  "notebook_clean_outputs": true,
+  "notebook_code_syntax": true,
+  "private_files_ignored_untracked": true,
+  "publication_script_excludes_output": true,
+  "created_at_utc": "2026-12-27T02:44:33.214258+00:00"
+}

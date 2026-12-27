@@ -1,0 +1,89 @@
+{
+  "execucao": "final-check",
+  "total": 16,
+  "aprovados": 16,
+  "falhas": 0,
+  "pulados": 0,
+  "resultados": [
+    {
+      "test_id": "tests.test_chg10.RestoredReadability.test_chg10_ca02_flow_and_menu_and_non_css_assets_preserved",
+      "resultado": "PASS",
+      "segundos": 2.764
+    },
+    {
+      "test_id": "tests.test_chg22_23.PixCardAcceptance.test_ca65_02_migration_preserves_old_data_and_reopen",
+      "resultado": "PASS",
+      "segundos": 0.711
+    },
+    {
+      "test_id": "tests.test_chg06.ModularArchitecture.test_chg06_ca02_entire_openapi_matches_pre_refactor_contract",
+      "resultado": "PASS",
+      "segundos": 0.834
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_01_accesses_do_not_create_proof",
+      "resultado": "PASS",
+      "segundos": 0.881
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_02_choices_are_versioned_and_conflict_is_not_a_choice",
+      "resultado": "PASS",
+      "segundos": 0.775
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_03_real_offer_refusal_and_technical_validation",
+      "resultado": "PASS",
+      "segundos": 0.665
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_04_panel_cache_and_distinct_assessments",
+      "resultado": "PASS",
+      "segundos": 1.87
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_05_scr_last_query_and_retry_preserve_original",
+      "resultado": "PASS",
+      "segundos": 0.934
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_06_balance_is_financial_without_regulatory_copy",
+      "resultado": "PASS",
+      "segundos": 0.917
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_01_metadata_and_no_synthetic_flow_cards",
+      "resultado": "PASS",
+      "segundos": 1.493
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_02_required_audit_failure_rolls_back",
+      "resultado": "PASS",
+      "segundos": 0.558
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_03_migration_preserves_historical_proof_and_markers_immutable",
+      "resultado": "PASS",
+      "segundos": 0.951
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_04_dates_hashes_and_openapi",
+      "resultado": "PASS",
+      "segundos": 1.569
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca80_01_notebook_update_guard_and_inline",
+      "resultado": "PASS",
+      "segundos": 0.365
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca80_02_publication_preconditions_and_private_exclusions",
+      "resultado": "PASS",
+      "segundos": 0.347
+    },
+    {
+      "test_id": "tests.test_chg28.AuditBrowser.test_ca79_browser_access_no_badge_choice_badge",
+      "resultado": "PASS",
+      "segundos": 2.744
+    }
+  ]
+}

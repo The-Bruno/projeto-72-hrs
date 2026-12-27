@@ -1,0 +1,71 @@
+{
+  "executados": 15,
+  "aprovados": 15,
+  "falhas": 0,
+  "erros": 0,
+  "ignorados": 0,
+  "duracao_segundos": 55.558,
+  "registros": [
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca01_initial_cards_hidden_after_bootstrap",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca02_real_get_has_response_and_no_request",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca03_post_and_error_json_remain_complete",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca04_wire_presence_distinguishes_empty_null_false_and_zero",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca05_reset_cancel_failure_success_and_late_response",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca06_history_focus_and_no_replay",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca07_real_chain_structured_fields_alignment_and_keyboard",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca08_pending_error_decision_and_identity_are_truthful",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca09_cadence_cancellation_and_reduced_motion",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca10_fonts_responsive_long_endpoints_and_safe_text",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca01_home_keeps_usable_controls_without_illustrations",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca02_menu_search_preferences_and_seven_loan_products",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca03_login_account_pix_and_local_android_navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca04_offers_persist_and_pix_works_without_notification_ui",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca05_readable_responsive_login_home_and_menu",
+      "status": "PASS"
+    }
+  ],
+  "log": "artifacts/chg23-recheck.log"
+}

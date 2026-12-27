@@ -1,0 +1,252 @@
+{
+  "date": "2026-12-26",
+  "platform": "Windows 11 / Python 3.12.14",
+  "full_suite": {
+    "tests": 174,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 649.55
+  },
+  "new_bdd": {
+    "tests": 11,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 20.768
+  },
+  "promoted_environment_bdd": {
+    "tests": 11,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 18.633
+  },
+  "environment": {
+    "python": "3.12.14",
+    "constrained_versions_match": true,
+    "pip_check_ok": true,
+    "versions": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "attrs": "26.1.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "colorama": "0.4.6",
+      "fastapi": "0.168.5",
+      "greenlet": "3.1.1",
+      "h11": "0.16.0",
+      "httpcore2": "2.18.2",
+      "httpx2": "2.18.2",
+      "idna": "3.22",
+      "iniconfig": "2.3.1",
+      "jsonschema": "4.26.0",
+      "jsonschema-path": "0.3.4",
+      "jsonschema-specifications": "2025.9.1",
+      "lazy-object-proxy": "1.13.1",
+      "openapi-schema-validator": "0.6.3",
+      "openapi-spec-validator": "0.7.2",
+      "opentelemetry-api": "1.46.2",
+      "packaging": "26.4",
+      "pathable": "0.4.4",
+      "pillow": "12.1.0",
+      "playwright": "1.49.1",
+      "pluggy": "1.7.0",
+      "pydantic": "2.10.4",
+      "pydantic-core": "2.27.2",
+      "pyee": "12.0.0",
+      "pymupdf": "1.26.7",
+      "pypdf": "6.6.0",
+      "pytest": "8.3.4",
+      "pyyaml": "6.0.5",
+      "referencing": "0.36.2",
+      "reportlab": "4.4.10",
+      "requests": "2.34.2",
+      "rfc3339-validator": "0.1.4",
+      "rpds-py": "2026.9.1",
+      "six": "1.17.0",
+      "starlette": "1.11.2",
+      "truststore": "0.10.5",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "urllib3": "2.8.1",
+      "uvicorn": "0.34.0"
+    }
+  },
+  "integrity": {
+    "changed_snapshot_files": [
+      "app/README.md",
+      "app/api/openapi.py",
+      "app/infrastructure/audit/router.py",
+      "app/infrastructure/http/runtime.py",
+      "app/infrastructure/tracing/router.py",
+      "app/modules/consentimentos/router.py",
+      "app/modules/ofertas/router.py",
+      "tests/http_server.py",
+      "tests/test_acceptance_sdd.py",
+      "tests/test_browser.py",
+      "tests/test_chg06.py",
+      "tests/test_chg12.py",
+      "tests/test_chg13.py",
+      "tests/fixtures/README.md",
+      "tools/build_notebook.py",
+      "tools/validate_runtime.py",
+      "colab/simulador_banestes.ipynb"
+    ],
+    "protected_files_identical": 27,
+    "constitution_sha256": "5c0a566f0367124c8a52fdad3168236e9b1ba9a6c2d19bfda227c602a6015a06",
+    "application_validation_wheels_verified": 46
+  },
+  "latency": {
+    "ambiente": "LOCAL_WINDOWS",
+    "python": "3.12.14",
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "amostras": 30,
+    "aquecimento": 1,
+    "transporte": "HTTP localhost + Chromium; proxy Google não incluído",
+    "p95_ms": {
+      "frontend_ms": 1148.8,
+      "backend_ms": 961
+    },
+    "erros_javascript": [],
+    "samples": [
+      {
+        "frontend_ms": 238.80000001192093,
+        "backend_ms": 177
+      },
+      {
+        "frontend_ms": 278.19999998807907,
+        "backend_ms": 217
+      },
+      {
+        "frontend_ms": 237.5,
+        "backend_ms": 178
+      },
+      {
+        "frontend_ms": 242.89999997615814,
+        "backend_ms": 188
+      },
+      {
+        "frontend_ms": 244,
+        "backend_ms": 185
+      },
+      {
+        "frontend_ms": 275.5,
+        "backend_ms": 201
+      },
+      {
+        "frontend_ms": 253.09999999403954,
+        "backend_ms": 184
+      },
+      {
+        "frontend_ms": 353.59999999403954,
+        "backend_ms": 280
+      },
+      {
+        "frontend_ms": 306.30000001192093,
+        "backend_ms": 249
+      },
+      {
+        "frontend_ms": 336.59999999403954,
+        "backend_ms": 228
+      },
+      {
+        "frontend_ms": 317.30000001192093,
+        "backend_ms": 258
+      },
+      {
+        "frontend_ms": 307.59999999403954,
+        "backend_ms": 234
+      },
+      {
+        "frontend_ms": 324.60000002384186,
+        "backend_ms": 226
+      },
+      {
+        "frontend_ms": 355.09999999403954,
+        "backend_ms": 247
+      },
+      {
+        "frontend_ms": 291.59999999403954,
+        "backend_ms": 228
+      },
+      {
+        "frontend_ms": 252.2000000178814,
+        "backend_ms": 178
+      },
+      {
+        "frontend_ms": 1148.800000011921,
+        "backend_ms": 961
+      },
+      {
+        "frontend_ms": 388,
+        "backend_ms": 277
+      },
+      {
+        "frontend_ms": 284.90000000596046,
+        "backend_ms": 201
+      },
+      {
+        "frontend_ms": 275.80000001192093,
+        "backend_ms": 197
+      },
+      {
+        "frontend_ms": 288.09999999403954,
+        "backend_ms": 225
+      },
+      {
+        "frontend_ms": 324.5,
+        "backend_ms": 248
+      },
+      {
+        "frontend_ms": 316.30000001192093,
+        "backend_ms": 226
+      },
+      {
+        "frontend_ms": 400.59999999403954,
+        "backend_ms": 269
+      },
+      {
+        "frontend_ms": 379.2000000178814,
+        "backend_ms": 267
+      },
+      {
+        "frontend_ms": 332.7999999821186,
+        "backend_ms": 260
+      },
+      {
+        "frontend_ms": 440.60000002384186,
+        "backend_ms": 276
+      },
+      {
+        "frontend_ms": 426.59999999403954,
+        "backend_ms": 279
+      },
+      {
+        "frontend_ms": 1380.5999999940395,
+        "backend_ms": 1037
+      },
+      {
+        "frontend_ms": 429.5,
+        "backend_ms": 272
+      }
+    ]
+  },
+  "openapi_version": "3.0.3",
+  "openapi_paths": 43,
+  "skill_discovered": true,
+  "project_skill_link_installed": false,
+  "real_colab_executed": false,
+  "git_published": false,
+  "complementary_review": {
+    "date": "2026-12-26",
+    "tests": 12,
+    "seconds": 19.514,
+    "warnings_as_errors": "DeprecationWarning",
+    "application_changes": false,
+    "change": "validate_spec -> validate in tests/test_chg02.py",
+    "report": "artifacts/chg17-review.xml"
+  }
+}

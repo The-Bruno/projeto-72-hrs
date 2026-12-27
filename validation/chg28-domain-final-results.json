@@ -1,0 +1,339 @@
+{
+  "execucao": "domain-final",
+  "total": 66,
+  "aprovados": 66,
+  "falhas": 0,
+  "pulados": 0,
+  "resultados": [
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_01_accesses_do_not_create_proof",
+      "resultado": "PASS",
+      "segundos": 1.633
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_02_choices_are_versioned_and_conflict_is_not_a_choice",
+      "resultado": "PASS",
+      "segundos": 0.713
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_03_real_offer_refusal_and_technical_validation",
+      "resultado": "PASS",
+      "segundos": 0.682
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_04_panel_cache_and_distinct_assessments",
+      "resultado": "PASS",
+      "segundos": 1.68
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_05_scr_last_query_and_retry_preserve_original",
+      "resultado": "PASS",
+      "segundos": 0.936
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca78_06_balance_is_financial_without_regulatory_copy",
+      "resultado": "PASS",
+      "segundos": 0.872
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_01_metadata_and_no_synthetic_flow_cards",
+      "resultado": "PASS",
+      "segundos": 1.064
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_02_required_audit_failure_rolls_back",
+      "resultado": "PASS",
+      "segundos": 0.573
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_02_technical_conflict_preserves_real_evaluation",
+      "resultado": "PASS",
+      "segundos": 1.493
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_03_migration_preserves_historical_proof_and_markers_immutable",
+      "resultado": "PASS",
+      "segundos": 0.985
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca79_04_dates_hashes_and_openapi",
+      "resultado": "PASS",
+      "segundos": 1.539
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca80_01_notebook_update_guard_and_inline",
+      "resultado": "PASS",
+      "segundos": 0.493
+    },
+    {
+      "test_id": "tests.test_chg28.EvidenciasObrigatorias.test_ca80_02_publication_preconditions_and_private_exclusions",
+      "resultado": "PASS",
+      "segundos": 0.363
+    },
+    {
+      "test_id": "tests.test_chg28.AuditBrowser.test_ca79_browser_access_no_badge_choice_badge",
+      "resultado": "PASS",
+      "segundos": 2.678
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca02_account_context_isolation",
+      "resultado": "PASS",
+      "segundos": 0.504
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca03_ca04_versions_and_invalid_extra",
+      "resultado": "PASS",
+      "segundos": 0.46
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca07_confirm_recipient_before_payment",
+      "resultado": "PASS",
+      "segundos": 0.76
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_denials_preserve_balance_and_contracts",
+      "resultado": "PASS",
+      "segundos": 0.957
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_pix_balance_idempotency_and_no_credit_without_optin",
+      "resultado": "PASS",
+      "segundos": 0.969
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_pix_credit_full_flow",
+      "resultado": "PASS",
+      "segundos": 2.551
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_reference_24_hours",
+      "resultado": "PASS",
+      "segundos": 2.154
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca09_ca14_all_products_profiles_and_revoked_optin",
+      "resultado": "PASS",
+      "segundos": 12.951
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca09_offer_notifications",
+      "resultado": "PASS",
+      "segundos": 1.331
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca10_ca11_ca12_multi_consumer_and_failure",
+      "resultado": "PASS",
+      "segundos": 1.615
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca10_ca12_ca22_revoke_unknown_consumer_and_technical_polling",
+      "resultado": "PASS",
+      "segundos": 1.603
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca16_ca17_ca18_contract_and_replay",
+      "resultado": "PASS",
+      "segundos": 1.728
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca17_ca18_pedro_alert_requires_explicit_acknowledgment",
+      "resultado": "PASS",
+      "segundos": 1.937
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca18_concurrent_contracts_recheck_margin",
+      "resultado": "PASS",
+      "segundos": 2.741
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca19_ca20_external_change_blocks_old_approval",
+      "resultado": "PASS",
+      "segundos": 1.98
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca21_audit_failure_rolls_back_business_transaction",
+      "resultado": "PASS",
+      "segundos": 2.367
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca21_ca22_ca23_real_trace_and_hash",
+      "resultado": "PASS",
+      "segundos": 1.189
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca24_reset_replay_preserves_old_audit",
+      "resultado": "PASS",
+      "segundos": 0.71
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca25_openapi_30_and_uniform_validation",
+      "resultado": "PASS",
+      "segundos": 1.207
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca26_inline_colab_notebook",
+      "resultado": "PASS",
+      "segundos": 0.475
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.GovernanceAcceptance.test_ca27_pending_evidence_is_not_approval",
+      "resultado": "PASS",
+      "segundos": 0.001
+    },
+    {
+      "test_id": "tests.test_acceptance_sdd.GovernanceAcceptance.test_ca28_traceable_criteria",
+      "resultado": "PASS",
+      "segundos": 0.001
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca01_devedor_negado_em_200_com_evidencia",
+      "resultado": "PASS",
+      "segundos": 1.251
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca02_pro_forma_fit_e_moderada",
+      "resultado": "PASS",
+      "segundos": 2.031
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca03_erros_reais_preservam_http",
+      "resultado": "PASS",
+      "segundos": 1.31
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca04_aprovacao_alerta_e_contratacao",
+      "resultado": "PASS",
+      "segundos": 3.583
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca05_efetivacoes_negadas_nao_movimentam_saldo",
+      "resultado": "PASS",
+      "segundos": 3.689
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca06_ofertas_e_pix_preservam_politicas",
+      "resultado": "PASS",
+      "segundos": 5.363
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca07_nomes_e_identidades_publicas",
+      "resultado": "PASS",
+      "segundos": 0.92
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca09_documentacao_dto_e_relogios",
+      "resultado": "PASS",
+      "segundos": 1.746
+    },
+    {
+      "test_id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca10_banco_existente_e_replay_historico",
+      "resultado": "PASS",
+      "segundos": 1.871
+    },
+    {
+      "test_id": "tests.test_chg11.ApresentacaoDecisao.test_chg11_ca08_ui_nao_confunde_200_com_aprovacao",
+      "resultado": "PASS",
+      "segundos": 5.684
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca01_tcp_fisico_entre_servicos",
+      "resultado": "PASS",
+      "segundos": 1.349
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca02_proprietarios_e_guarda_negativa",
+      "resultado": "PASS",
+      "segundos": 0.476
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca03_sem_core_e_sem_dependencias_mutaveis_cruzadas",
+      "resultado": "PASS",
+      "segundos": 0.491
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca04_inicio_pendente_e_hierarquia",
+      "resultado": "PASS",
+      "segundos": 1.787
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca05_devedor_200_negado_so_chamadas",
+      "resultado": "PASS",
+      "segundos": 1.645
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca06_cache_nao_inventa_fontes",
+      "resultado": "PASS",
+      "segundos": 1.282
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca07_autorizacao_recusada_interrompe_dependencias",
+      "resultado": "PASS",
+      "segundos": 0.696
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca08_produtos_perfis_regras_e_cronograma",
+      "resultado": "PASS",
+      "segundos": 8.225
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca09_contratacao_atomica_e_rollback_auditoria",
+      "resultado": "PASS",
+      "segundos": 3.94
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca10_pix_atomico_e_vinculo_da_consulta",
+      "resultado": "PASS",
+      "segundos": 3.711
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca11_concorrencia_sem_deadlock_ou_dupla_concessao",
+      "resultado": "PASS",
+      "segundos": 2.485
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca12_sicoob_e_origem_publica_nao_forjavel",
+      "resultado": "PASS",
+      "segundos": 2.482
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca13_falha_conexao_sem_status_ficticio",
+      "resultado": "PASS",
+      "segundos": 6.234
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca14_resposta_perdida_apos_commit_recupera_recibo",
+      "resultado": "PASS",
+      "segundos": 1.613
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca15_repeticao_endpoint_e_varias_raizes",
+      "resultado": "PASS",
+      "segundos": 0.729
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca17_contexto_destino_e_ciclos",
+      "resultado": "PASS",
+      "segundos": 0.381
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca18_dtos_openapi_e_trace_sem_credenciais",
+      "resultado": "PASS",
+      "segundos": 1.6
+    },
+    {
+      "test_id": "tests.test_chg12.ServicosHTTP.test_chg12_ca19_banco_ddl_hash_e_replay_legados",
+      "resultado": "PASS",
+      "segundos": 2.06
+    },
+    {
+      "test_id": "tests.test_chg12.FluxoHTTPBrowser.test_chg12_ca16_neutro_ferramentas_multiraizes_e_cadencia",
+      "resultado": "PASS",
+      "segundos": 2.774
+    },
+    {
+      "test_id": "tests.test_chg12.FluxoHTTPBrowser.test_chg12_ca20_proxy_inline_uma_porta_shutdown",
+      "resultado": "PASS",
+      "segundos": 3.166
+    }
+  ]
+}

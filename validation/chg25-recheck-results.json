@@ -1,0 +1,69 @@
+{
+  "comando": ".venv/Scripts/python.exe -X utf8 -m unittest tests.test_chg16 tests.test_chg17.UpdatedBrowser tests.test_chg25 -v",
+  "executados": 14,
+  "aprovados": 14,
+  "falhas": 0,
+  "erros": 0,
+  "ignorados": 0,
+  "duracao_segundos": 52.179,
+  "resultado_observado": "Ran 14 tests in 52.179s; OK; exit_code=0",
+  "registros": [
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca01_initial_bodies_hidden_by_chg19",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca02_absent_and_empty_bodies_keep_original_payload",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca03_populated_and_empty_states_switch_independently",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca04_empty_history_opens_without_http_or_flow_change",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca05_keyboard_focus_escape_and_close",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca06_history_selection_is_read_only_and_inspectable",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca07_new_calls_do_not_replace_snapshot_items_and_reset_closes",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca08_proxy_mobile_and_large_history_are_accessible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedBrowser.test_chg17_ca10_browser_proxy_flow_history_inspector_and_scenarios",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_01_menu_location_empty_and_count",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_02_snapshot_selection_no_replay_or_flow_change",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_03_focus_reopen_other_modals_and_reset",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca72_01_name_order_keyboard_and_existing_actions",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca72_02_responsive_space_fonts_proxy_and_inline",
+      "status": "PASS"
+    }
+  ],
+  "ajuste": "Esperar fechamento nativo do popup e retorno de foco antes da próxima navegação nos dois testes antigos. Nenhuma alteração adicional de aplicação."
+}

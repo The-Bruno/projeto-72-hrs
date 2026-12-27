@@ -1,0 +1,992 @@
+{
+  "data": "2026-12-26",
+  "ambiente": "Windows local; Uvicorn/TCP; Chromium; SQLite temporário",
+  "python": "3.12.14",
+  "metodo": "Descoberta integral unittest nesta execução; resultados brutos preservados.",
+  "executados": 244,
+  "aprovados": 242,
+  "falhas": 0,
+  "erros": 2,
+  "ignorados": 0,
+  "duracao_segundos": 763.319,
+  "sucesso": false,
+  "registros": [
+    {
+      "id": "tests.test_acceptance_sdd.GovernanceAcceptance.test_ca27_pending_evidence_is_not_approval",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.GovernanceAcceptance.test_ca28_traceable_criteria",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca02_account_context_isolation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca03_ca04_versions_and_invalid_extra",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca07_confirm_recipient_before_payment",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_denials_preserve_balance_and_contracts",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_pix_balance_idempotency_and_no_credit_without_optin",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_pix_credit_full_flow",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca08_reference_24_hours",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca09_ca14_all_products_profiles_and_revoked_optin",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca09_offer_notifications",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca10_ca11_ca12_multi_consumer_and_failure",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca10_ca12_ca22_revoke_unknown_consumer_and_technical_polling",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca16_ca17_ca18_contract_and_replay",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca17_ca18_pedro_alert_requires_explicit_acknowledgment",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca18_concurrent_contracts_recheck_margin",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca19_ca20_external_change_blocks_old_approval",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca21_audit_failure_rolls_back_business_transaction",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca21_ca22_ca23_real_trace_and_hash",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca24_reset_replay_preserves_old_audit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca25_openapi_30_and_uniform_validation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_acceptance_sdd.HttpAcceptance.test_ca26_inline_colab_notebook",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca01_ca02_android_login_desktop_switch",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca03_ca04_ca05_ca06_ui_preferences_home_menu",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca04_ca09_ui_offer_revocation_and_external_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca07_ca08_ui_pix_identification",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca09_ca17_ca18_ca19_ca20_ui_credit_and_external_recheck",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca13_ca22_ca23_ui_pipeline_and_flow",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_ca24_ui_tools_reset",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_chg01_ca01_ca02_local_flow_is_visible_without_fake_http",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_chg01_ca03_internal_api_flow_and_local_form_choice",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_chg01_ca04_flow_remains_visible_without_hide_controls",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_browser.BrowserAcceptance.test_visual_responsive_and_json_escaping",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca01_ca03_internal_post_rules_and_no_reexecution",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca02_templates_external_history_and_literal_priority",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca04_missing_schema_retry_and_swagger_link",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca05_request_complete_and_get_without_body",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca06_ca07_response_full_snapshot_and_last_field",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca08_focus_escape_and_restoration",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca09_responsive_inert_json_and_schema",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationBrowser.test_chg02_ca10_relative_prefix_and_no_documentary_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg02.DocumentationContract.test_chg02_all_operations_and_openapi_303_without_evidence",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg03.RedesignBrowser.test_chg03_ca01_ca02_geometry_and_header",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg03.RedesignBrowser.test_chg03_ca03_ca05_offer_buttons_and_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg03.RedesignBrowser.test_chg03_ca04_ca06_real_timeline_and_states",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg03.RedesignBrowser.test_chg03_ca07_ca08_responsive_json_and_keyboard",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg03.RedesignBrowser.test_chg03_ca09_inline_font_assets_under_proxy",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca01_ca02_ca05_panel_order_and_responsive",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca03_ca07_local_only_and_always_visible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca04_ca07_external_direct_and_history_scope",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca06_ca07_rules_and_trace_failure_without_invented_stages",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca07_pipeline_then_cache_and_blocked_nodes",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca07_suitability_alert_and_prospective_block",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca08_cadence_without_holding_business_result",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca09_ca10_fast_clicks_motion_and_focus",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca09_cancel_queue_late_response_polling_and_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg04.ContextualFlowBrowser.test_chg04_ca09_late_poll_cannot_restore_previous_interaction",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationBrowser.test_chg05_ca01_open_reload_and_no_transient_audit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationBrowser.test_chg05_ca05_manual_rules_docs_and_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationBrowser.test_chg05_ca06_late_boot_preserves_presenter_action",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationHttp.test_chg05_ca02_ca05_technical_reads_and_documentation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationHttp.test_chg05_ca03_errors_keep_technical_classification",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg05.InitializationHttp.test_chg05_ca04_domain_evidence_and_no_client_optout",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca01_factories_isolate_mutable_components",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca01_module_boundaries_and_side_effect_free_imports",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca02_entire_openapi_matches_pre_refactor_contract",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca03_ca04_reopen_preserves_existing_data_and_ddl",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca05_ca07_assets_remain_identical_and_inline",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg06.ModularArchitecture.test_chg06_ca07_vendor_installer_uses_organized_directory",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca01_initial_viewport_matrix_and_reload",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca02_proportional_phone_and_side_by_side_panels",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca03_compact_controls_are_reachable_and_operate",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca04_long_json_flow_and_expanded_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca05_visible_flow_resize_preserves_session",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca06_small_viewports_reflow_without_horizontal_scroll",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca07_prefix_proxy_keeps_inline_no_store",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg07.ViewportBrowser.test_chg07_ca08_opening_stays_technical_and_inspection_stays_complete",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg08.ToolsMenuBrowser.test_chg08_ca01_menu_order_icons_and_divider",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg08.ToolsMenuBrowser.test_chg08_ca02_existing_actions_and_reset_confirmation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg08.ToolsMenuBrowser.test_chg08_ca03_viewports_and_keyboard_reachability",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg08.ToolsMenuBrowser.test_chg08_ca04_proxy_menu_is_inline_and_opening_has_no_http",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca01_inspection_clicks_and_escape_preserve_flow",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca02_tool_queries_pagination_and_errors_preserve_flow_and_audit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca03_simulator_navigation_fields_forms_and_offers_update_flow",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca04_delayed_inspection_and_live_simulator_responses_are_isolated",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca05_history_selects_xray_snapshot_without_replay_or_flow_change",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca06_five_tools_and_no_hidden_flow_controls",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca07_reset_confirmation_clears_old_session_callbacks_to_neutral",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg09.SimulatorFlowBrowser.test_chg09_ca08_inline_prefix_layout_and_context_survive_tools",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg10.RestoredReadability.test_chg10_ca01_typography_equal_independent_legacy_reference",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg10.RestoredReadability.test_chg10_ca02_flow_and_menu_and_non_css_assets_preserved",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg10.RestoredReadability.test_chg10_ca03_page_scroll_and_full_inspection_remain_accessible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.ApresentacaoDecisao.test_chg11_ca08_ui_nao_confunde_200_com_aprovacao",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca01_devedor_negado_em_200_com_evidencia",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca02_pro_forma_fit_e_moderada",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca03_erros_reais_preservam_http",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca04_aprovacao_alerta_e_contratacao",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca05_efetivacoes_negadas_nao_movimentam_saldo",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca06_ofertas_e_pix_preservam_politicas",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca07_nomes_e_identidades_publicas",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca09_documentacao_dto_e_relogios",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg11.DecisoesEmprestimos.test_chg11_ca10_banco_existente_e_replay_historico",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.FluxoHTTPBrowser.test_chg12_ca16_neutro_ferramentas_multiraizes_e_cadencia",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.FluxoHTTPBrowser.test_chg12_ca20_proxy_inline_uma_porta_shutdown",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca01_tcp_fisico_entre_servicos",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca02_proprietarios_e_guarda_negativa",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca03_sem_core_e_sem_dependencias_mutaveis_cruzadas",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca04_inicio_pendente_e_hierarquia",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca05_devedor_200_negado_so_chamadas",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca06_cache_nao_inventa_fontes",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca07_autorizacao_recusada_interrompe_dependencias",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca08_produtos_perfis_regras_e_cronograma",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca09_contratacao_atomica_e_rollback_auditoria",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca10_pix_atomico_e_vinculo_da_consulta",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca11_concorrencia_sem_deadlock_ou_dupla_concessao",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca12_sicoob_e_origem_publica_nao_forjavel",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca13_falha_conexao_sem_status_ficticio",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca14_resposta_perdida_apos_commit_recupera_recibo",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca15_repeticao_endpoint_e_varias_raizes",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca17_contexto_destino_e_ciclos",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca18_dtos_openapi_e_trace_sem_credenciais",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg12.ServicosHTTP.test_chg12_ca19_banco_ddl_hash_e_replay_legados",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosBrowser.test_chg13_ca01_seis_opcoes_foco_e_fluxo_preservado",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosBrowser.test_chg13_ca11_prefixo_zoom_teclado_pdf_e_erro_com_retry",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca02_catalogo_sintetico_treze_cenarios_sete_modalidades",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca03_devedor_interrompe_fit_proforma_e_paridade_tcp",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca04_mesmo_motor_produtos_pedro_moderado_e_politica",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca05_sicoob_ofertas_status_e_cadeia",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca06_pix_fontes_confirmacao_atomicidade_e_paridade",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca07_invariancia_e_comprovante_educacional_recusado",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca08_pdf_vetorial_paisagem_fontes_e_paginas_completas",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca09_mesmo_modelo_pdf_previa_sem_ids_ficticios",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca10_erros_tipados_sem_auditoria_nem_pdf_parcial",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg13.CenariosHTTP.test_chg13_ca12_paridade_detecta_rota_ordem_status_e_resultado",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca01_initial_bodies_hidden_by_chg19",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca02_absent_and_empty_bodies_keep_original_payload",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca03_populated_and_empty_states_switch_independently",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca04_empty_history_opens_without_http_or_flow_change",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca05_keyboard_focus_escape_and_close",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca06_history_selection_is_read_only_and_inspectable",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca07_new_calls_do_not_replace_snapshot_items_and_reset_closes",
+      "status": "ERROR"
+    },
+    {
+      "id": "tests.test_chg16.CompactJsonHistory.test_chg16_ca08_proxy_mobile_and_large_history_are_accessible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedBrowser.test_chg17_ca10_browser_proxy_flow_history_inspector_and_scenarios",
+      "status": "ERROR"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca03_factories_isolate_and_close_resources_after_failure",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca04_included_prefixes_documentation_and_identifier_masking",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca05_query_defaults_and_constraints_preserve_the_envelope",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca06_omitted_null_invalid_json_and_money_never_commit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca07_httpx2_failures_and_financial_replay",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca08_three_profiles_and_seven_products_keep_decision_contract",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca09_openapi_303_and_only_reviewed_framework_metadata",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedHttp.test_chg17_ca11_inline_docs_notebook_and_existing_schema",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedStack.test_chg17_ca01_fixed_stack_and_no_dependency_conflicts",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg17.UpdatedStack.test_chg17_ca02_installed_skill_matches_the_selected_version",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca01_desktop_fit_and_complete_login",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca02_fonts_equal_independent_pre_change_reference",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca03_low_desktop_controls_and_offers_operate",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca04_long_real_chain_and_complete_json",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca05_empty_cards_and_history_keep_independent_state",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca06_resize_and_tools_preserve_active_interaction",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca07_responsive_breakpoints_and_zoom_equivalent_area",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg18.ResponsiveReadability.test_chg18_ca08_proxy_inline_contract_and_data_schema",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca01_initial_cards_hidden_after_bootstrap",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca02_real_get_has_response_and_no_request",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca03_post_and_error_json_remain_complete",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca04_wire_presence_distinguishes_empty_null_false_and_zero",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca05_reset_cancel_failure_success_and_late_response",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca06_history_focus_and_no_replay",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca07_real_chain_structured_fields_alignment_and_keyboard",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca08_pending_error_decision_and_identity_are_truthful",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca09_cadence_cancellation_and_reduced_motion",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg19.ConditionalBodiesFlow.test_chg19_ca10_fonts_responsive_long_endpoints_and_safe_text",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca01_home_keeps_usable_controls_without_illustrations",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca02_menu_search_preferences_and_seven_loan_products",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca03_login_account_pix_and_local_android_navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca04_offers_persist_and_pix_works_without_notification_ui",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca05_readable_responsive_login_home_and_menu",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca65_01_cnpj_catalog_and_confirmation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca65_02_migration_preserves_old_data_and_reopen",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca65_03_removed_text_and_reference_time",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca66_01_contextual_consent_and_expiry",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca66_02_concrete_causes_and_technical_failure",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca66_03_and_ca67_04_personal_loan_is_not_card",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca66_04_and_ca68_08_real_http_parentage_and_inline",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca67_01_three_distinct_instruments",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca67_02_card_independent_of_loan_and_minimum",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca67_03_card_consumes_total_no_balance_or_loan",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca67_05_total_with_interest_can_exceed_limit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_01_sicoob_revokes_old_card_approval",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_02_replay_account_and_query_exclusivity",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_03_concurrent_loan_card_capacity",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_04_definite_failure_releases_both_reserves",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_05_lost_response_restart_reconciles_once",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_06_gold_shared_and_reserve_not_double_counted",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_ca68_07_old_schema_migration_rollback_audit_and_new_session",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_card_diagram_matches_quote_and_payment_tcp",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_card_partial_confirmation_not_double_counted_in_risk",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_changed_card_policy_invalidates_quote",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_debtor_and_saver_card_prospective_risk",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_legacy_pix_fingerprint_and_replay_remain_compatible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_pending_key_conflict_and_uncertainty_preserves_reserves",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_resume_without_payment_cancels_after_revocation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_rounding_and_invoice_dates_all_card_terms",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg22_23.PixCardAcceptance.test_two_card_queries_cannot_exceed_single_limit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg23_browser.PixBrowser23.test_browser_network_loss_before_and_after_payment",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg23_browser.PixBrowser23.test_ca66_ui_refuse_then_accept_and_expired_query",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg23_browser.PixBrowser23.test_ca67_ca68_ui_three_forms_card_payment_and_parcels",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg23_browser.PixBrowser23.test_ca68_responsive_fonts_and_new_screens",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg23_browser.PixBrowser23.test_ca68_ui_pending_survives_browser_reload",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca69_01_fold_only_original_pixels_preserved",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca69_02_logo_inline_proxy_and_sizes",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_01_independent_roots_have_no_connector",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_02_nested_real_loan_chain",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_03_siblings_and_another_root",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_04_repeated_routes_error_and_decision",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_05_orphan_late_parent_and_malformed_cycles",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_06_reveal_cadence_and_clear_generation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_07_geometry_fonts_resize_scroll_and_focus",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg24.CausalFlow.test_ca70_08_tools_history_and_json_do_not_change_edges",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_01_menu_location_empty_and_count",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_02_snapshot_selection_no_replay_or_flow_change",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca71_03_focus_reopen_other_modals_and_reset",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca72_01_name_order_keyboard_and_existing_actions",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg25.OptionsHistory.test_ca72_02_responsive_space_fonts_proxy_and_inline",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca02_ca11_ca13_three_seeds_medallion_dedupe",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca03_ca04_preferences_no_preselection_versions",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca09_offer_requires_optin_not_voluntary_credit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca10_revocation_blocks_sources_and_cached_data",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca11_failed_attempt_preserves_bronze_and_invalidates_current_cache",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca11_source_failure_does_not_publish_gold",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca12_multi_consumer_same_gold_and_catalog",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca14_ca17_seven_products_times_three_profiles",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca15_boundaries_exact_and_no_gap",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca15_moderate_and_ca17_sem_fit",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca16_exact_safe_amount_and_minimum",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca16_prospective_denial_does_not_create_contract",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca17_contract_and_installments",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca18_expired_or_consumed_simulation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca19_ca20_external_debt_revalidates_old_simulation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca21_hash_triggers_and_leap_day",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca24_reset_preserves_evidence_and_history",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_ca26_consistent_backup_restoration",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_domain.DomainAcceptance.test_financial_schedule_exact_and_reproducible",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_models.ModelAcceptance.test_ca07_ca08_ca24_explicit_confirmation",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_models.ModelAcceptance.test_ca25_strict_money_and_extra_fields",
+      "status": "PASS"
+    }
+  ],
+  "log": "artifacts/chg25-suite.log"
+}

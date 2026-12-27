@@ -1,0 +1,135 @@
+{
+  "ambiente": "LOCAL_WINDOWS",
+  "python": "3.12.14",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "amostras": 30,
+  "aquecimento": 1,
+  "transporte": "HTTP localhost + Chromium; proxy Google não incluído",
+  "p95_ms": {
+    "frontend_ms": 1375.1,
+    "backend_ms": 1145
+  },
+  "erros_javascript": [],
+  "samples": [
+    {
+      "frontend_ms": 575.6000000238419,
+      "backend_ms": 437
+    },
+    {
+      "frontend_ms": 516.1999999880791,
+      "backend_ms": 392
+    },
+    {
+      "frontend_ms": 453.30000001192093,
+      "backend_ms": 359
+    },
+    {
+      "frontend_ms": 405.5,
+      "backend_ms": 315
+    },
+    {
+      "frontend_ms": 413.40000000596046,
+      "backend_ms": 325
+    },
+    {
+      "frontend_ms": 444.7000000178814,
+      "backend_ms": 342
+    },
+    {
+      "frontend_ms": 518.6999999880791,
+      "backend_ms": 441
+    },
+    {
+      "frontend_ms": 444.59999999403954,
+      "backend_ms": 342
+    },
+    {
+      "frontend_ms": 549.0999999940395,
+      "backend_ms": 432
+    },
+    {
+      "frontend_ms": 552.6000000238419,
+      "backend_ms": 445
+    },
+    {
+      "frontend_ms": 558.5999999940395,
+      "backend_ms": 394
+    },
+    {
+      "frontend_ms": 1245.7000000178814,
+      "backend_ms": 1028
+    },
+    {
+      "frontend_ms": 470.5,
+      "backend_ms": 346
+    },
+    {
+      "frontend_ms": 657.4000000059605,
+      "backend_ms": 506
+    },
+    {
+      "frontend_ms": 555.0999999940395,
+      "backend_ms": 407
+    },
+    {
+      "frontend_ms": 503.30000001192093,
+      "backend_ms": 376
+    },
+    {
+      "frontend_ms": 603.7999999821186,
+      "backend_ms": 460
+    },
+    {
+      "frontend_ms": 506.59999999403954,
+      "backend_ms": 350
+    },
+    {
+      "frontend_ms": 685.9000000059605,
+      "backend_ms": 529
+    },
+    {
+      "frontend_ms": 566.2000000178814,
+      "backend_ms": 396
+    },
+    {
+      "frontend_ms": 1375.0999999940395,
+      "backend_ms": 1145
+    },
+    {
+      "frontend_ms": 689.2000000178814,
+      "backend_ms": 458
+    },
+    {
+      "frontend_ms": 669.4000000059605,
+      "backend_ms": 539
+    },
+    {
+      "frontend_ms": 635.8000000119209,
+      "backend_ms": 538
+    },
+    {
+      "frontend_ms": 869.5999999940395,
+      "backend_ms": 493
+    },
+    {
+      "frontend_ms": 632,
+      "backend_ms": 441
+    },
+    {
+      "frontend_ms": 1588.0999999940395,
+      "backend_ms": 1235
+    },
+    {
+      "frontend_ms": 795.5999999940395,
+      "backend_ms": 541
+    },
+    {
+      "frontend_ms": 646.1000000238419,
+      "backend_ms": 538
+    },
+    {
+      "frontend_ms": 820.6999999880791,
+      "backend_ms": 504
+    }
+  ]
+}

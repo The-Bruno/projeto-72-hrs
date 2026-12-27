@@ -1,3 +1,75 @@
+# CHG-28 — Auditoria obrigatória e atualização Colab
+
+[Relatório e limites](chg28.md): **276 testes distintos aprovados no consolidado**, sem falhas ou pulos pendentes. Política por procedimento, migração 6, marcos SCR, metadados/UX, diagramas e notebook atualizados; demais princípios da Constituição preservados após ajuste aprovado de C-05. Nenhum commit/push novo: escrita de `.git/index.lock` negada. Leitura do GitHub recuperada; `main` ainda no commit antigo. Colab e Drive reais não executados nesta rodada. Continuação preparada em `tools/publish.ps1`; CA80-02 e publicação permanecem pendentes.
+
+# CHG-27 — Popup inicial de preferências adiável
+
+[Relatório e evidências](chg27.md): 89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. Diálogo local, adiamento sem aceite, retomada em crédito pendente, foco/contexto e respostas tardias verificados. Backend/contratos/SQLite intactos; entrega local.
+
+# CHG-26 — Home 4×2, Menu FGTS e JSON adaptativo
+
+[Relatório e evidências](chg26.md): 103 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os dez BDD novos; sem pendências de falha, erro ou pulo. FAB ancorado ao aparelho, fontes intactas, Request/Response por demanda e proxy inline verificados. Entrega local.
+
+# CHG-25 — Histórico no menu Opções
+
+[Relatório e evidências](chg25.md): 244 testes distintos aprovados no consolidado integral/rechecagem, incluindo os cinco BDD novos; sem pendências de falha, erro ou pulo. Histórico/contador no menu, popup local sem replay, foco e reset verificados. Cinco viewports e proxy prefixado; entrega local.
+
+# CHG-24 — marca e conexões causais
+
+[Relatório e evidências](chg24.md):124 testes distintos aprovados na regressão afetada, incluindo dez BDD. Dobra verde localizada com PNG preservado e conexões somente pai→filho, sem ligar raízes/irmãos. Fontes, contratos/SQLite e Constituição intactos; entrega local, sem publicação.
+
+# CHG-22/23 — CNPJ e instrumentos Pix separados
+
+[Relatório e evidências](chg23.md):229 testes distintos aprovados no consolidado de execução integral e rechecagem; sem pendências de falha/erro/pulo. Cartão parcelado e empréstimo independentes, consentimento contextual, migrações/recuperação/idempotência e Medallion compartilhado. Fontes/CSS/fixtures históricas preservados. Entrega local, sem publicação ou Colab real.
+
+# CHG-21 — funções ilustrativas removidas
+
+[Relatório e evidências](chg21.md): 85 testes distintos aprovados, incluindo cinco BDD. Login/Home/Menu simplificados, fontes preservadas e 27 combinações de tela/viewport verificadas. Ofertas/Pix e demais jornadas reais mantidos. Alteração local somente em JS/CSS, sem publicação.
+
+# CHG-20 — títulos simplificados do Fluxo
+
+[Relatório e evidências](chg20.md): 24 testes distintos aprovados e ensaio complementar de resposta atrasada. Banestes sem prefixo App; Sicoob explícito; chamadas entre serviços preservadas. Alteração local somente em JS, sem publicação.
+
+# CHG-19 — JSON condicional e chamadas HTTP destacadas
+
+[Relatório e evidências](chg19.md): 109 testes distintos aprovados no consolidado, incluindo dez BDD novos. Cards ocultos sem corpo capturado, GET sem Request, reset/histórico/foco preservados; Fluxo alinhado com badges separados, fontes intactas e responsividade. Alteração local em HTML/CSS/JS, sem publicação. Colab real e testes físicos dos monitores não executados.
+
+# CHG-18 — colunas adaptativas e fontes preservadas
+
+[Relatório e medições](chg18.md): 99 testes distintos aprovados em execuções complementares, incluindo oito BDD. Desktop sem scroll externo, tipografia idêntica e responsividade em três/duas/uma coluna. Alteração local somente em CSS; testes físicos de 24/20 polegadas e Colab real não executados.
+
+# Atualização local CHG-17
+
+[FastAPI e revisão pela skill oficial](chg17.md): 174 testes aprovados em execução integral, incluindo 11 BDD novos; `.venv` atualizada e rechecagem 11/11 aprovada. OpenAPI3.0.3/43 paths, banco/interface/Constituição preservados. Skill descoberta no pacote; link no diretório protegido não criado. Sem publicação ou Colab real nesta atualização.
+
+# Revisão local CHG-11
+
+[Consistência de nomenclatura e decisões](chg11.md): **123 testes distintos aprovados no consolidado final**, sem falhas/erros/pulos; execução integral: 119 aprovados + rechecagem 4/4 após atualização de expectativas do contrato aprovado. Dez BDD novos passaram. Nove achados corrigidos, quatro camadas de empréstimos alinhadas, decisão tipada, simulação negativa em 200 e efetivação financeira recusada em 422. UI/OpenAPI/auditoria coerentes; DDL/layout/notebook/Constituição preservados. T-97…T-105 concluídas; sem commit/push ou novo Colab/Drive real. O consolidado não equivale a uma segunda execução integral; relatórios brutos preservados.
+
+# Reversão local CHG-10
+
+[Dimensões e leitura anteriores restauradas](chg10.md): **26 testes distintos afetados aprovados**. Encaixe/compactação CHG-07 revertidos conforme pedido explícito; rolagem vertical permitida. Menu de cinco opções e Fluxo exclusivo/permanente CHG-09 preservados, sem alterar JS/HTML. T-93…T-96 concluídas; Constituição intacta; sem commit/push.
+
+# Atualização local CHG-09
+
+[Fluxo exclusivo do simulador e sempre visível](chg09.md): **110 testes aprovados**, zero falhas/erros/pulos. Ferramentas, documentação, JSON e histórico preservam a interação atual; menu com cinco opções e painel sem ×/ocultação. Concorrência, reset neutro, jornadas, layout e proxy local verificados. T-87…T-92 concluídas após aprovação explícita. Constituição/contratos/DDL preservados; sem commit/push; Colab/Drive reais não repetidos.
+
+# Revisão local dos nomes dos repositórios
+
+## Atualização local CHG-07/08
+
+[Tela sem scroll e Ferramentas validados](chg07-08.md): **102 testes aprovados**, zero falhas/erros/pulos; oito viewports desktop sem rolagem externa, conteúdo extenso acessível internamente e menu conforme referência privada. T-77…T-86 concluídas após aprovações explícitas. Contratos/DDL/Constituição preservados. Sem commit/push; Colab/Drive reais não repetidos.
+
+[Correção de T-71 validada](repository-names.md): 68 funções renomeadas por intenção, 27 arquivos atualizados, SQL/assinaturas/retornos preservados e **90 testes aprovados**, sem falhas/pulos. Sem commit/push.
+
+# Revisão local CHG-06
+
+[CHG-06 validado](chg06.md): **90 testes aprovados**, zero falhas/pulos; backend modular, assets organizados e contrato/DDL/hashes preservados. [Guia da estrutura](../app/README.md). Tudo local, sem commit/push. Colab/Drive reais não repetidos nesta versão.
+
+# Revisão local CHG-05
+
+[CHG-05 validado](chg05.md): 84 testes aprovados, zero falhas/pulos; abertura do login sem evidência regulatória, domínio preservado. Sem commit/push. Referência anterior à refatoração CHG-06.
+
 # Evidências de execução — 24/12/2026
 
 

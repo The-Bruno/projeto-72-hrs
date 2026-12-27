@@ -1,0 +1,34 @@
+{
+  "arquivo": "runtime/simulador.db",
+  "versoes_antes": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "versoes_depois": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "evidencias_preservadas": 104,
+  "pagamentos_preservados": 0,
+  "sessoes_preservadas": 3,
+  "checksums_anteriores_preservados": true,
+  "hashes_auditoria_validos": true,
+  "foreign_key_check": "OK",
+  "cnpj_catalogo": "OK",
+  "reset": false,
+  "backup_corretivo_existente": true,
+  "versoes_backup_anterior_correcao": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "evidencias_backup_anteriores_preservadas": 104,
+  "comparacao_backup_anterior": "OK"
+}

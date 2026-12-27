@@ -1,0 +1,49 @@
+{
+  "data": "2026-12-26",
+  "metodo": "Rechecagem dos oito BDD após sincronizar a captura e liberação da resposta atrasada no teste de contexto.",
+  "modulos": [
+    "tests.test_chg27"
+  ],
+  "executados": 8,
+  "aprovados": 8,
+  "falhas": 0,
+  "erros": 0,
+  "ignorados": 0,
+  "duracao_segundos": 33.721,
+  "sucesso": true,
+  "registros": [
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca7677_04_late_context_and_failure_retry",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca7677_05_responsive_keyboard_fonts_proxy",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca76_01_first_entry_local_popup",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca76_02_continue_requires_explicit_save",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca76_03_close_paths_preserve_pending_and_flow",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca77_01_seven_products_represent_notice_before_sources",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca77_02_saved_refusal_is_not_pending",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg27.OfferNotice.test_ca77_03_independent_accesses_and_tools",
+      "status": "PASS"
+    }
+  ],
+  "log": "artifacts/chg27-recheck.log"
+}

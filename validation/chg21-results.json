@@ -1,0 +1,482 @@
+{
+  "change": "CHG-21",
+  "approval": "Sim",
+  "status": "implemented_and_locally_validated",
+  "distinct_tests": 85,
+  "new_bdd": 5,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "runs": [
+    {
+      "report": "artifacts/chg21-bdd.xml",
+      "passed": 5,
+      "time_seconds": 29.551
+    },
+    {
+      "report": "artifacts/chg21-regression.xml",
+      "passed": 80,
+      "time_seconds": 186.668
+    },
+    {
+      "report": "artifacts/chg21-recheck.xml",
+      "passed": 15,
+      "time_seconds": 46.274
+    },
+    {
+      "report": "artifacts/chg21-final.xml",
+      "passed": 3,
+      "time_seconds": 5.738
+    }
+  ],
+  "test_ids": [
+    "tests.test_acceptance_sdd.GovernanceAcceptance::test_ca27_pending_evidence_is_not_approval",
+    "tests.test_acceptance_sdd.GovernanceAcceptance::test_ca28_traceable_criteria",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca02_account_context_isolation",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca03_ca04_versions_and_invalid_extra",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca07_confirm_recipient_before_payment",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca08_denials_preserve_balance_and_contracts",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca08_pix_balance_idempotency_and_no_credit_without_optin",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca08_pix_credit_full_flow",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca08_reference_24_hours",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca09_ca14_all_products_profiles_and_revoked_optin",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca09_offer_notifications",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca10_ca11_ca12_multi_consumer_and_failure",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca10_ca12_ca22_revoke_unknown_consumer_and_technical_polling",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca16_ca17_ca18_contract_and_replay",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca17_ca18_pedro_alert_requires_explicit_acknowledgment",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca18_concurrent_contracts_recheck_margin",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca19_ca20_external_change_blocks_old_approval",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca21_audit_failure_rolls_back_business_transaction",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca21_ca22_ca23_real_trace_and_hash",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca24_reset_replay_preserves_old_audit",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca25_openapi_30_and_uniform_validation",
+    "tests.test_acceptance_sdd.HttpAcceptance::test_ca26_inline_colab_notebook",
+    "tests.test_browser.BrowserAcceptance::test_ca01_ca02_android_login_desktop_switch",
+    "tests.test_browser.BrowserAcceptance::test_ca03_ca04_ca05_ca06_ui_preferences_home_menu",
+    "tests.test_browser.BrowserAcceptance::test_ca04_ca09_ui_offer_revocation_and_external_history",
+    "tests.test_browser.BrowserAcceptance::test_ca07_ca08_ui_pix_identification",
+    "tests.test_browser.BrowserAcceptance::test_ca09_ca17_ca18_ca19_ca20_ui_credit_and_external_recheck",
+    "tests.test_browser.BrowserAcceptance::test_ca13_ca22_ca23_ui_pipeline_and_flow",
+    "tests.test_browser.BrowserAcceptance::test_ca24_ui_tools_reset",
+    "tests.test_browser.BrowserAcceptance::test_chg01_ca01_ca02_local_flow_is_visible_without_fake_http",
+    "tests.test_browser.BrowserAcceptance::test_chg01_ca03_internal_api_flow_and_local_form_choice",
+    "tests.test_browser.BrowserAcceptance::test_chg01_ca04_flow_remains_visible_without_hide_controls",
+    "tests.test_browser.BrowserAcceptance::test_visual_responsive_and_json_escaping",
+    "tests.test_chg03.RedesignBrowser::test_chg03_ca01_ca02_geometry_and_header",
+    "tests.test_chg03.RedesignBrowser::test_chg03_ca03_ca05_offer_buttons_and_history",
+    "tests.test_chg03.RedesignBrowser::test_chg03_ca04_ca06_real_timeline_and_states",
+    "tests.test_chg03.RedesignBrowser::test_chg03_ca07_ca08_responsive_json_and_keyboard",
+    "tests.test_chg03.RedesignBrowser::test_chg03_ca09_inline_font_assets_under_proxy",
+    "tests.test_chg06.ModularArchitecture::test_chg06_ca02_entire_openapi_matches_pre_refactor_contract",
+    "tests.test_chg06.ModularArchitecture::test_chg06_ca03_ca04_reopen_preserves_existing_data_and_ddl",
+    "tests.test_chg06.ModularArchitecture::test_chg06_ca05_ca07_assets_remain_identical_and_inline",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca01_inspection_clicks_and_escape_preserve_flow",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca02_tool_queries_pagination_and_errors_preserve_flow_and_audit",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca03_simulator_navigation_fields_forms_and_offers_update_flow",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca04_delayed_inspection_and_live_simulator_responses_are_isolated",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca05_history_selects_xray_snapshot_without_replay_or_flow_change",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca06_five_tools_and_no_hidden_flow_controls",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca07_reset_confirmation_clears_old_session_callbacks_to_neutral",
+    "tests.test_chg09.SimulatorFlowBrowser::test_chg09_ca08_inline_prefix_layout_and_context_survive_tools",
+    "tests.test_chg10.RestoredReadability::test_chg10_ca01_typography_equal_independent_legacy_reference",
+    "tests.test_chg10.RestoredReadability::test_chg10_ca02_flow_and_menu_and_non_css_assets_preserved",
+    "tests.test_chg10.RestoredReadability::test_chg10_ca03_page_scroll_and_full_inspection_remain_accessible",
+    "tests.test_chg12.FluxoHTTPBrowser::test_chg12_ca16_neutro_ferramentas_multiraizes_e_cadencia",
+    "tests.test_chg12.FluxoHTTPBrowser::test_chg12_ca20_proxy_inline_uma_porta_shutdown",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca01_initial_bodies_hidden_by_chg19",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca02_absent_and_empty_bodies_keep_original_payload",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca03_populated_and_empty_states_switch_independently",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca04_empty_history_opens_without_http_or_flow_change",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca05_keyboard_focus_escape_and_close",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca06_history_selection_is_read_only_and_inspectable",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca07_new_calls_do_not_replace_snapshot_items_and_reset_closes",
+    "tests.test_chg16.CompactJsonHistory::test_chg16_ca08_proxy_mobile_and_large_history_are_accessible",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca01_desktop_fit_and_complete_login",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca02_fonts_equal_independent_pre_change_reference",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca03_low_desktop_controls_and_offers_operate",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca04_long_real_chain_and_complete_json",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca05_empty_cards_and_history_keep_independent_state",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca06_resize_and_tools_preserve_active_interaction",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca07_responsive_breakpoints_and_zoom_equivalent_area",
+    "tests.test_chg18.ResponsiveReadability::test_chg18_ca08_proxy_inline_contract_and_data_schema",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca01_initial_cards_hidden_after_bootstrap",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca02_real_get_has_response_and_no_request",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca03_post_and_error_json_remain_complete",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca04_wire_presence_distinguishes_empty_null_false_and_zero",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca05_reset_cancel_failure_success_and_late_response",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca06_history_focus_and_no_replay",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca07_real_chain_structured_fields_alignment_and_keyboard",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca08_pending_error_decision_and_identity_are_truthful",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca09_cadence_cancellation_and_reduced_motion",
+    "tests.test_chg19.ConditionalBodiesFlow::test_chg19_ca10_fonts_responsive_long_endpoints_and_safe_text",
+    "tests.test_chg21.FunctionalInterface::test_chg21_ca01_home_keeps_usable_controls_without_illustrations",
+    "tests.test_chg21.FunctionalInterface::test_chg21_ca02_menu_search_preferences_and_seven_loan_products",
+    "tests.test_chg21.FunctionalInterface::test_chg21_ca03_login_account_pix_and_local_android_navigation",
+    "tests.test_chg21.FunctionalInterface::test_chg21_ca04_offers_persist_and_pix_works_without_notification_ui",
+    "tests.test_chg21.FunctionalInterface::test_chg21_ca05_readable_responsive_login_home_and_menu"
+  ],
+  "viewport_screen_combinations": 27,
+  "viewports": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1920,
+        "height": 1080,
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1920,
+        "height": 1080,
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1920,
+        "height": 1080,
+        "scrollWidth": 1920,
+        "scrollHeight": 1080
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        950
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1920,
+        "height": 950,
+        "scrollWidth": 1920,
+        "scrollHeight": 950
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        950
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1920,
+        "height": 950,
+        "scrollWidth": 1920,
+        "scrollHeight": 950
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        950
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1920,
+        "height": 950,
+        "scrollWidth": 1920,
+        "scrollHeight": 950
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        900
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1920,
+        "height": 900,
+        "scrollWidth": 1920,
+        "scrollHeight": 900
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        900
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1920,
+        "height": 900,
+        "scrollWidth": 1920,
+        "scrollHeight": 900
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        900
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1920,
+        "height": 900,
+        "scrollWidth": 1920,
+        "scrollHeight": 900
+      }
+    },
+    {
+      "viewport": [
+        1366,
+        740
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1366,
+        "height": 740,
+        "scrollWidth": 1366,
+        "scrollHeight": 740
+      }
+    },
+    {
+      "viewport": [
+        1366,
+        740
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1366,
+        "height": 740,
+        "scrollWidth": 1366,
+        "scrollHeight": 740
+      }
+    },
+    {
+      "viewport": [
+        1366,
+        740
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1366,
+        "height": 740,
+        "scrollWidth": 1366,
+        "scrollHeight": 740
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1280,
+        "height": 720,
+        "scrollWidth": 1280,
+        "scrollHeight": 1408
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1280,
+        "height": 720,
+        "scrollWidth": 1280,
+        "scrollHeight": 1408
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1280,
+        "height": 720,
+        "scrollWidth": 1280,
+        "scrollHeight": 1408
+      }
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 1464
+      }
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 1464
+      }
+    },
+    {
+      "viewport": [
+        1024,
+        768
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 1024,
+        "height": 768,
+        "scrollWidth": 1024,
+        "scrollHeight": 1464
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 768,
+        "height": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 2145
+      }
+    },
+    {
+      "viewport": [
+        360,
+        800
+      ],
+      "screen": "login",
+      "dimensions": {
+        "width": 360,
+        "height": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 2194
+      }
+    },
+    {
+      "viewport": [
+        360,
+        800
+      ],
+      "screen": "home",
+      "dimensions": {
+        "width": 360,
+        "height": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 2194
+      }
+    },
+    {
+      "viewport": [
+        360,
+        800
+      ],
+      "screen": "menu",
+      "dimensions": {
+        "width": 360,
+        "height": 800,
+        "scrollWidth": 360,
+        "scrollHeight": 2194
+      }
+    }
+  ],
+  "application_changes": [
+    "app/static/js/app.js",
+    "app/static/css/style.css"
+  ],
+  "constitution_sha256": "5c0a566f0367124c8a52fdad3168236e9b1ba9a6c2d19bfda227c602a6015a06",
+  "published": false,
+  "real_colab_executed": false,
+  "physical_monitors_tested": false,
+  "native_browser_zoom_tested": false
+}

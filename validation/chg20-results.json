@@ -1,0 +1,38 @@
+{
+  "change": "CHG-20",
+  "approval": "Aprovado.",
+  "status": "implemented_and_locally_validated",
+  "distinct_tests": 24,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "runs": [
+    {
+      "report": "artifacts/chg20-regression.xml",
+      "passed": 24,
+      "time_seconds": 59.407
+    },
+    {
+      "report": "artifacts/chg20-recheck.xml",
+      "passed": 1,
+      "time_seconds": 2.785
+    }
+  ],
+  "bdd_stability": {
+    "bdd": "CA63-04",
+    "passed": true,
+    "original_title": "App Sicoob → Fontes Externas · Simuladas",
+    "current_screen": "login",
+    "late_response_restored_flow": false,
+    "history_replayed_http": false,
+    "technical_origin_preserved": "app",
+    "query_title_stable": true
+  },
+  "application_changes": [
+    "app/static/js/app.js"
+  ],
+  "constitution_sha256": "5c0a566f0367124c8a52fdad3168236e9b1ba9a6c2d19bfda227c602a6015a06",
+  "published": false,
+  "real_colab_executed": false,
+  "physical_monitors_tested": false
+}

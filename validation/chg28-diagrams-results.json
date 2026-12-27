@@ -1,0 +1,69 @@
+{
+  "execucao": "diagrams",
+  "total": 12,
+  "aprovados": 12,
+  "falhas": 0,
+  "pulados": 0,
+  "resultados": [
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca02_catalogo_sintetico_treze_cenarios_sete_modalidades",
+      "resultado": "PASS",
+      "segundos": 1.629
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca03_devedor_interrompe_fit_proforma_e_paridade_tcp",
+      "resultado": "PASS",
+      "segundos": 1.878
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca04_mesmo_motor_produtos_pedro_moderado_e_politica",
+      "resultado": "PASS",
+      "segundos": 6.08
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca05_sicoob_ofertas_status_e_cadeia",
+      "resultado": "PASS",
+      "segundos": 2.254
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca06_pix_fontes_confirmacao_atomicidade_e_paridade",
+      "resultado": "PASS",
+      "segundos": 4.911
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca07_invariancia_e_comprovante_educacional_recusado",
+      "resultado": "PASS",
+      "segundos": 4.0
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca08_pdf_vetorial_paisagem_fontes_e_paginas_completas",
+      "resultado": "PASS",
+      "segundos": 2.735
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca09_mesmo_modelo_pdf_previa_sem_ids_ficticios",
+      "resultado": "PASS",
+      "segundos": 1.347
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca10_erros_tipados_sem_auditoria_nem_pdf_parcial",
+      "resultado": "PASS",
+      "segundos": 1.398
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosHTTP.test_chg13_ca12_paridade_detecta_rota_ordem_status_e_resultado",
+      "resultado": "PASS",
+      "segundos": 2.715
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosBrowser.test_chg13_ca01_seis_opcoes_foco_e_fluxo_preservado",
+      "resultado": "PASS",
+      "segundos": 3.905
+    },
+    {
+      "test_id": "tests.test_chg13.CenariosBrowser.test_chg13_ca11_prefixo_zoom_teclado_pdf_e_erro_com_retry",
+      "resultado": "PASS",
+      "segundos": 6.968
+    }
+  ]
+}

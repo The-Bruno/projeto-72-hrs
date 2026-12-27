@@ -1,0 +1,38 @@
+{
+  "data": "2026-12-26",
+  "baseline_arquivos": 230,
+  "alteracoes_esperadas": [
+    "app/README.md",
+    "app/web/rendering.py",
+    "app/static/css/style.css",
+    "app/static/js/app.js",
+    "tests/test_chg06.py",
+    "tests/test_chg10.py"
+  ],
+  "fixtures_historicas_preservadas": 28,
+  "arquivos_protegidos": {
+    "sdd/01-constitution.md": "5c0a566f0367124c8a52fdad3168236e9b1ba9a6c2d19bfda227c602a6015a06",
+    "colab/simulador_banestes.ipynb": "c7d51fb46bb3fa242cddaf170a858b7f891fc9adc89ef989d95be30d2ec03569",
+    "app/infrastructure/persistence/schema.sql": "25fc1b6158754f06177c5bf85731254b0453280dfe0c74bfc5337669cd9750e8",
+    "requirements.txt": "d2fa8ed321fd29dec811f8254fb97cb1c0b39d2aa173b5d1d7592a67d04a1acf",
+    "constraints.txt": "09b4555369e78b3999834ae2d86be283638a268a9f2d3c100da95cb2089d486c",
+    "app/static/img/fundo-app-menina.png": "80a5b737bcc6b5dfabdb0f18dca337cfe562b49fb47ec3ad656855b397416b92",
+    "app/static/img/fundo-desktop.jpg": "33e166607ecd2121aaaf696093f585072c4275977761017eeeb1e29c44aa8a59",
+    "app/static/img/logo-app-banestes.png": "3631ee0a3fdca77eb20c434fb7414a15ba67e26448e30b57aea7ae3223c798aa",
+    "app/static/img/logo-app.png": "7d1cd5b5624b148f0342c88e5e56b0b7b30bfb9042a6a6a2d15dcaa15beef33a",
+    "app/static/img/logo-sicoob.png": "d5ca31b11d19bd80accc5862eb4642c033e9076fbca5ebafe327f9566d9abb8c",
+    "app/static/fonts/nunito/NUNITO-OFL.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+    "app/static/fonts/nunito/nunito-pdf.ttf": "47a45f1d645803643f54b5ebab3e599c36b51e5b641356575fa0fdff01995e77",
+    "app/static/fonts/nunito/nunito.ttf": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+    "app/static/fonts/nunito/PDF-FONT.md": "9482988855fd56bc6ed011d330e3912574f85b292611f203c18652384cae3318"
+  },
+  "novos_arquivos": {
+    "app/static/img/logo-app-dobra-verde.svg": "d9ff0c92d7ed8429947780e9783d71eff4dbb26878f961ea885f37b1d28af7d3",
+    "tests/test_chg24.py": "0b5141d21aace2e5667381e88a60d78aec00b5ac5bc159d04e2a46433017209d",
+    "tests/fixtures/style-pre-chg24.css": "055f9edec5b57d3877dba594349214eff23e398ab5582f6710f0f5d36d28d688",
+    "tests/fixtures/assets-chg24.json": "af753e00c19ac227a3a5190f93eef6db31d9a4fb5be70ceadb0b0ec3b55b6982"
+  },
+  "backend_de_negocio_preservado": true,
+  "sem_migracao_ou_reset": true,
+  "sem_publicacao": true
+}

@@ -1,0 +1,62 @@
+{
+  "data": "2026-12-26",
+  "metodo": "Rechecagem final de 11 testes UI após refinamento de espaçamentos e conservação do scroll JSON.",
+  "modulos": [
+    "tests.test_chg26",
+    "tests.test_chg21.FunctionalInterface.test_chg21_ca05_readable_responsive_login_home_and_menu"
+  ],
+  "executados": 11,
+  "aprovados": 10,
+  "falhas": 0,
+  "erros": 1,
+  "ignorados": 0,
+  "duracao_segundos": 39.32,
+  "sucesso": false,
+  "registros": [
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca737475_05_fonts_responsive_proxy_and_inline",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca73_01_eight_shortcuts_three_accounts",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca73_02_all_destinations_reuse_authorization",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca73_03_preferences_guidance_and_api",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca74_01_fab_stays_in_phone_clear_footer",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca74_02_menu_only_fgts_catalog_unchanged",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca75_01_two_long_cards_share_equally",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca75_02_short_cards_release_space",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca75_03_absence_empty_single_and_reset",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg26.HomeAndJson.test_ca75_04_history_snapshot_relayouts_without_replay",
+      "status": "PASS"
+    },
+    {
+      "id": "tests.test_chg21.FunctionalInterface.test_chg21_ca05_readable_responsive_login_home_and_menu",
+      "status": "ERROR"
+    }
+  ],
+  "log": "artifacts/chg26-final-ui.log"
+}
