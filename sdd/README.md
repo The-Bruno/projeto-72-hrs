@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
+
+[Requisitos, impacto e quatro BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Aprovado explicitamente pelo usuário antes do código. Chave `pedro.demo@example.invalid` cadastrada na conta 4 (Pedro Poupador) no seed, reconhecida na sanitização HTTP e incluída no catálogo da tela Pix para que cada um dos 3 clientes possa enviar Pix para os outros dois (mantendo bloqueio `MESMO_TITULAR`). 32 testes aprovados localmente; sem alteração de schema, Constituição ou contagem de 15 rotas.
+
 ## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
 
 [Requisitos, impacto e quatro BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Aprovado explicitamente pelo usuário antes do código. Chaves Pix do cliente logado removidas do seletor da tela Pix e bloqueio `HTTP 422` (`MESMO_TITULAR`) aplicado em `POST /api/v1/pix/consultas` e `POST /api/v1/pix/transferencias` (inclusive entre contas distintas do próprio titular). 31 testes aprovados localmente; sem alteração de schema, Constituição ou contagem de 15 rotas.

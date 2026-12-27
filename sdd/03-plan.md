@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
+
+[Plano e quatro BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Adicionada `(3, 4, 'pedro.demo@example.invalid')` no seed de `app/database.py`, incluída na lista permitida de `safe_body` em `app/http.py` e no `pixCatalog` de `app/static/js/app.js`; ajustada a limpeza de `chaves_pix` na fixture `without_account` (`tests/conftest.py`). Sem mudança de schema (10 tabelas), rotas (15) ou Constituição; 32 testes aprovados localmente.
+
 ## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
 
 [Plano e quatro BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Implementado na branch isolada: `Operations.lookup` recebe `client` e valida `id_cliente` distinto em `lookup` e na transação de `transfer` (`422 MESMO_TITULAR`); `app/static/js/app.js` filtra o `<select>` da tela Pix para excluir chaves do `state.client` atual. Preservados 10 tabelas, 15 rotas, Constituição e Fluxo HTTP causal; 31 testes aprovados localmente.

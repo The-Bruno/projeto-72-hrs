@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
+
+[Proposta, impacto e quatro critérios de aceite](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · RF-94 e RNF-42.
+
+- [x] T-291 · Inspecionar seed, sanitização HTTP, catálogo JS e fixtures; criar `CHG-34` e sincronizar documentos-base SDD.
+- [x] T-292 · Obter aprovação explícita do usuário para `CHG-34`.
+- [x] T-293 · Adicionar `pedro.demo@example.invalid` em `app/database.py`, `app/http.py` e `app/static/js/app.js`.
+- [x] T-294 · Atualizar `tests/conftest.py` (`without_account`) e adicionar testes BDD em `tests/test_acceptance_sdd.py` e `tests/test_browser.py`.
+- [x] T-295 · Executar suíte completa `pytest` (32 aprovados), registrar `validation/chg34.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 32 testes locais](../validation/chg34.md).
+
 ## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
 
 [Proposta, impacto e quatro critérios de aceite](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · RF-93 e RNF-41.

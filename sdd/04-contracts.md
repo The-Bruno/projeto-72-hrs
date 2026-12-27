@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-34 — Catálogo de chaves Pix dos três usuários (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Preserva as **15 operações** e os envelopes padrão. Reconhece `pedro.demo@example.invalid` (conta 4, Pedro Poupador) nas consultas/transferências Pix e na captura não mascarada de `safe_body`, viabilizando envio entre quaisquer dois dos três clientes fictícios.
+
 ## CHG-33 — Regra de mesmo titular no Pix (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Preserva as **15 operações** e o envelope padrão. Retorna `HTTP 422` com `erro.codigo = "MESMO_TITULAR"` em `POST /api/v1/pix/consultas` e `POST /api/v1/pix/transferencias` sempre que a chave ou conta de destino pertencer ao mesmo `id_cliente` informado em `X-Cliente-ID` (mesma conta ou outra conta do próprio titular).

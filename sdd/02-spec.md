@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
+
+[RF-94, RNF-42 e quatro cenários BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Aprovado explicitamente antes do código. Incluída `pedro.demo@example.invalid` na conta 4 de Pedro Poupador, garantindo que cada um dos três usuários (Carlos, Mariana e Pedro) possa consultar e enviar Pix para qualquer um dos outros dois, mantendo bloqueio `MESMO_TITULAR` e **Minhas chaves Pix** para os três perfis. 32 testes aprovados localmente.
+
 ## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
 
 [RF-93, RNF-41 e quatro cenários BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Aprovado explicitamente antes do código. Refina `RF-85` para impedir Pix para o próprio titular: tela Pix oculta chaves do cliente logado no seletor de destinatário (mantendo **Minhas chaves Pix** intacta), e a API recusa com `HTTP 422` (`MESMO_TITULAR`) consultas e transferências cujo destino pertença ao mesmo `id_cliente`, mesmo entre contas diferentes do titular. 31 testes aprovados localmente.
