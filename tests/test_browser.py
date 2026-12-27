@@ -41,7 +41,7 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
     page.locator('#home-menu').click()
-    expect(page.locator('.menu-row span')).to_have_text(['Início','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
+    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
     page.locator('.menu-row[data-action="pix"]').click()
     page.get_by_role('button',name='Conferir destinatário',exact=True).click()
     page.get_by_role('button',name='Sim, confirmar Pix',exact=True).click()
@@ -153,6 +153,28 @@ def test_ca93_01_pix_hides_logged_in_client_keys(page):
         expect(phone.locator('select[name="key"] option')).to_have_text(options)
         phone.get_by_role('button', name='Minhas chaves Pix', exact=True).click()
         expect(phone.locator('.phone-body')).to_contain_text(own_key)
+        phone.get_by_role('button', name='Voltar', exact=True).click()
+        phone.get_by_role('button', name='Voltar', exact=True).click()
+        phone.get_by_role('button', name='Sair', exact=True).click()
+
+
+def test_ca98_01_profile_shows_employment_and_fgts(page):
+    phone = page.locator('#screen')
+    cases = [
+        ('Carlos Devedor', 'Empregado CLT (Privado)', '4.000,00', '4.500,00'),
+        ('Mariana Boa Pagadora', 'Empregado Público (CLT)', '6.000,00', '18.000,00'),
+        ('Pedro Poupador', 'Servidor Público Estatutário', '8.000,00', 'Sem conta FGTS vinculada'),
+    ]
+    for name, vinculo, salario, fgts_text in cases:
+        page.get_by_role('button', name='Trocar', exact=True).click()
+        phone.get_by_text(name, exact=True).click()
+        enter(page)
+        page.locator('#home-menu').click()
+        phone.locator('.menu-row[data-action="profile"]').click()
+        expect(phone.locator('.phone-body')).to_contain_text(vinculo)
+        expect(phone.locator('.phone-body')).to_contain_text(salario)
+        expect(phone.locator('.phone-body')).to_contain_text(fgts_text)
+        expect(page.locator('#flow-blocks .flow-block')).to_have_count(2)
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()

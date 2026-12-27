@@ -7,14 +7,14 @@ from pathlib import Path
 from uuid import uuid4
 import pytest
 from openapi_spec_validator import validate
-from app.database import Database,TABLES,one
+from app.database import Database,TABLES,ALL_TABLES,one
 
 def test_ca82_01_ten_tables_and_closed_routes(demo):
     with demo.database.connect() as db:
-        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==TABLES
+        assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==15
+    assert len(schema['paths'])==17
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -208,3 +208,51 @@ def test_ca88_02_approved_scope_and_thirteen_criteria():
     document=Path('sdd/changes/CHG-30-nucleo-bancario-simples.md').read_text(encoding='utf-8')
     assert 'Aprovado explicitamente' in document
     for prefix in ['CA82-01','CA82-02','CA83-01','CA83-02','CA84-01','CA84-02','CA84-03','CA85-01','CA85-02','CA86-01','CA87-01','CA88-01','CA88-02']:assert prefix in document
+
+
+def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
+    # CA96-01: vínculos diferenciados (CLT_PRIVADO, CLT_PUBLICO, SERVIDOR_ESTATUTARIO) e salários
+    expected = [
+        (1, 'CLT_PRIVADO', '4000.00', True, '4500.00'),
+        (2, 'CLT_PUBLICO', '6000.00', True, '18000.00'),
+        (3, 'SERVIDOR_ESTATUTARIO', '8000.00', False, None),
+    ]
+    for cid, vinculo, salario, has_fgts, fgts_val in expected:
+        hdr = {'X-Cliente-ID': str(cid)}
+        prof = demo.client.get(f'/api/v1/clientes/{cid}/dados-profissionais', headers=hdr)
+        assert prof.status_code == 200
+        assert prof.json()['dados']['tipo_vinculo'] == vinculo
+        assert prof.json()['dados']['salario_mensal'] == salario
+        fgts = demo.client.get(f'/api/v1/clientes/{cid}/fgts', headers=hdr)
+        assert fgts.status_code == 200
+        assert fgts.json()['dados']['possui_fgts'] is has_fgts
+        if has_fgts:
+            assert fgts.json()['dados']['fgts']['saldo_disponivel'] == fgts_val
+            assert fgts.json()['dados']['fgts']['saque_aniversario_ativo'] is True
+        else:
+            assert fgts.json()['dados']['fgts'] is None
+        detail = demo.client.get(f'/api/v1/clientes/{cid}', headers=hdr).json()['dados']
+        assert detail['dados_profissionais']['tipo_vinculo'] == vinculo
+        assert (detail['saldo_fgts'] is not None) is has_fgts
+    # Isolamento por titular
+    assert demo.client.get('/api/v1/clientes/2/dados-profissionais', headers={'X-Cliente-ID': '1'}).status_code == 403
+    assert demo.client.get('/api/v1/clientes/2/fgts', headers={'X-Cliente-ID': '1'}).status_code == 403
+    # CA96-02: constraints SQLite (vínculo inválido, salário <= 0, duplicidade e saldo_disponivel > saldo_total)
+    with demo.database.connect() as db:
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE dados_profissionais SET tipo_vinculo='INVALIDO' WHERE id_cliente=1")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE dados_profissionais SET salario_mensal=0 WHERE id_cliente=1")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE saldos_fgts SET saldo_disponivel=saldo_total+1 WHERE id_cliente=1")
+    # CA98-02: compatibilidade com banco legado de 10 tabelas (cria as 2 novas sem apagar dados)
+    old_db = tmp_path / 'ten_tables.db'
+    Database(old_db)
+    with sqlite3.connect(old_db) as db:
+        db.execute('DROP TABLE saldos_fgts')
+        db.execute('DROP TABLE dados_profissionais')
+        db.execute("UPDATE clientes SET nome_completo='Carlos Preservado' WHERE id_cliente=1")
+    reopened = Database(old_db)
+    with reopened.connect() as db:
+        assert ALL_TABLES.issubset({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")})
+        assert db.execute('SELECT nome_completo FROM clientes WHERE id_cliente=1').fetchone()[0] == 'Carlos Preservado'
