@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado; em implementação local)
+
+[Requisitos e três BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md). Proposta Spec-First aguardando aprovação explícita antes do código. Adiciona **Preferências** e **Minhas contas** na 2ª linha de atalhos da Home, altera o banner para **Painel de Dívidas** (em breve), troca o botão de saldo para SVG de olho aberto/fechado e carrega `GET /api/v1/clientes/{id}/contas` sob demanda em popup ao clicar em **Minhas contas**.
+
 ## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 
 [Requisitos e três BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md) · [Validação](../validation/chg43.md). Aprovado explicitamente antes do código. Alterado o título do popup para **Preferência de Ofertas**, aplicada barra de rolagem fina/suave (`5px`) no modal, encadeada `POST /api/v1/sessao/entrar` → `GET /api/v1/clientes/{id}/preferencias-ofertas` via HTTP loopback real (4 blocos causais no Fluxo) e incluídos `data_referencia` (`2027-07-01`) e `vigencia_resolucoes` no retorno JSON. 39 testes aprovados localmente.
