@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado; em implementação local)
+
+[Proposta e três critérios de aceite](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · RF-126…RF-129 e RNF-54.
+
+- [x] T-350 · Especificar tela *self-service* do Painel de Dívidas, conexão Open Finance/SCR, detalhamento com filtros e gráficos Chart.js em `CHG-46`, sincronizando documentos-base SDD.
+- [x] T-351 · Obter aprovação explícita do usuário para `CHG-46`.
+- [ ] T-352 · Implementar telas `debtPanel`, `debtDetails`, `debtCharts` (Chart.js), consentimento contextual de `OPEN_FINANCE`/`SCR` e estilos em `app/static/js/app.js` e `app/static/css/style.css`.
+- [ ] T-353 · Atualizar e adicionar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo, registrar `validation/chg46.md`, commitar localmente e reiniciar servidor.
+
 ## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 
 [Proposta, DDL e quatro critérios de aceite](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md) · RF-122…RF-125 e RNF-53.

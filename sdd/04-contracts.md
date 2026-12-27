@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-46 — Consumo self-service da capacidade do Painel de Dívidas pela UI (aprovado; em implementação local)
+
+[Escopo e critérios de aceite](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva integralmente os **29 caminhos / 31 operações** OpenAPI 3.0.3 e 22 tabelas; o app consome `GET /api/v1/capacidades/painel-dividas/{id}?consumidor=APP_PF_BANESTES`, `POST /api/v1/clientes/{id}/autorizacoes-externas` e `GET /api/v1/capacidades/painel-dividas/{id}/evolucao` sob demanda.
+
 ## CHG-45 — APIs externas Open Finance/SCR e capacidade reutilizável do Painel de Dívidas (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md) · [Validação](../validation/chg45.md). Acrescentadas 4 rotas (**29 caminhos / 31 operações** OpenAPI 3.0.3): `GET /external/open-finance/v1/obrigacoes/{id}`, `GET /external/scr/v1/carteira/{id}`, `GET /api/v1/capacidades/painel-dividas/{id}` (com `consumidor`, `modalidade`, `instituicao`, bloco `arquitetura_dados` e `auditoria`) e `GET /api/v1/capacidades/painel-dividas/{id}/evolucao`.
