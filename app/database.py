@@ -7,7 +7,7 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
-ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir','autorizacoes_servicos_externos'}
+ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir','autorizacoes_servicos_externos','consentimentos_ofertas'}
 MODALITIES = [
     (1, 'CONSIGNADO', 'Consignado', 'Desconto em folha ou benefício previdenciário', 1, 1),
     (2, 'EMPRESTIMO_CLT', 'Empréstimo CLT', 'Crédito consignado para trabalhadores CLT', 2, 1),
@@ -141,7 +141,7 @@ class Database:
 
         for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid'),(3,4,'pedro.demo@example.invalid')]:
             db.execute("INSERT INTO chaves_pix VALUES(?,?,'EMAIL',?,1,?)",(i,account,email,stamp()))
-        db.executemany("INSERT INTO cartoes_credito VALUES(?,?,?,'VISA',?,?,'ATIVO',?)",[(1,1,'1001',300000,300000,stamp()),(2,3,'3003',500000,500000,stamp())])
+        db.executemany("INSERT INTO cartoes_credito VALUES(?,?,?,'VISA',?,?,'ATIVO',?)",[(1,1,'1001',300000,300000,stamp()),(2,3,'3003',500000,500000,stamp()),(3,2,'2002',400000,400000,stamp())])
 
         # Parcelas a cada 30 dias. A primeira de Carlos venceu há 10 dias, Mariana quitou há 31.
         for loan, client, account, status, age in [
@@ -178,7 +178,8 @@ class Database:
         schema = Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')
         with self.transaction() as db:
             db.execute('DROP TRIGGER IF EXISTS trg_autorizacoes_no_delete')
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            db.execute('DROP TRIGGER IF EXISTS trg_consentimentos_ofertas_no_delete')
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             db.executescript(schema)
             self.seed(db)

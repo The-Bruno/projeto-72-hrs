@@ -165,6 +165,28 @@ CREATE TABLE IF NOT EXISTS autorizacoes_servicos_externos (
 CREATE INDEX IF NOT EXISTS idx_autorizacoes_cliente_servico ON autorizacoes_servicos_externos(id_cliente,servico_externo,id_autorizacao DESC);
 CREATE TRIGGER IF NOT EXISTS trg_autorizacoes_no_update BEFORE UPDATE ON autorizacoes_servicos_externos BEGIN SELECT RAISE(ABORT,'Registro de autorizacao e imutavel (append-only).'); END;
 CREATE TRIGGER IF NOT EXISTS trg_autorizacoes_no_delete BEFORE DELETE ON autorizacoes_servicos_externos BEGIN SELECT RAISE(ABORT,'Registro de autorizacao e imutavel (append-only).'); END;
+CREATE TABLE IF NOT EXISTS consentimentos_ofertas (
+  id_consentimento INTEGER PRIMARY KEY CHECK (id_consentimento > 0),
+  evidencia_id TEXT NOT NULL UNIQUE,
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  tipo_oferta TEXT NOT NULL CHECK (tipo_oferta IN ('CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX')),
+  norma_referencia TEXT NOT NULL CHECK (norma_referencia IN ('BCB_602','BCB_603')),
+  acao TEXT NOT NULL CHECK (acao IN ('AUTORIZADA','RECUSADA','REVOGADA')),
+  carencia_ate TEXT,
+  versao_termo TEXT NOT NULL,
+  finalidade TEXT NOT NULL,
+  canal TEXT NOT NULL,
+  metodo_autenticacao TEXT NOT NULL,
+  ip_origem TEXT NOT NULL,
+  user_agent TEXT NOT NULL,
+  ocorrido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  retencao_ate TEXT NOT NULL,
+  hash_sha256 TEXT NOT NULL CHECK (length(hash_sha256) = 64)
+);
+CREATE INDEX IF NOT EXISTS idx_consentimentos_ofertas_cliente_tipo ON consentimentos_ofertas(id_cliente,tipo_oferta,id_consentimento DESC);
+CREATE TRIGGER IF NOT EXISTS trg_consentimentos_ofertas_no_update BEFORE UPDATE ON consentimentos_ofertas BEGIN SELECT RAISE(ABORT,'Registro de consentimento de oferta e imutavel (append-only).'); END;
+CREATE TRIGGER IF NOT EXISTS trg_consentimentos_ofertas_no_delete BEFORE DELETE ON consentimentos_ofertas BEGIN SELECT RAISE(ABORT,'Registro de consentimento de oferta e imutavel (append-only).'); END;
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
