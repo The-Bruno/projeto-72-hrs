@@ -24,7 +24,7 @@ Para atualizar: **Ambiente de execução → Reiniciar sessão**, depois **Execu
 
 **Perfis em Trocar** · Carlos Devedor tem uma parcela em atraso. Mariana Boa Pagadora quitou o empréstimo. Pedro Poupador tem R$ 50.000,00 na poupança e nenhum empréstimo. Se aparecerem os clientes da versão anterior, use **Opções → Resetar Demo** para carregar os novos perfis. A confirmação substitui o extrato fictício da sessão e atualiza o backup se o Drive estiver habilitado.
 
-Modelo **BASICO_1**: contas, saldo/extrato, depósito, saque, Pix com saldo e consulta de cartões/empréstimos. Funções BCB serão adicionadas em incrementos futuros. O banco legado não é importado; Drive usa uma pasta nova e valida o schema antes de restaurar.
+Modelo **BASICO_1**: contas, saldo/extrato, Pix com saldo e consulta de cartões/empréstimos. Funções BCB serão adicionadas em incrementos futuros. O banco legado não é importado; Drive usa uma pasta nova e valida o schema antes de restaurar.
 ''')
 add('code','''
 # CÉLULA 1 — Baixar o projeto e instalar as dependências

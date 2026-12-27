@@ -1,6 +1,6 @@
 # Banestes • Núcleo bancário simples
 
-Base **BASICO_1**, conforme o CHG-30 aprovado: dez tabelas, dados fictícios e 17 operações REST. O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
+Base **BASICO_1**, conforme os CHG-30/31/32 aprovados: dez tabelas, dados fictícios e 15 operações REST. O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
 
 ## Executar localmente
 
@@ -28,7 +28,7 @@ Em **Trocar**, selecione o perfil e toque em **Entrar → Empréstimos**.
 
 Em bancos anteriores, **Opções → Resetar Demo** ativa os novos perfis e substitui as movimentações fictícias. Só confirme se puder descartar o extrato atual. A abertura preserva bancos compatíveis. [Critérios dos perfis](sdd/changes/CHG-31-perfis-demonstrativos.md).
 
-- Depósito, saque e Pix com saldo atualizam o livro-razão atomicamente, em centavos. O Pix confirma o destinatário antes da transferência.
+- Pix com saldo atualiza o livro-razão atomicamente, em centavos, confirmando o destinatário antes da transferência. Depósito e saque foram removidos do app e da API ([CHG-32](sdd/changes/CHG-32-remover-saque-e-deposito.md)).
 - Cartões mostram limites; empréstimos mostram contratos cadastrados e parcelas. Não há nova contratação nesta fase.
 - Entrada chama cadastro e contas por HTTP. Pix reconsulta a chave por HTTP antes da transação. Ações locais e SQL não viram endpoints no Fluxo.
 - Opções oferece histórico, OpenAPI e Resetar Demo. Reset substitui os dados sintéticos atuais pelo seed inicial.
