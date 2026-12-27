@@ -1,4 +1,4 @@
-"""Simulador Banestes: dezesseis operações internas, duas externas simuladas e três técnicas, em uma porta."""
+"""Simulador Banestes: vinte operações internas, duas externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -35,10 +35,15 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         request.state.client=value
         return value
 
-    def changed(request,data):
+    def changed(request,data,status=201):
         try:database.backup()
         except (OSError,sqlite3.Error):request.app.state.backup_status='FALHOU'
-        return response(request,data,201)
+        return response(request,data,status)
+
+    def client_ip(request):
+        forwarded=request.headers.get('X-Forwarded-For')
+        if forwarded:return forwarded.split(',')[0].strip()
+        return request.client.host if request.client else '127.0.0.1'
 
     @app.exception_handler(BusinessError)
     async def domain_error(request,exc):return response(request,status=exc.status,error={'codigo':exc.code,'mensagem':exc.message})
@@ -64,9 +69,22 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def professional_data(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.professional_data(id_cliente))
+    @app.get('/api/v1/clientes/{id_cliente}/autorizacoes-externas',response_model=m.Envelope,tags=['Autorizações Externas'])
+    async def list_authorizations(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.list_external_authorizations(id_cliente))
+    @app.post('/api/v1/clientes/{id_cliente}/autorizacoes-externas',response_model=m.Envelope,status_code=201,tags=['Autorizações Externas'])
+    async def grant_authorization(request:Request,id_cliente:m.Id,body:m.ExternalAuthorizationInput):
+        client(request,id_cliente)
+        return changed(request,operations.record_external_authorization(id_cliente,body.servico_externo,'CONCEDIDA',request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),201)
+    @app.post('/api/v1/clientes/{id_cliente}/autorizacoes-externas/{servico_externo}/revogar',response_model=m.Envelope,tags=['Autorizações Externas'])
+    async def revoke_authorization(request:Request,id_cliente:m.Id,servico_externo:str):
+        client(request,id_cliente)
+        return changed(request,operations.record_external_authorization(id_cliente,servico_externo,'REVOGADA',request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),200)
     @app.get('/api/v1/clientes/{id_cliente}/fgts',response_model=m.Envelope,tags=['Clientes'])
     async def fgts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
+        operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
         return response(request,await transport.call(request,'GET',f'/external/caixa/v1/fgts/{id_cliente}'))
     @app.get('/external/caixa/v1/fgts/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
     async def external_caixa_fgts(request:Request,id_cliente:m.Id):
@@ -75,6 +93,7 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     @app.get('/api/v1/clientes/{id_cliente}/restituicao-ir',response_model=m.Envelope,tags=['Clientes'])
     async def tax_refund(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
+        operations.require_external_authorization(id_cliente,'RECEITA_IRPF')
         return response(request,await transport.call(request,'GET',f'/external/receita/v1/irpf/{id_cliente}'))
     @app.get('/external/receita/v1/irpf/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
     async def external_receita_irpf(request:Request,id_cliente:m.Id):
@@ -111,16 +130,31 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def cards(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.products(id_cliente,'cartoes'))
-    @app.get('/api/v1/clientes/{id_cliente}/modalidades-emprestimo',response_model=m.Envelope,tags=['Empréstimos'])
-    async def loan_modalities(request:Request,id_cliente:m.Id):
+    @app.get('/api/v1/modalidades-emprestimo',response_model=m.Envelope,tags=['Empréstimos'])
+    async def list_loan_modalities(request:Request):
+        client(request)
+        return response(request,operations.catalog_loan_modalities())
+    @app.get('/api/v1/clientes/{id_cliente}/modalidades-emprestimo/{codigo}/elegibilidade',response_model=m.Envelope,tags=['Empréstimos'])
+    async def loan_modality_eligibility(request:Request,id_cliente:m.Id,codigo:str):
         client(request,id_cliente)
+        operations.get_modality(codigo)
+        if codigo=='SAQUE_FGTS':
+            operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
+            fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
+            return response(request,operations.loan_modality_eligibility(codigo,fgts_data=fgts_data))
+        if codigo=='ANTECIPACAO_CREDITO':
+            operations.require_external_authorization(id_cliente,'RECEITA_IRPF')
+            try:prof=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/dados-profissionais')
+            except BusinessError as exc:
+                if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
+                else:raise
+            ir_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/restituicao-ir')
+            return response(request,operations.loan_modality_eligibility(codigo,prof=prof,ir_data=ir_data))
         try:prof=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/dados-profissionais')
         except BusinessError as exc:
             if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
             else:raise
-        fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
-        ir_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/restituicao-ir')
-        return response(request,operations.loan_modalities(prof,fgts_data,ir_data))
+        return response(request,operations.loan_modality_eligibility(codigo,prof=prof))
     @app.get('/api/v1/clientes/{id_cliente}/emprestimos',response_model=m.Envelope,tags=['Empréstimos'])
     async def loans(request:Request,id_cliente:m.Id):
         client(request,id_cliente)

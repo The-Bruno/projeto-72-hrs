@@ -39,6 +39,10 @@ class Reset(Input):
     confirmar: StrictBool
 
 
+class ExternalAuthorizationInput(Input):
+    servico_externo: Literal['CAIXA_FGTS', 'RECEITA_IRPF', 'OPEN_FINANCE', 'SCR']
+
+
 class Meta(BaseModel):
     correlation_id: str
     call_id: str

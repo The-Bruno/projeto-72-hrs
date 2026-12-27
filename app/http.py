@@ -36,16 +36,17 @@ def service(path):
         if provider=='scr':return 'externa_scr'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/autorizacoes-externas','autorizacoes'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 
 def safe_body(body):
     if not isinstance(body,dict):return None
-    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino_confirmada','valor','chave_pix','chave_pix_destino','confirmo_destinatario','confirmar'}
+    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino_confirmada','valor','chave_pix','chave_pix_destino','confirmo_destinatario','confirmar','servico_externo'}
     result={}
     for key,value in body.items():
         if key not in allowed:result['campos_extras_omitidos']=True
+        elif key=='servico_externo':result[key]=value if value in ('CAIXA_FGTS','RECEITA_IRPF','OPEN_FINANCE','SCR') else '[SERVICO_INVALIDO]'
         elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
         elif key=='valor':result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
         elif key.startswith('id_'):result[key]=value if type(value) is int and 0<value<=2147483647 else '[ID_INVALIDO]'
@@ -97,7 +98,7 @@ def install_capture(app):
         technical=path in ('/api/v1/saude','/api/v1/demo/reset') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
         if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
-            known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[0-9]{1,10}',route.path),path) for route in app.routes if hasattr(route,'path'))
+            known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',route.path),path) for route in app.routes if hasattr(route,'path'))
             raw=await request.body()
             try:body=safe_body(json.loads(raw)) if raw else None
             except (ValueError,UnicodeDecodeError):body={'conteudo_omitido':True}

@@ -1,9 +1,52 @@
 """Operações do modelo básico; sem motor ou estruturas regulatórias antecipadas."""
+import hashlib
+import json
 from datetime import date, datetime, timezone
 from uuid import uuid4
 from decimal import Decimal
-from app.database import one, many
+from app.database import one, many, stamp
 from app.models import cents, reais, MAX_MONEY
+
+EXTERNAL_TERMS = {
+    'CAIXA_FGTS': {
+        'entidade': 'Caixa',
+        'titulo': 'Consulta de Saldo FGTS (Caixa)',
+        'versao_termo': 'TERMO_CAIXA_FGTS_V1',
+        'finalidade': 'Autorizo o Banestes a consultar meu saldo disponível do FGTS e adesão ao Saque-Aniversário junto à Caixa para avaliar elegibilidade ao Saque FGTS.',
+    },
+    'RECEITA_IRPF': {
+        'entidade': 'Receita Federal',
+        'titulo': 'Consulta de Restituição IRPF (Receita Federal)',
+        'versao_termo': 'TERMO_RECEITA_IRPF_V1',
+        'finalidade': 'Autorizo o Banestes a consultar a situação e o valor da minha restituição de Imposto de Renda junto à Receita Federal para avaliar elegibilidade à Antecipação de Crédito.',
+    },
+    'OPEN_FINANCE': {
+        'entidade': 'Bacen',
+        'titulo': 'Compartilhamento Open Finance',
+        'versao_termo': 'TERMO_OPEN_FINANCE_V1',
+        'finalidade': 'Autorizo o Banestes a consultar minhas obrigações financeiras via Open Finance para composição do Painel de Dívidas.',
+    },
+    'SCR': {
+        'entidade': 'Bacen',
+        'titulo': 'Consulta ao SCR (Banco Central)',
+        'versao_termo': 'TERMO_SCR_BACEN_V1',
+        'finalidade': 'Autorizo o Banestes a consultar minha carteira de crédito no Sistema de Informações de Crédito (SCR) do Banco Central.',
+    },
+}
+
+
+def five_years_later(iso_utc):
+    dt = datetime.fromisoformat(iso_utc.replace('Z', '+00:00'))
+    try:
+        future = dt.replace(year=dt.year + 5)
+    except ValueError:
+        future = dt.replace(year=dt.year + 5, day=28)
+    return future.isoformat().replace('+00:00', 'Z')
+
+
+def authorization_hash(payload):
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
 class BusinessError(Exception):
@@ -46,11 +89,7 @@ class Operations:
             value=self.client(db,client)
             value['endereco']=one(db,'SELECT * FROM enderecos WHERE id_endereco=?',(value['id_endereco'],))
             prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
-            fgts=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
-            ir=one(db,'SELECT * FROM restituicoes_ir WHERE id_cliente=?',(client,))
             value['dados_profissionais']=dto(prof) if prof else None
-            value['saldo_fgts']=dto(fgts) if fgts else None
-            value['restituicao_ir']=dto(ir) if ir else None
             return value
 
     def professional_data(self,client):
@@ -59,6 +98,62 @@ class Operations:
             prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
             require(prof,404,'DADOS_PROFISSIONAIS_AUSENTES','Dados profissionais não cadastrados para este cliente.')
             return dto(prof)
+
+    def has_active_authorization(self,db,client,servico):
+        latest=one(db,'SELECT acao FROM autorizacoes_servicos_externos WHERE id_cliente=? AND servico_externo=? ORDER BY id_autorizacao DESC LIMIT 1',(client,servico))
+        return bool(latest and latest['acao']=='CONCEDIDA')
+
+    def require_external_authorization(self,client,servico):
+        term=EXTERNAL_TERMS.get(servico)
+        require(term,422,'SERVICO_EXTERNO_INVALIDO','Serviço externo inválido.')
+        with self.db.connect() as db:
+            self.client(db,client)
+            require(self.has_active_authorization(db,client,servico),403,'AUTORIZACAO_EXTERNA_NECESSARIA',f"É necessária sua autorização prévia para consultar {term['titulo']}.")
+
+    def list_external_authorizations(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            rows=many(db,'SELECT * FROM autorizacoes_servicos_externos WHERE id_cliente=? ORDER BY id_autorizacao DESC',(client,))
+        latest_by_service={}
+        for row in rows:
+            if row['servico_externo'] not in latest_by_service:
+                latest_by_service[row['servico_externo']]=row
+        ativas=[]
+        for servico,row in latest_by_service.items():
+            if row['acao']=='CONCEDIDA':
+                term=EXTERNAL_TERMS[servico]
+                ativas.append({**row,'entidade':term['entidade'],'titulo':term['titulo']})
+        historico=[{**row,'entidade':EXTERNAL_TERMS[row['servico_externo']]['entidade'],'titulo':EXTERNAL_TERMS[row['servico_externo']]['titulo']} for row in rows]
+        catalogo=[{'servico_externo':k,'entidade':v['entidade'],'titulo':v['titulo'],'versao_termo':v['versao_termo'],'finalidade':v['finalidade'],'ativa':k in latest_by_service and latest_by_service[k]['acao']=='CONCEDIDA'} for k,v in EXTERNAL_TERMS.items() if k in ('CAIXA_FGTS','RECEITA_IRPF')]
+        return {'ativas':ativas,'historico':historico,'catalogo':catalogo}
+
+    def record_external_authorization(self,client,servico,acao,correlation_id,ip_origem,user_agent):
+        term=EXTERNAL_TERMS.get(servico)
+        require(term,422,'SERVICO_EXTERNO_INVALIDO','Serviço externo inválido.')
+        evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
+        ip=(ip_origem or '127.0.0.1')[:64];ua=(user_agent or 'desconhecido')[:180]
+        canal='APP_BANESTES';metodo='SESSAO_APP_DEMO'
+        digest=authorization_hash({
+            'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
+            'servico_externo':servico,'acao':acao,'versao_termo':term['versao_termo'],
+            'finalidade':term['finalidade'],'canal':canal,'metodo_autenticacao':metodo,
+            'ip_origem':ip,'user_agent':ua,'ocorrido_em':ocorrido_em,'retencao_ate':retencao_ate,
+        })
+        with self.db.transaction() as db:
+            self.client(db,client)
+            active=self.has_active_authorization(db,client,servico)
+            if acao=='CONCEDIDA':
+                require(not active,409,'AUTORIZACAO_JA_ATIVA','Este serviço externo já está autorizado para o cliente.')
+            else:
+                require(active,409,'AUTORIZACAO_INATIVA','Não há autorização ativa deste serviço para revogar.')
+            cursor=db.execute(
+                """INSERT INTO autorizacoes_servicos_externos
+                   (evidencia_id,correlation_id,id_cliente,servico_externo,acao,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,retencao_ate,hash_sha256)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (evidencia_id,correlation_id,client,servico,acao,term['versao_termo'],term['finalidade'],canal,metodo,ip,ua,ocorrido_em,retencao_ate,digest),
+            )
+            saved=one(db,'SELECT * FROM autorizacoes_servicos_externos WHERE id_autorizacao=?',(cursor.lastrowid,))
+        return {**saved,'entidade':term['entidade'],'titulo':term['titulo']}
 
     def fgts(self,client):
         with self.db.connect() as db:
@@ -175,32 +270,45 @@ class Operations:
         else:resumo=None
         return {'decimo_terceiro':decimo,'restituicao_ir':ir,'resumo':resumo}
 
-    def loan_modalities(self,prof,fgts_data,ir_data=None):
-        vinculo=prof.get('tipo_vinculo') if prof else None
-        fgts_obj=(fgts_data or {}).get('fgts')
-        has_fgts=bool((fgts_data or {}).get('possui_fgts') and fgts_obj and fgts_obj.get('saque_aniversario_ativo') and cents(fgts_obj.get('saldo_disponivel','0.00'))>0)
-        antecipacao=self._evaluate_anticipation(prof,ir_data)
+    def catalog_loan_modalities(self):
         with self.db.connect() as db:
-            rows=many(db,'SELECT * FROM modalidades_emprestimo WHERE ativa=1 ORDER BY ordem_exibicao,id_modalidade')
-        items=[]
-        for row in rows:
-            code=row['codigo'];elegivel=True;diferenciada=False;motivo=None;detalhes=None
-            if code=='CONSIGNADO':
-                elegivel=vinculo in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS')
-                diferenciada=vinculo=='CLT_PUBLICO'
-                if not elegivel:motivo='Requer vínculo elegível ao consignado'
-            elif code=='EMPRESTIMO_CLT':
-                elegivel=vinculo in ('CLT_PRIVADO','CLT_PUBLICO')
-                diferenciada=vinculo=='CLT_PUBLICO'
-                if not elegivel:motivo='Disponível apenas para vínculo CLT'
-            elif code=='ANTECIPACAO_CREDITO':
-                elegivel=antecipacao['decimo_terceiro']['elegivel'] or antecipacao['restituicao_ir']['elegivel']
-                detalhes=antecipacao
-                if not elegivel:motivo=f"13º: {antecipacao['decimo_terceiro']['motivo_indisponibilidade']} · IR: {antecipacao['restituicao_ir']['motivo_indisponibilidade']}"
-            elif code=='SAQUE_FGTS':
-                elegivel=has_fgts
-                if not elegivel:motivo='Sem saldo FGTS elegível'
-            item={'id_modalidade':row['id_modalidade'],'codigo':code,'nome':row['nome'],'descricao':row['descricao'],'elegivel':elegivel,'condicao_diferenciada':diferenciada,'motivo_indisponibilidade':motivo}
-            if detalhes is not None:item['detalhes']=detalhes
-            items.append(item)
-        return {'itens':items}
+            rows=many(db,'SELECT id_modalidade,codigo,nome,descricao,ordem_exibicao FROM modalidades_emprestimo WHERE ativa=1 ORDER BY ordem_exibicao,id_modalidade')
+        return {'itens':rows}
+
+    def get_modality(self,codigo):
+        with self.db.connect() as db:
+            row=one(db,'SELECT id_modalidade,codigo,nome,descricao,ordem_exibicao FROM modalidades_emprestimo WHERE codigo=? AND ativa=1',(codigo,))
+        require(row,404,'MODALIDADE_AUSENTE','Modalidade de empréstimo não encontrada.')
+        return row
+
+    def loan_modality_eligibility(self,codigo,prof=None,fgts_data=None,ir_data=None):
+        row=self.get_modality(codigo)
+        vinculo=prof.get('tipo_vinculo') if prof else None
+        elegivel=True;diferenciada=False;motivo=None;detalhes=None;dados_externos=None
+        if codigo=='CONSIGNADO':
+            elegivel=vinculo in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS')
+            diferenciada=vinculo=='CLT_PUBLICO'
+            if not elegivel:motivo='Requer vínculo elegível ao consignado'
+        elif codigo=='EMPRESTIMO_CLT':
+            elegivel=vinculo in ('CLT_PRIVADO','CLT_PUBLICO')
+            diferenciada=vinculo=='CLT_PUBLICO'
+            if not elegivel:motivo='Disponível apenas para vínculo CLT'
+        elif codigo=='ANTECIPACAO_CREDITO':
+            antecipacao=self._evaluate_anticipation(prof,ir_data)
+            elegivel=antecipacao['decimo_terceiro']['elegivel'] or antecipacao['restituicao_ir']['elegivel']
+            detalhes=antecipacao
+            dados_externos={'restituicao_ir':ir_data}
+            if not elegivel:motivo=f"13º: {antecipacao['decimo_terceiro']['motivo_indisponibilidade']} · IR: {antecipacao['restituicao_ir']['motivo_indisponibilidade']}"
+        elif codigo=='SAQUE_FGTS':
+            fgts_obj=(fgts_data or {}).get('fgts')
+            has_fgts=bool((fgts_data or {}).get('possui_fgts') and fgts_obj and fgts_obj.get('saque_aniversario_ativo') and cents(fgts_obj.get('saldo_disponivel','0.00'))>0)
+            elegivel=has_fgts
+            dados_externos={'fgts':fgts_data}
+            if not elegivel:motivo='Sem saldo FGTS elegível'
+        result={
+            'id_modalidade':row['id_modalidade'],'codigo':codigo,'nome':row['nome'],'descricao':row['descricao'],
+            'elegivel':elegivel,'condicao_diferenciada':diferenciada,'motivo_indisponibilidade':motivo,
+        }
+        if detalhes is not None:result['detalhes']=detalhes
+        if dados_externos is not None:result['dados_externos']=dados_externos
+        return result
