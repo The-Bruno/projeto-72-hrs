@@ -1,0 +1,20 @@
+{
+  "scope": "CHG-29",
+  "date": "2026-12-27",
+  "tests": 61,
+  "passed": 61,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": 2,
+  "seconds": 78.471,
+  "full_suite_executed": false,
+  "colab_live_executed": false,
+  "drive_mount_simulated": true,
+  "git_pip_in_cell_tests_simulated": true,
+  "sqlite_and_http_real": true,
+  "main_cell_lines_before": [20, 17, 19, 3],
+  "main_cell_lines_after": [20, 7, 11, 4],
+  "notebook_sha256": "b28e88671232d6678bbffd9da7391412a6f089c158b1b54dcf40fbd58f7e2697",
+  "publication": "blocked: .git/index.lock permission denied"
+}
