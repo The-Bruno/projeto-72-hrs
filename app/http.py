@@ -34,7 +34,7 @@ def service(path):
         if provider=='scr':return 'externa_scr'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 

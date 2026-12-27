@@ -125,3 +125,26 @@ class Operations:
             require(value,404,'EMPRESTIMO_AUSENTE','Empréstimo fictício não encontrado.')
             require(value['id_cliente']==client,403,'TITULAR_DIVERGENTE','O empréstimo não pertence ao cliente selecionado.')
             return {'id_emprestimo':loan,'itens':[dto(r) for r in many(db,'SELECT * FROM parcelas_emprestimo WHERE id_emprestimo=? ORDER BY numero_parcela',(loan,))]}
+
+    def loan_modalities(self,prof,fgts_data):
+        vinculo=prof.get('tipo_vinculo') if prof else None
+        fgts_obj=(fgts_data or {}).get('fgts')
+        has_fgts=bool((fgts_data or {}).get('possui_fgts') and fgts_obj and fgts_obj.get('saque_aniversario_ativo') and cents(fgts_obj.get('saldo_disponivel','0.00'))>0)
+        with self.db.connect() as db:
+            rows=many(db,'SELECT * FROM modalidades_emprestimo WHERE ativa=1 ORDER BY ordem_exibicao,id_modalidade')
+        items=[]
+        for row in rows:
+            code=row['codigo'];elegivel=True;diferenciada=False;motivo=None
+            if code=='CONSIGNADO':
+                elegivel=vinculo in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS')
+                diferenciada=vinculo=='CLT_PUBLICO'
+                if not elegivel:motivo='Requer vínculo elegível ao consignado'
+            elif code=='EMPRESTIMO_CLT':
+                elegivel=vinculo in ('CLT_PRIVADO','CLT_PUBLICO')
+                diferenciada=vinculo=='CLT_PUBLICO'
+                if not elegivel:motivo='Disponível apenas para vínculo CLT'
+            elif code=='SAQUE_FGTS':
+                elegivel=has_fgts
+                if not elegivel:motivo='Sem saldo FGTS elegível'
+            items.append({'id_modalidade':row['id_modalidade'],'codigo':code,'nome':row['nome'],'descricao':row['descricao'],'elegivel':elegivel,'condicao_diferenciada':diferenciada,'motivo_indisponibilidade':motivo})
+        return {'itens':items}

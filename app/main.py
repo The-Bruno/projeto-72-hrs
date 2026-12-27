@@ -1,4 +1,4 @@
-"""Simulador Banestes: quatorze operações internas, uma externa simulada e três técnicas, em uma porta."""
+"""Simulador Banestes: quinze operações internas, uma externa simulada e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -103,6 +103,15 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def cards(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.products(id_cliente,'cartoes'))
+    @app.get('/api/v1/clientes/{id_cliente}/modalidades-emprestimo',response_model=m.Envelope,tags=['Empréstimos'])
+    async def loan_modalities(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        try:prof=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/dados-profissionais')
+        except BusinessError as exc:
+            if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
+            else:raise
+        fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
+        return response(request,operations.loan_modalities(prof,fgts_data))
     @app.get('/api/v1/clientes/{id_cliente}/emprestimos',response_model=m.Envelope,tags=['Empréstimos'])
     async def loans(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
