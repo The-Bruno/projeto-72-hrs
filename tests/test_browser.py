@@ -26,7 +26,7 @@ def enter(page):
     page.locator('.home-top').wait_for()
 
 def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
-    assert page.get_by_text('Olá, Carlos Demo',exact=True).is_visible()
+    assert page.get_by_text('Olá, Carlos Devedor',exact=True).is_visible()
     assert page.locator('#flow-blocks .flow-block').count()==0
     enter(page)
     expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
@@ -52,7 +52,7 @@ def test_ca84_ca85_deposit_withdraw_and_pix(page):
     expect(page.locator('.phone-body')).to_contain_text('975,00')
     expect(page.locator('.phone-body')).to_contain_text('Pix enviado')
 
-def test_ca83_ca86_without_account_can_read_cards_and_loans(page):
+def test_ca83_ca86_without_account_can_read_cards_and_loans(page, without_account):
     page.get_by_role('button',name='Trocar',exact=True).click()
     page.locator('[data-client="3"]').click();enter(page)
     expect(page.get_by_role('button',name='Pix',exact=True)).to_be_disabled()
@@ -97,3 +97,45 @@ def test_ca88_responsive_fonts_and_inert_json(page):
     assert 'Nunito' in page.locator('body').evaluate('(e)=>getComputedStyle(e).fontFamily')
     page.evaluate("document.querySelector('#response-json').innerHTML=highlight({texto:'<img src=x onerror=alert(1)>'})")
     assert page.locator('#response-json img').count()==0
+
+
+def test_ca89_01_switch_profiles_and_inspect_loans(page):
+    phone = page.locator('#screen')
+    profiles = [
+        ('Carlos Devedor', '1.000,00', 'Em atraso', ['Atrasada', 'Pendente', 'Pendente']),
+        ('Mariana Boa Pagadora', '2.000,00', 'Quitado', ['Paga'] * 3),
+        ('Pedro Poupador', '50.000,00', None, []),
+    ]
+    for name, balance, status, installments in profiles:
+        page.get_by_role('button', name='Trocar', exact=True).click()
+        expect(phone.locator('.account-option strong')).to_have_text([p[0] for p in profiles])
+        phone.get_by_text(name, exact=True).click()
+        expect(phone.locator('.login-details')).to_contain_text(name)
+        enter(page)
+        expect(phone.locator('.identity')).to_contain_text(name)
+        expect(phone.locator('.balance strong')).to_contain_text(balance)
+        expect(page.locator('#flow-blocks .flow-block strong')).to_have_text(
+            ['Entrada', 'Entrada → Clientes', 'Entrada → Contas'])
+        phone.get_by_role('button', name='Empréstimos', exact=True).click()
+        if status:
+            expect(phone.locator('.loan-status')).to_have_text(status)
+            phone.get_by_role('button', name='Visualizar parcelas ›').click()
+            expect(phone.locator('.loan-status')).to_have_text(installments)
+            expect(phone.get_by_text('Pago em', exact=False)).to_have_count(3 if status == 'Quitado' else 0)
+            phone.get_by_role('button', name='Voltar', exact=True).click()
+        else:
+            expect(phone).to_contain_text('Nenhum empréstimo cadastrado.')
+            expect(phone.locator('[data-loan]')).to_have_count(0)
+        phone.get_by_role('button', name='Voltar', exact=True).click()
+        phone.get_by_role('button', name='Sair', exact=True).click()
+
+
+def test_reset_reloads_previous_demo_names(page, demo):
+    with demo.database.transaction() as db:
+        db.execute("UPDATE clientes SET nome_completo='Carlos Demo' WHERE id_cliente=1")
+    page.reload()
+    expect(page.locator('.login-details')).to_contain_text('Carlos Demo')
+    page.locator('.tools summary').click()
+    page.get_by_role('button', name='Resetar Demo', exact=True).click()
+    page.get_by_role('button', name='Confirmar reinício', exact=True).click()
+    expect(page.locator('.login-details')).to_contain_text('Carlos Devedor')

@@ -30,7 +30,7 @@ def test_ca82_02_incompatible_database_is_not_destroyed(tmp_path):
     script=Path('tools/rebuild_local_database.py').read_text(encoding='utf-8')
     assert "ROOT/'runtime'" in script and "'-wal','-shm','-journal'" in script and 'rmtree' not in script
 
-def test_ca83_01_client_without_account_and_two_accounts(demo):
+def test_ca83_01_client_without_account_and_two_accounts(demo, without_account):
     assert len(demo.client.get('/api/v1/clientes/1/contas').json()['dados']['itens'])==2
     for resource in ['contas','cartoes','emprestimos']:
         r=demo.client.get(f'/api/v1/clientes/3/{resource}',headers={'X-Cliente-ID':'3'})
@@ -38,6 +38,7 @@ def test_ca83_01_client_without_account_and_two_accounts(demo):
         assert len(r.json()['dados']['itens'])==(0 if resource=='contas' else 1)
     loan=demo.client.get('/api/v1/clientes/3/emprestimos',headers={'X-Cliente-ID':'3'}).json()['dados']['itens'][0]
     assert loan['id_conta_destino'] is None
+    assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':3}).json()['dados']['id_conta_selecionada'] is None
     with demo.database.connect() as db:
         with pytest.raises(sqlite3.IntegrityError):db.execute('UPDATE contas SET id_cliente=999 WHERE id_conta=1')
 
@@ -50,13 +51,12 @@ def test_ca83_02_entry_uses_only_client_and_accounts(demo):
     assert [c['servico_destino'] for c in calls]==['entrada','clientes','contas']
     root=calls[0]['call_id'];assert all(c['parent_call_id']==root for c in calls[1:])
     assert all(c['status_http']==200 for c in calls)
-    assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':3}).json()['dados']['id_conta_selecionada'] is None
     assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':99}).status_code==404
     with demo.database.transaction() as db:db.execute("UPDATE clientes SET status_cadastro='BLOQUEADO' WHERE id_cliente=1")
     assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':1}).status_code==409
 
 def test_ca84_01_statement_and_seed_reconcile(demo):
-    for account,client in [(1,1),(2,1),(3,2)]:
+    for account,client in [(1,1),(2,1),(3,2),(4,3)]:
         statement=demo.client.get(f'/api/v1/contas/{account}/extrato',headers={'X-Cliente-ID':str(client)}).json()['dados']
         total=sum((Decimal(t['valor'])*(1 if t['natureza']=='CREDITO' else -1) for t in statement['itens']),Decimal(0))
         assert total==Decimal(statement['saldo_atual'])
@@ -94,7 +94,7 @@ def test_ca84_03_concurrency_and_pix_rollback(demo,monkeypatch):
 def test_ca85_01_lookup_readonly_and_unknown_key_masked(demo):
     before=demo.client.get('/api/v1/contas/1/extrato').json()['dados']
     r=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':'mariana.demo@example.invalid'})
-    assert r.status_code==200 and r.json()['dados']['destinatario']['nome_completo']=='Mariana Demo'
+    assert r.status_code==200 and r.json()['dados']['destinatario']['nome_completo']=='Mariana Boa Pagadora'
     interaction=str(uuid4());unknown='entrada-nao-cadastrada@example.invalid'
     assert demo.client.post('/api/v1/pix/consultas',json={'chave_pix':unknown},headers={'X-Interacao-ID':interaction}).status_code==404
     trace=demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').text
@@ -115,7 +115,7 @@ def test_ca86_01_products_readonly_and_isolated(demo):
     cards=demo.client.get('/api/v1/clientes/3/cartoes',headers={'X-Cliente-ID':'3'}).json()['dados']['itens']
     assert cards[0]['limite_disponivel']=='5000.00'
     assert demo.client.get('/api/v1/emprestimos/2/parcelas',headers={'X-Cliente-ID':'1'}).status_code==403
-    assert len(demo.client.get('/api/v1/emprestimos/2/parcelas',headers={'X-Cliente-ID':'3'}).json()['dados']['itens'])==3
+    assert len(demo.client.get('/api/v1/emprestimos/2/parcelas',headers={'X-Cliente-ID':'2'}).json()['dados']['itens'])==3
     assert demo.client.post('/api/v1/clientes/3/cartoes',json={}).status_code==405
 
 def test_ca87_01_http_parentage_inspection_and_polling(demo):
