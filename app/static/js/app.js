@@ -1,7 +1,7 @@
  'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],assets=window.DEMO_ASSETS;
 const state={session:crypto.randomUUID(),client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null};
-const pixCatalog=[{client:2,key:'mariana.demo@example.invalid'},{client:1,key:'carlos.demo@example.invalid'}];
+const pixCatalog=[{client:1,key:'carlos.demo@example.invalid'},{client:2,key:'mariana.demo@example.invalid'},{client:3,key:'pedro.demo@example.invalid'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n??0);
 const uuid=()=>crypto.randomUUID();
