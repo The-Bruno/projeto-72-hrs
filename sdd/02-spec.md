@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-30 — Escopo proposto da primeira base simples
+## CHG-30 — Escopo da base simples implementada
 
-[Requisitos RF-82…RF-88, RNF-35…RNF-38 e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md). **Aprovado explicitamente pelo usuário; implementação em andamento.** Cliente torna-se o titular dos produtos; conta é opcional; cartão independe de conta; empréstimo tem destino opcional. Dez tabelas do novo modelo, entrada/seleção, saldo/extrato, depósito/saque e Pix com saldo entre contas fictícias. Cartão/limite e empréstimo/parcelas são somente consulta nesta rodada. Sem CRUD integral, contratação nova, motor, ofertas, consentimentos, Medallion ou fontes externas.
+[Requisitos RF-82…RF-88, RNF-35…RNF-38 e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md). **Aprovado explicitamente pelo usuário; implementação concluída e validada localmente: 23 testes aprovados.** Cliente torna-se o titular dos produtos; conta é opcional; cartão independe de conta; empréstimo tem destino opcional. Dez tabelas do novo modelo, entrada/seleção, saldo/extrato, depósito/saque e Pix com saldo entre contas fictícias. Cartão/limite e empréstimo/parcelas são somente consulta nesta rodada. Sem CRUD integral, contratação nova, motor, ofertas, consentimentos, Medallion ou fontes externas.
 
 Saldo e livro-razão devem conciliar em centavos. Pix confirma destinatário e grava as duas pontas atomicamente. Preservar apresentação, Raio-X/Fluxo HTTP verdadeiro e Colab. T-265…T-274. Após aceite, este incremento substitui os requisitos anteriores incompatíveis nesta fase; os textos abaixo permanecem como histórico. A Constituição só recebe o ajuste pontual proposto após aprovação explícita.
 

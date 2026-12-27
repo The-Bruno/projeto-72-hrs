@@ -1,19 +1,19 @@
 # Backlog executável e rastreabilidade
 
-## CHG-30 — Recomeço simples (aprovado)
+## CHG-30 — Base simples entregue localmente
 
-[Escopo e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md), [DDL](changes/CHG-30-modelo.sql), [ajustes constitucionais propostos](changes/CHG-30-constituicao-proposta.md) e [REST](04-contracts.md#chg-30--contratos-propostos-para-a-base-simples). RF-82…88/RNF-35…38. “Faça” solicitou a preparação documental; o aceite do pacote detalhado antecede a exclusão/código. `01-constitution.md` e banco original permanecem intactos nesta etapa.
+[Escopo e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md), [DDL](changes/CHG-30-modelo.sql), [ajustes constitucionais propostos](changes/CHG-30-constituicao-proposta.md) e [REST](04-contracts.md#chg-30--contratos-propostos-para-a-base-simples). RF-82…88/RNF-35…38. “Faça” solicitou a preparação documental; o aceite do pacote detalhado antecede a exclusão/código. Os seis princípios aprovados foram aplicados; somente o banco local delimitado foi recriado. C-04/C-08/C-09/C-10 permanecem intactos. [Validação: 23 testes aprovados e print local](../validation/chg30.md). Entrega para teste do usuário; sem publicação remota.
 
 - [x] T-265 — Inspecionar novo modelo; preparar escopo mínimo, DDL/REST/BDD/proposta constitucional e sincronizar bases.
 - [x] T-266 — Receber aprovação explícita do pacote, da exclusão delimitada e dos seis textos constitucionais.
-- [ ] T-267 — Aplicar ajustes aprovados e preservar referência recuperável do código anterior.
-- [ ] T-268 — Recriar somente o banco local autorizado com dez tabelas/seed, sem importar legado.
-- [ ] T-269 — Implementar as 14 operações básicas e três técnicas, removendo rotas/consumidores legados.
-- [ ] T-270 — Adaptar telas existentes e trace HTTP às funções previstas, preservando visual/fontes.
-- [ ] T-271 — Ajustar Colab/bootstrap para a base nova, sem restauração automática de banco antigo/Drive.
-- [ ] T-272 — Executar 13 BDD, integridade/precisão/concorrência, OpenAPI e inspeção de UI/HTTP.
-- [ ] T-273 — Registrar resultados/privacidade e separar commits documentais/implementação quando autorizado.
-- [ ] T-274 — Entregar ao usuário para testes; aguardar pedidos de funções individuais.
+- [x] T-267 — Aplicar ajustes aprovados e preservar referência recuperável do código anterior.
+- [x] T-268 — Recriar somente o banco local autorizado com dez tabelas/seed, sem importar legado.
+- [x] T-269 — Implementar as 14 operações básicas e três técnicas, removendo rotas/consumidores legados.
+- [x] T-270 — Adaptar telas existentes e trace HTTP às funções previstas, preservando visual/fontes.
+- [x] T-271 — Ajustar Colab/bootstrap para a base nova, sem restauração automática de banco antigo/Drive.
+- [x] T-272 — Executar 13 BDD, integridade/precisão/concorrência, OpenAPI e inspeção de UI/HTTP.
+- [x] T-273 — Registrar resultados/privacidade e separar commits documentais/implementação quando autorizado.
+- [x] T-274 — Entregar ao usuário para testes; aguardar pedidos de funções individuais.
 
 Não executar pendências regulatórias/publicações antigas como parte desta fase. Resultados de validação abaixo pertencem ao histórico anterior; não validam a nova implementação. Ordem: T-265 → aceite T-266 → T-267/268 → T-269/270/271 → T-272/273 → teste do usuário T-274.
 

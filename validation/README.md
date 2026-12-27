@@ -1,3 +1,11 @@
+# Estado atual — CHG-30
+
+[Núcleo bancário simples implementado localmente](chg30.md): dez tabelas, 17 rotas, 23 testes aprovados e servidor local reiniciado. Print em artifacts/chg30/tela-final.png. Dados exclusivamente fictícios; funções BCB ficam para incrementos futuros. Sem publicação remota desta nova base.
+
+---
+
+Histórico das entregas anteriores (não valida o escopo atual):
+
 # CHG-28 — Auditoria obrigatória e atualização Colab
 
 [Relatório e limites](chg28.md): **276 testes distintos aprovados no consolidado**, sem falhas ou pulos pendentes. Política por procedimento, migração 6, marcos SCR, metadados/UX, diagramas e notebook atualizados; demais princípios da Constituição preservados após ajuste aprovado de C-05. Nenhum commit/push novo: escrita de `.git/index.lock` negada. Leitura do GitHub recuperada; `main` ainda no commit antigo. Colab e Drive reais não executados nesta rodada. Continuação preparada em `tools/publish.ps1`; CA80-02 e publicação permanecem pendentes.

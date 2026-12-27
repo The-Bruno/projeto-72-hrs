@@ -1,6 +1,6 @@
 # CHG-30 — Ajustes propostos na Constituição
 
-**Somente proposta, pendente de aprovação explícita.** Este arquivo não altera `sdd/01-constitution.md`. Após aceite do CHG-30 e destes textos, substituir apenas os seis princípios indicados. C-04/C-08/C-09/C-10 permanecem sem alteração; regras operacionais do agente não são acrescentadas à Constituição.
+**Aprovado explicitamente pelo usuário junto ao CHG-30 e aplicado em `sdd/01-constitution.md`.** Somente os seis princípios indicados foram substituídos. C-04/C-08/C-09/C-10 permanecem sem alteração; regras operacionais do agente não são acrescentadas à Constituição.
 
 ## C-01 — Propósito e evolução incremental (texto proposto)
 

@@ -74,7 +74,7 @@ Inventário completo, DTOs/envelope e encadeamentos em [04-contracts.md — CHG-
 
 Preservar quadro, fontes, marca, telefone e Raio-X/Fluxo da versão local, sem redesenhar o layout. Home/Menu passam a oferecer somente funções da primeira entrega. Saem os atalhos de ofertas, preferências, crédito novo e Painel regulatório; o app Sicoob fica fora desta base de um banco. Imagens/fontes existentes permanecem, sem recópia de capturas. Formulários de depósito/saque e consulta de produtos reutilizam os componentes visuais atuais.
 
-## 6. Troca destrutiva planejada — não executada neste pacote
+## 6. Troca destrutiva aprovada e executada localmente
 
 1. Preservar o trabalho de código/documentação já existente e registrar uma referência recuperável antes de removê-lo da execução. Não usar reset/clean/checkout para descartar alterações locais anteriores.
 2. Parar o servidor da demo e fechar conexões. Resolver e conferir o caminho do alvo local: **`C:\meus-projetos\desafio-codex\runtime\simulador.db`**, atualmente existente. Somente esse arquivo e seus sidecars `-wal`, `-shm`, `-journal` podem ser excluídos nesta reconstrução local; não excluir a pasta runtime recursivamente.
@@ -84,27 +84,31 @@ Preservar quadro, fontes, marca, telefone e Raio-X/Fluxo da versão local, sem r
 
 ## 7. Constituição e evolução
 
-A Constituição atual exige componentes que saem desta fase e proíbe apagar o histórico da demo. A proposta pontual de substituição de **C-01/C-02/C-03/C-05/C-06/C-07** está em [CHG-30-constituicao-proposta.md](CHG-30-constituicao-proposta.md). **`01-constitution.md` permanece intacto** até aceite explícito desse ajuste. Privacidade, identidade visual, stack e governança permanecem.
+A Constituição anterior exigia componentes que saíram desta fase e vedava apagar o histórico da demo. A substituição pontual de **C-01/C-02/C-03/C-05/C-06/C-07** foi aprovada explicitamente e aplicada conforme [CHG-30-constituicao-proposta.md](CHG-30-constituicao-proposta.md). C-04/C-08/C-09/C-10 foram preservados integralmente. Privacidade, identidade visual, stack e governança permanecem.
 
-A aprovação deste pacote substitui a aplicação obrigatória das funções regulatórias anteriores nesta fase, sem declarar sua implementação futura. Cada nova função recebe objetivo/contrato/BDD pequeno, aceite e implementação próprios, seguida do teste do usuário. Publicação desta nova base não é executada nesta etapa documental.
+A aprovação deste pacote substitui a aplicação obrigatória das funções regulatórias anteriores nesta fase, sem declarar sua implementação futura. Cada nova função recebe objetivo/contrato/BDD pequeno, aceite e implementação próprios, seguida do teste do usuário. Esta nova base foi entregue localmente para teste do usuário, sem publicação remota nesta rodada.
 
 ## 8. Tarefas ordenadas
 
 - [x] **T-265** — Ler modelo/estado local, delimitar primeira entrega e preparar CHG-30, DDL, REST e referências nas bases.
 - [x] **T-266** — Receber aprovação explícita do pacote, inclusive exclusão delimitada e texto constitucional proposto.
-- [ ] **T-267** — Aplicar somente os ajustes constitucionais aprovados; preservar baseline recuperável e inventariar consumidores a remover.
-- [ ] **T-268** — Recriar o banco local autorizado com dez tabelas/seed, sem importar o legado.
-- [ ] **T-269** — Substituir routers/DTOs/operações pelo inventário mínimo; manter apenas encadeamentos de negócio necessários.
-- [ ] **T-270** — Conectar telas básicas e trace HTTP; remover acesso visual às funções adiadas.
-- [ ] **T-271** — Adaptar notebook/bootstrap para a base nova sem restauração silenciosa do legado.
-- [ ] **T-272** — Executar os 13 BDD, integridade/precisão/concorrência, OpenAPI e inspeção de UI/HTTP.
-- [ ] **T-273** — Registrar resultados, conferir privacidade e separar commits SDD/implementação quando autorizado.
-- [ ] **T-274** — Entregar a base para teste do usuário; aguardar pedidos individuais antes de ampliar funções.
+- [x] **T-267** — Aplicar somente os ajustes constitucionais aprovados; preservar baseline recuperável e inventariar consumidores a remover.
+- [x] **T-268** — Recriar o banco local autorizado com dez tabelas/seed, sem importar o legado.
+- [x] **T-269** — Substituir routers/DTOs/operações pelo inventário mínimo; manter apenas encadeamentos de negócio necessários.
+- [x] **T-270** — Conectar telas básicas e trace HTTP; remover acesso visual às funções adiadas.
+- [x] **T-271** — Adaptar notebook/bootstrap para a base nova sem restauração silenciosa do legado.
+- [x] **T-272** — Executar os 13 BDD, integridade/precisão/concorrência, OpenAPI e inspeção de UI/HTTP.
+- [x] **T-273** — Registrar resultados, conferir privacidade e separar commits SDD/implementação quando autorizado.
+- [x] **T-274** — Entregar a base para teste do usuário; aguardar pedidos individuais antes de ampliar funções.
 
 Ordem: T-265 → aprovação T-266 → T-267/268 → T-269/270/271 → T-272/273 → T-274. Tarefas antigas incompatíveis ficam históricas após aprovação; não executar publicações ou funcionalidades pendentes de CHGs anteriores como parte deste recomeço.
 
-## 9. Verificação documental realizada
+## 9. Verificação documental anterior à implementação
 
 DDL executado exclusivamente em SQLite `:memory:`: dez tabelas, 83 atributos com nomes/ordem iguais ao modelo-fonte, integridade/FKs válidas. Cliente sem conta com cartão/empréstimo, empréstimo com destino NULL e cliente com duas contas foram aceitos. Valor monetário fracionário no armazenamento, FK órfã, limite disponível superior ao total e parcela duplicada foram recusados. Inventário reconciliado: 17 rotas e 13 BDD. Isso valida o desenho, não executa os BDD da aplicação futura.
 
 Hashes do banco local e de `01-constitution.md` foram comparados antes/depois e permaneceram idênticos. Somente documentos SDD foram criados/atualizados; não houve exclusão de banco, alteração de endpoints, commit ou push nesta etapa.
+
+## 10. Entrega implementada após aprovação
+
+Base simples reconstruída localmente; 23 testes aprovados, zero falhas/pulos, incluindo 13 aceites, seis jornadas renderizadas e quatro verificações Colab/backup. Servidor local reiniciado na porta 8000 e print solicitado capturado em artifacts/chg30/tela-final.png. Baseline recuperável em baseline/chg30-antes. [Evidências e limites](../../validation/chg30.md). Entrega técnica concluída para teste do usuário, sem publicação remota ou novas funções BCB.
