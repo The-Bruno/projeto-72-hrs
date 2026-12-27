@@ -1,9 +1,8 @@
 """Dez tabelas, conexão fechada por operação e transações financeiras curtas."""
-import calendar
 import sqlite3
 import threading
 from contextlib import contextmanager, closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
@@ -67,32 +66,61 @@ class Database:
             yield db
 
     def seed(self, db):
-        db.execute("INSERT INTO enderecos VALUES(1,'Rua da Demonstração','0',NULL,'Bairro Fictício','Cidade Demo','ES','00000000',?)",(stamp(),))
+        now = datetime.now(timezone.utc)
+
+        def days_ago(days):
+            return (now - timedelta(days=days)).isoformat().replace('+00:00', 'Z')
+
+        opened = days_ago(150)
+        db.execute("INSERT INTO enderecos VALUES(1,'Rua da Demonstração','0',NULL,'Bairro Fictício','Cidade Demo','ES','00000000',?)",(opened,))
         db.executemany('INSERT INTO tipos_contas VALUES(?,?,?,?,?)',[(1,'CORRENTE','Conta corrente',0,0),(2,'POUPANCA','Poupança',0,1)])
-        db.execute("INSERT INTO agencias VALUES(1,1,'900','Agência demonstrativa','ATIVA',?)",(stamp(),))
-        for i,name in [(1,'Carlos Demo'),(2,'Mariana Demo'),(3,'Pedro Demo')]:
-            db.execute('INSERT INTO clientes VALUES(?,1,?,?,?,NULL,?,\'ATIVO\',?)',
-                       (i,name,f'{i:011}',f'cliente{i}@example.invalid','2000-01-01',stamp()))
-        for i,client,kind,balance in [(1,1,1,100000),(2,1,2,50000),(3,2,1,200000)]:
-            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,?,0,'ATIVA',?)",(i,client,kind,f'90000{i}-0',balance,stamp()))
-            opening = balance - (30000 if i == 1 else 0)
-            self.ledger(db,i,'DEPOSITO','CREDITO',opening,opening)
-            if i == 1:self.ledger(db,i,'EMPRESTIMO_CREDITO','CREDITO',30000,balance)
+        db.execute("INSERT INTO agencias VALUES(1,1,'900','Agência demonstrativa','ATIVA',?)",(opened,))
+        for i, name in [(1, 'Carlos Devedor'), (2, 'Mariana Boa Pagadora'), (3, 'Pedro Poupador')]:
+            db.execute("INSERT INTO clientes VALUES(?,1,?,?,?,NULL,?,'ATIVO',?)",
+                       (i,name,f'{i:011}',f'cliente{i}@example.invalid','2000-01-01',opened))
+
+        # O saldo parte do depósito e evolui pelos mesmos lançamentos do extrato.
+        for account, client, kind, opening in [
+            (1, 1, 1, 70_000), (2, 1, 2, 50_000),
+            (3, 2, 1, 200_000), (4, 3, 2, 5_000_000),
+        ]:
+            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,?,0,'ATIVA',?)",
+                       (account, client, kind, f'90000{account}-0', opening, opened))
+            self.ledger(db, account, 'DEPOSITO', 'CREDITO', opening, opening, occurred=opened)
+
         for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid')]:
             db.execute("INSERT INTO chaves_pix VALUES(?,?,'EMAIL',?,1,?)",(i,account,email,stamp()))
         db.executemany("INSERT INTO cartoes_credito VALUES(?,?,?,'VISA',?,?,'ATIVO',?)",[(1,1,'1001',300000,300000,stamp()),(2,3,'3003',500000,500000,stamp())])
-        today = datetime.now(timezone.utc).date()
-        for i,client,destination in [(1,1,1),(2,3,None)]:
-            db.execute("INSERT INTO emprestimos VALUES(?,?,?,30000,30000,0,3,10000,'APROVADO',?)",(i,client,destination,stamp()))
-            for n in range(1,4):
-                month = today.year*12+today.month-1+n
-                year,number = divmod(month,12);number+=1
-                due = today.replace(year=year,month=number,day=min(today.day,calendar.monthrange(year,number)[1]))
-                db.execute("INSERT INTO parcelas_emprestimo(id_emprestimo,numero_parcela,data_vencimento,valor_principal,valor_juros,valor_total,status_parcela) VALUES(?,?,?,10000,0,10000,'PENDENTE')",(i,n,due.isoformat()))
 
-    def ledger(self, db, account, operation, nature, value, balance, e2e=None, key=None):
+        # Parcelas a cada 30 dias. A primeira de Carlos venceu há 10 dias, Mariana quitou há 31.
+        for loan, client, account, status, age in [
+            (1, 1, 1, 'INADIMPLENTE', 40),
+            (2, 2, 3, 'QUITADO', 120),
+        ]:
+            issued = days_ago(age)
+            db.execute("INSERT INTO emprestimos VALUES(?,?,?,30000,30000,0,3,10000,?,?)",
+                       (loan, client, account, status, issued))
+            balance = one(db, 'SELECT saldo_atual FROM contas WHERE id_conta=?', (account,))['saldo_atual'] + 30_000
+            self.ledger(db, account, 'EMPRESTIMO_CREDITO', 'CREDITO', 30_000, balance, occurred=issued)
+            for number in range(1, 4):
+                days_overdue = age - 30 * number
+                due = (now.date() - timedelta(days=days_overdue)).isoformat()
+                paid_at = days_ago(days_overdue + 1) if status == 'QUITADO' else None
+                situation = 'ATRASADA' if days_overdue > 0 else 'PENDENTE'
+                if paid_at:
+                    situation = 'PAGA'
+                    balance -= 10_000
+                    self.ledger(db, account, 'PAGAMENTO_PARCELA', 'DEBITO', 10_000, balance, occurred=paid_at)
+                db.execute("""INSERT INTO parcelas_emprestimo
+                    (id_emprestimo,numero_parcela,data_vencimento,valor_principal,valor_juros,
+                     valor_total,valor_pago,pago_em,status_parcela)
+                    VALUES(?,?,?,10000,0,10000,?,?,?)""",
+                    (loan, number, due, 10_000 if paid_at else 0, paid_at, situation))
+            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?', (balance, account))
+
+    def ledger(self, db, account, operation, nature, value, balance, e2e=None, key=None, *, occurred=None):
         cursor = db.execute("INSERT INTO transacoes(id_conta,tipo_operacao,natureza,valor,saldo_apos_operacao,codigo_e2e_pix,chave_pix_contraparte,descricao,status_transacao,ocorrida_em) VALUES(?,?,?,?,?,?,?,?, 'CONCLUIDA',?)",
-                            (account,operation,nature,value,balance,e2e,key,operation.replace('_',' ').capitalize()+' demonstrativo',stamp()))
+                            (account,operation,nature,value,balance,e2e,key,operation.replace('_',' ').capitalize()+' demonstrativo',occurred or stamp()))
         return one(db,'SELECT * FROM transacoes WHERE id_transacao=?',(cursor.lastrowid,))
 
     def reset(self):
