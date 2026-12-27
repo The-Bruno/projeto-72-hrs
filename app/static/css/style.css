@@ -228,3 +228,7 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .pay-option input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
 .pay-option strong{display:block;font-size:12px;color:#0e3375}
 .pay-option small{display:block;font-size:11px;color:#52637d;margin-top:2px}
+/* CHG-44: ícone SVG olho aberto/fechado e popup de seleção de conta. */
+.balance button{display:inline-flex;align-items:center;justify-content:center}
+.balance button .ui-icon{width:20px;height:20px;display:block}
+.account-option.is-selected{border-color:var(--blue);background:#f0f6ff}
