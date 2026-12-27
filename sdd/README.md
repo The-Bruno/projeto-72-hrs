@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
+
+[Requisitos, regras e quatro BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Aprovado explicitamente antes do código. Adicionados `banco_recebimento_salario` em `dados_profissionais`, tabela `restituicoes_ir` e endpoint externo simulado `GET /external/receita/v1/irpf/{id_cliente}` (`↗ EXTERNO · Receita Federal`, `19` → `21` rotas), aplicando critérios reais de elegibilidade para 13º (vínculo, domicílio salarial, admissão/avos) e IR (`banco_destino_restituicao == 'BANESTES'` e `A_RECEBER`). 38 testes aprovados localmente.
+
 ## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
 
 [Requisitos, impacto e três BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Aprovado explicitamente antes do código. Removido o pré-carregamento automático de `GET /api/v1/clientes/{id_cliente}/emprestimos` ao clicar em **Empréstimos**; os contratos agora são consultados e exibidos no Fluxo em tempo real apenas ao clicar em **Meus contratos**. 37 testes aprovados localmente; sem alteração de backend, banco ou Constituição.

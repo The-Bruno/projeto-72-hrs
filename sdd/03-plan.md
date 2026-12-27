@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
+
+[Plano e quatro BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Implementado na branch isolada: migração aditiva segura de `banco_recebimento_salario`, criação de `restituicoes_ir`, rotas `/restituicao-ir` → `/external/receita/v1/irpf/{id_cliente}` (`EXTERNA_RECEITA_FEDERAL` / `"Receita Federal"`), cálculo real de 13º/IR em `loan_modalities` e atualização de **Meu perfil** e **Empréstimos** em `app.js`. 38 testes aprovados localmente.
+
 ## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
 
 [Plano e três BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Implementado na branch isolada: separação entre `actions.loans`/`screens.loans()` e `actions.contracts`/`screens.contracts()` em `app/static/js/app.js` e atualização das jornadas em `tests/test_browser.py`. 37 testes aprovados localmente.

@@ -1,5 +1,18 @@
 # Backlog executável e rastreabilidade
 
+## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
+
+[Proposta, regras e quatro critérios de aceite](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · RF-104, RF-105, RF-106 e RNF-48.
+
+- [x] T-320 · Definir `banco_recebimento_salario`, `restituicoes_ir`, regras de 13º/IR e rota externa da Receita Federal; criar `CHG-40` e sincronizar documentos-base SDD.
+- [x] T-321 · Obter aprovação explícita do usuário para `CHG-40`.
+- [x] T-322 · Atualizar `app/schema.sql`, `app/database.py` (migração aditiva segura + seed) e `app/http.py` (`receita` → `Receita Federal`).
+- [x] T-323 · Implementar `/restituicao-ir`, `/external/receita/v1/irpf/{id_cliente}` e avaliação real de 13º/IR em `app/operations.py` e `app/main.py`.
+- [x] T-324 · Atualizar **Meu perfil** e **Empréstimos** em `app/static/js/app.js`, mais `README.md`/`app/README.md`.
+- [x] T-325 · Adicionar testes BDD, rodar `pytest` completo (38 aprovados), registrar `validation/chg40.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 38 testes locais](../validation/chg40.md).
+
 ## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
 
 [Proposta, impacto e três critérios de aceite](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · RF-103 e RNF-47.

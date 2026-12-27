@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
+
+[RF-104, RF-105, RF-106, RNF-48 e quatro cenários BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Aprovado explicitamente antes do código. Incluídos `banco_recebimento_salario` em `dados_profissionais`, tabela `restituicoes_ir`, endpoint externo simulado da Receita Federal (`↗ EXTERNO · Receita Federal`) e avaliação real de elegibilidade para 13º Salário e Restituição do IR em `/modalidades-emprestimo`, exibida em **Meu perfil** e **Empréstimos** (sem contratação ainda). 38 testes aprovados localmente.
+
 ## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
 
 [RF-103, RNF-47 e três cenários BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Aprovado explicitamente antes do código. Clicar em **Empréstimos** consulta apenas `/modalidades-emprestimo` (e seus filhos HTTP reais); clicar em **Meus contratos** dispara `GET /api/v1/clientes/{id_cliente}/emprestimos` no Fluxo em tempo real e abre a tela com os contratos e parcelas. 37 testes aprovados localmente.

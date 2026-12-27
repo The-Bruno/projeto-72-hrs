@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-40 — Consulta de Restituição IR (Receita Federal) e critérios de Antecipação (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Acrescentadas `GET /api/v1/clientes/{id_cliente}/restituicao-ir` (interna) e `GET /external/receita/v1/irpf/{id_cliente}` (externa simulada, `origem_api: "EXTERNA_RECEITA_FEDERAL"`, `entidade_externa: "Receita Federal"`), totalizando **21 operações** OpenAPI 3.0.3, com detalhamento de elegibilidade de 13º e IR na modalidade `ANTECIPACAO_CREDITO`.
+
 ## CHG-39 — Consumo sob demanda de `/emprestimos` (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Preserva integralmente as **19 operações** OpenAPI 3.0.3 e seus envelopes; o cliente web chama `GET /api/v1/clientes/{id_cliente}/emprestimos` sob demanda ao clicar em **Meus contratos**, em vez de pré-carregar ao abrir **Empréstimos**.
