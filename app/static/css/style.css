@@ -186,7 +186,11 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 
 /* CHG-27: diálogo local; as ferramentas do apresentador continuam fora do backdrop. */
 .offer-notice{position:absolute;inset:30px 0 44px;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px;background:#081c4399}
-.offer-notice>section{width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;background:white;border-radius:13px;padding:16px;color:#253c75;box-shadow:0 8px 24px #00173455;font-size:12px;line-height:1.6}
+.offer-notice>section{width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#c2d1e8 transparent;background:white;border-radius:13px;padding:16px;color:#253c75;box-shadow:0 8px 24px #00173455;font-size:12px;line-height:1.6}
+.offer-notice>section::-webkit-scrollbar{width:5px;height:5px}
+.offer-notice>section::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+.offer-notice>section::-webkit-scrollbar-thumb{background:#c2d1e8;border-radius:999px}
+.offer-notice>section::-webkit-scrollbar-thumb:hover{background:#9bb3d8}
 .offer-notice header{display:flex;align-items:center;gap:8px}
 .offer-notice h2{flex:1;margin:0;font-size:16px;line-height:1.4;font-weight:600}
 .offer-notice header button{flex:none;width:44px;height:44px;color:var(--blue);font-size:25px;padding:0}
