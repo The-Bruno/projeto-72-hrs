@@ -17,12 +17,9 @@ def render_page():
             source = 'data:image/svg+xml;base64,' + base64.b64encode(logo.encode()).decode()
         html = html.replace('{{' + name + '}}', source)
     css = (STATIC / 'css/style.css').read_text(encoding='utf-8')
-    css += '\n' + (STATIC / 'css/cenarios.css').read_text(encoding='utf-8')
     css = css.replace('{{NUNITO_FONT}}', 'data:font/ttf;base64,' + base64.b64encode((STATIC / 'fonts/nunito/nunito.ttf').read_bytes()).decode())
     html = html.replace('{{CSS}}', css)
     chart = (STATIC / 'vendor/chartjs/chart.umd.js').read_text(encoding='utf-8') if (STATIC / 'vendor/chartjs/chart.umd.js').exists() else ''
-    javascript='\n'.join((STATIC/'js'/name).read_text(encoding='utf-8') for name in ('app.js','cenarios.js'))
-    from app.modules.pix.catalog import DEFAULT_CNPJ
-    javascript=javascript.replace('{{PIX_DEFAULT_CNPJ}}', DEFAULT_CNPJ)
+    javascript=(STATIC/'js/app.js').read_text(encoding='utf-8')
     html = html.replace('{{CHART}}', chart.replace('</script', '<\\/script')).replace('{{JS}}', javascript)
     return HTMLResponse(html, headers={'Cache-Control': 'no-store'})
