@@ -15,7 +15,9 @@ function loanBadge(status){
 const vinculoLabels={CLT_PRIVADO:'Empregado CLT (Privado)',CLT_PUBLICO:'Empregado Público (CLT)',SERVIDOR_ESTATUTARIO:'Servidor Público Estatutário',APOSENTADO_INSS:'Aposentado / Pensionista INSS',AUTONOMO:'Autônomo / Profissional Liberal'};
 const externalTerms={
  CAIXA_FGTS:{entidade:'Caixa',titulo:'Autorizar consulta à Caixa (FGTS)',versao:'TERMO_CAIXA_FGTS_V1',finalidade:'Autorizo o Banestes a consultar meu saldo disponível do FGTS e adesão ao Saque-Aniversário junto à Caixa para avaliar elegibilidade ao Saque FGTS.'},
- RECEITA_IRPF:{entidade:'Receita Federal',titulo:'Autorizar consulta à Receita Federal',versao:'TERMO_RECEITA_IRPF_V1',finalidade:'Autorizo o Banestes a consultar a situação e o valor da minha restituição de Imposto de Renda junto à Receita Federal para avaliar elegibilidade à Antecipação de Crédito.'}
+ RECEITA_IRPF:{entidade:'Receita Federal',titulo:'Autorizar consulta à Receita Federal',versao:'TERMO_RECEITA_IRPF_V1',finalidade:'Autorizo o Banestes a consultar a situação e o valor da minha restituição de Imposto de Renda junto à Receita Federal para avaliar elegibilidade à Antecipação de Crédito.'},
+ OPEN_FINANCE:{entidade:'Open Finance · Bacen',titulo:'Autorizar compartilhamento Open Finance',versao:'TERMO_OPEN_FINANCE_V1',finalidade:'Autorizo o Banestes a consultar minhas obrigações financeiras via Open Finance para composição do Painel de Dívidas.'},
+ SCR:{entidade:'SCR · Bacen',titulo:'Autorizar consulta ao SCR (Banco Central)',versao:'TERMO_SCR_BACEN_V1',finalidade:'Autorizo o Banestes a consultar minha carteira de crédito no Sistema de Informações de Crédito (SCR) do Banco Central.'}
 };
 const modalityExternalService={SAQUE_FGTS:'CAIXA_FGTS',ANTECIPACAO_CREDITO:'RECEITA_IRPF'};
 const offerCatalog=[
@@ -392,7 +394,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);

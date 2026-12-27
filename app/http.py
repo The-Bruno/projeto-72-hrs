@@ -19,8 +19,8 @@ def origin_info(path):
     provider=parts[1].lower() if len(parts)>1 else 'externa'
     if provider=='caixa':return 'EXTERNA_CAIXA','Caixa'
     if provider=='receita':return 'EXTERNA_RECEITA_FEDERAL','Receita Federal'
-    if provider=='open-finance':return 'EXTERNA_BACEN_OPEN_FINANCE','Bacen'
-    if provider=='scr':return 'EXTERNA_BACEN_SCR','Bacen'
+    if provider=='open-finance':return 'EXTERNA_BACEN_OPEN_FINANCE','Open Finance · Bacen'
+    if provider=='scr':return 'EXTERNA_BACEN_SCR','SCR · Bacen'
     if provider=='bacen':return 'EXTERNA_BACEN','Bacen'
     clean=re.sub(r'[^a-z0-9]+','_',provider).strip('_').upper() or 'EXTERNA'
     label=provider.replace('-',' ').replace('_',' ').title()
@@ -36,7 +36,7 @@ def service(path):
         if provider=='scr':return 'externa_scr'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 

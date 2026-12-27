@@ -1,4 +1,4 @@
-"""Simulador Banestes: vinte e duas operações internas, duas externas simuladas e três técnicas, em uma porta."""
+"""Simulador Banestes: vinte e quatro operações internas, quatro externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -107,6 +107,41 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def external_receita_irpf(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.tax_refund(id_cliente))
+    @app.get('/external/open-finance/v1/obrigacoes/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_open_finance(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.external_open_finance(id_cliente))
+    @app.get('/external/scr/v1/carteira/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_scr(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.external_scr(id_cliente))
+    @app.get('/api/v1/capacidades/painel-dividas/{id_cliente}',response_model=m.Envelope,tags=['Painel de Dívidas'])
+    async def painel_dividas(
+        request:Request,
+        id_cliente:m.Id,
+        consumidor:Annotated[str,Query(min_length=2,max_length=40)]='APP_PF_BANESTES',
+        modalidade:Annotated[str|None,Query(max_length=40)]=None,
+        instituicao:Annotated[str|None,Query(max_length=40)]=None,
+    ):
+        client(request,id_cliente)
+        status=operations.painel_dividas_sources_status(id_cliente)
+        of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
+        scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
+        return changed(request,operations.build_painel_dividas(id_cliente,request.state.correlation,consumidor,of_payload,scr_payload,modalidade,instituicao),200)
+    @app.get('/api/v1/capacidades/painel-dividas/{id_cliente}/evolucao',response_model=m.Envelope,tags=['Painel de Dívidas'])
+    async def painel_dividas_evolucao(
+        request:Request,
+        id_cliente:m.Id,
+        consumidor:Annotated[str,Query(min_length=2,max_length=40)]='APP_PF_BANESTES',
+    ):
+        client(request,id_cliente)
+        if operations.has_painel_gold_snapshot(id_cliente):
+            of_payload=scr_payload=None
+        else:
+            status=operations.painel_dividas_sources_status(id_cliente)
+            of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
+            scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
+        return changed(request,operations.painel_dividas_evolucao(id_cliente,request.state.correlation,consumidor,of_payload,scr_payload),200)
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
     async def accounts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
