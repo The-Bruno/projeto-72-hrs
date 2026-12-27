@@ -65,10 +65,11 @@ class Operations:
             self.account(db,account,client)
             return {'itens':many(db,'SELECT * FROM chaves_pix WHERE id_conta=? ORDER BY id_chave_pix',(account,))}
 
-    def lookup(self,key):
+    def lookup(self,key,client):
         with self.db.connect() as db:
             record=one(db,'SELECT p.*,c.id_cliente,c.status_conta,l.nome_completo,l.status_cadastro FROM chaves_pix p JOIN contas c USING(id_conta) JOIN clientes l USING(id_cliente) WHERE p.valor_chave=? AND p.ativa=1',(key,))
             require(record,404,'CHAVE_AUSENTE','Chave fictícia inexistente ou inativa.')
+            require(record['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
             require(record['status_conta']=='ATIVA' and record['status_cadastro']=='ATIVO',409,'DESTINO_INATIVO','O destino não está ativo.')
             return {'id_chave_pix':record['id_chave_pix'],'id_conta_destino':record['id_conta'],'destinatario':{'id_cliente':record['id_cliente'],'nome_completo':record['nome_completo']},'ativa':True}
 
@@ -76,6 +77,7 @@ class Operations:
         value=cents(body.valor)
         require(0<value<=MAX_MONEY,422,'VALOR_INVALIDO','Informe valor positivo, dentro do limite permitido.')
         require(identified['id_conta_destino']==body.id_conta_destino_confirmada,409,'DESTINO_ALTERADO','Confira novamente o destinatário.')
+        require(identified['destinatario']['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
         require(body.id_conta_origem!=body.id_conta_destino_confirmada,422,'MESMA_CONTA','Escolha uma conta de destino diferente.')
         with self.db.transaction() as db:
             # Releitura dentro da transação evita troca de chave/estado após a consulta HTTP.
@@ -83,6 +85,7 @@ class Operations:
             require(key and key['id_conta']==body.id_conta_destino_confirmada and key['valor_chave']==body.chave_pix_destino,409,'DESTINO_ALTERADO','Confira novamente o destinatário.')
             source=self.account(db,body.id_conta_origem,client,True)
             destination=self.account(db,key['id_conta'],identified['destinatario']['id_cliente'],True)
+            require(destination['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
             require(source['saldo_atual']>=value,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum Pix foi feito.')
             require(destination['saldo_atual']+value<=MAX_MONEY,422,'LIMITE_MONETARIO','O saldo de destino ultrapassaria o limite do modelo.')
             e2e=str(uuid4());source_balance=source['saldo_atual']-value;destination_balance=destination['saldo_atual']+value

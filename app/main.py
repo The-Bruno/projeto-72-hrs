@@ -81,8 +81,7 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def keys(request:Request,id_conta:m.Id):return response(request,operations.keys(id_conta,client(request)))
     @app.post('/api/v1/pix/consultas',response_model=m.Envelope,tags=['Pix'])
     async def lookup(request:Request,body:m.PixLookup):
-        client(request)
-        return response(request,operations.lookup(body.chave_pix))
+        return response(request,operations.lookup(body.chave_pix,client(request)))
     @app.post('/api/v1/pix/transferencias',response_model=m.Envelope,status_code=201,tags=['Pix'])
     async def pix(request:Request,body:m.PixTransfer):
         who=client(request)
