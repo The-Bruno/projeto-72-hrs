@@ -1,5 +1,148 @@
 # Contratos REST e interoperabilidade
 
+## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
+
+[CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**
+
+RF-78/CA-78 limita a guarda aos procedimentos com fundamento identificado: escolhas/revogações, avaliações efetivas, painel/simulações/medidas e comprovações necessárias de fontes. Acessos, leituras comuns e Pix com saldo não geram cinco anos automaticamente. RF-79/CA-79 distingue criação, referência e não aplicabilidade, minimiza documentos e preserva o histórico. A autorização SCR recebe marcos de consulta efetiva, com prazo projetado desde a última consulta sem reescrever a prova original. RF-80/CA-80 inclui publicação das evoluções aprovadas em main e atualização segura do notebook/SQLite persistido. RNF-33 preserva contratos, idempotência/atomicidade, proprietários, Medallion, fontes e Fluxo HTTP causal.
+
+Envelope mantém auditoria e acrescenta fundamentos, marco_retencao e retencao_efetiva_ate, com defaults compatíveis para legados. Sem aplicabilidade, registrada/aplicavel=false e identificadores/datas/política/hash nulos; referências a provas existentes são distintas de gravação. retencao_ate pertence ao documento original; prazo efetivo considera os marcos. Consulta de auditoria expõe vínculos sem auditar sua própria leitura. Nenhuma nova rota ou status financeiro; OpenAPI3.0.3 e60 caminhos. Cliente não determina política ou prazo. Fluxo continua apenas com HTTP real e causal. Publicação será confirmada por SHA remoto, sem declarar Colab real validado a partir apenas de testes locais.
+
+**Implementado e validado localmente:** 276 testes distintos aprovados no consolidado, sem falhas ou pulos pendentes; inclui14 verificações novas de auditoria/Colab/UX e rechecagens dos consumidores afetados. [Evidências, execuções e limites](../validation/chg28.md). Migração6, fontes, contratos e recibos preservados; C-05 modificada somente no trecho aprovado. **Publicação pendente:** index.lock com permissão negada; a leitura do remoto foi recuperada, mas main permanece no commit antigo. Nenhum commit/push novo. CA80-02 não tem aceite remoto; Colab/Drive reais não executados nesta rodada.
+
+## CHG-27 — Contratos preservados no popup de preferências (concluído localmente)
+
+[Escopo e oito BDD](changes/CHG-27-popup-inicial-preferencias-de-ofertas.md). **Aprovado explicitamente por “Sim” em 26/12/2026 antes do código.** Reutilizar POST /api/v1/sessao/entrar (preferencias_pendentes) e GET/PUT /api/v1/consentimentos/ofertas/{conta_id} (versao/escolhas). Fechar o aviso não faz PUT, não autoriza, não cria evidência; Continuar abre formulário, somente Salvar registra decisão. O aviso de interface não substitui autorização da API nem muda status de crédito voluntário após uma recusa de ofertas salva. Sem rota/schema/status/tabela/migração novos; OpenAPI 3.0.3/60 caminhos, consentimentos de fontes, Pix, risco/pro-forma, Medallion, auditoria/idempotência e HTTP causal preservados. RF-76/77; RNF-32; CA-76/77; T-238…T-246; sem publicação.
+
+
+89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg27.md). Popup/adiamento/retomada de configuração implementados; recusa salva, backend, contratos/SQLite e Constituição preservados.
+
+## CHG-26 — Contratos preservados em Home/Menu/JSON
+
+[Escopo e dez BDD](changes/CHG-26-atalhos-home-menu-fgts-e-json-adaptativo.md). **Aprovado explicitamente por “Aprovo” em 26/12/2026 antes do código.** Oito atalhos da Home e Menu somente com FGTS reutilizam ações e APIs existentes, com os mesmos opt-ins, autorizações de fontes, modalidades e decisões. Nenhuma modalidade é removida dos contratos. Navegação local não gera chamadas/cards/evidências artificiais; histórico/inspeção/layout não reenviam operações nem substituem o Fluxo. Mudança de altura não altera presença ou conteúdo dos corpos; GET sem corpo permanece sem Request, vazio capturado fica em uma linha. Sem nova rota, schema, status, tabela ou migração: OpenAPI 3.0.3/60 caminhos, auditoria de cinco anos, Medallion, Pix, idempotência, causalidade e banco único preservados. RF-73/74/75; RNF-31; CA-73/74/75; T-229…T-237; sem publicação.
+
+
+103 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os dez BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg26.md). Fontes, Opções/Histórico e Fluxo causal preservados; campo caminho_alteracao apenas atualiza o texto do acesso às preferências.
+
+## CHG-25 — contratos preservados em Opções
+
+[Escopo e cinco BDD](changes/CHG-25-historico-no-menu-opcoes.md). **Aprovação explícita “sim” recebida em 26/12/2026 antes do código; implementação concluída e validada localmente.** Mudança local de apresentação: histórico/contador no menu Opções, mesmo popup/snapshot e seleção sem novo HTTP. Não confundir histórico local de até200 chamadas com auditoria persistida de cinco anos. Sem novas rotas, schemas, campos, status ou tabelas; OpenAPI3.0.3/60 caminhos, envelopes, auditoria/idempotência e eventos HTTP_CALL_V1/arestas reais preservados. Seis opções atuais conservam suas APIs; o novo item de histórico não passa pelo carregamento remoto genérico. Classes internas podem continuar .tools; rótulos visíveis/acessíveis passam a Opções. RF-71/72; RNF-30; CA-71/72; T-221…T-228; sem publicação.
+
+
+244 testes distintos aprovados no consolidado integral/rechecagem, incluindo os cinco BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg25.md). Histórico/contador no menu Opções, retorno de foco visível e limpeza local após reset bem-sucedido; snapshot/Fluxo preservados.
+
+## CHG-24 — contratos preservados na implementação visual
+
+[Escopo/BDD](changes/CHG-24-logo-dobra-verde-e-conectores-causais.md). **Aprovado explicitamente por “aprovo”, antes do código.** Sem nova rota, schema, status, tabela ou chamada. OpenAPI3.0.3/60 caminhos e envelopes preservados. Arestas da apresentação usam somente HTTP_CALL_V1 já capturado, call_id/parent_call_id e contexto de interação/sessão/conta; correlação/ordem/tela não provam chamada causal. A chamando B e C produz A→B/A→C; duas raízes não têm aresta. Linhas/descrições locais não são gravadas como trace realizado. Marca derivada continua inline/no-store, sem recurso externo; regras/auditoria/Pix intactos. RF-69/70; RNF-29; CA-69/70; T-211…T-220.
+
+124 testes distintos aprovados na regressão afetada, incluindo dez BDD; zero falhas/erros/pulos. [Evidências e limites](../validation/chg24.md). Dobra SVG inline e conectores causais implementados; fontes, contratos, PNGs originais e Constituição preservados.
+
+## CHG-23 — cartão e empréstimo separados (concluído localmente)
+
+[Plano, contratos e treze BDD](changes/CHG-23-pix-cartao-e-emprestimo-separados.md). Aprovação explícita “Sim”, em 26/12/2026, antes do código. RF-67/68; CA-67/68. Implementados owner Cartões, limite/cotação/parcelas próprios, três formas Pix, reservas de capacidade/limite, saga persistida e reconciliação201/202 após falha/reinício. Exposições chegam por HTTP a CORE_BANESTES/Medallion/Gold; reservas observadas não duplicam dívida. OpenAPI3.0.3 tem60 caminhos (17 novos); comparações incrementais conservam fixtures históricas. A categoria Cartões não retorna ao Menu. Migrações administrativas têm backup, rollback e preservação dos históricos. **229 testes distintos aprovados no consolidado da execução integral e rechecagem, sem pendências de falha/erro/pulo**; [evidências e limites](../validation/chg23.md); [guia das jornadas](../docs/pix-instrumentos.md). Execução local, sem publicação.
+
+## CHG-22 — CNPJ e consentimento contextual no Pix (concluído localmente)
+
+[Escopo e sete BDD](changes/CHG-22-pix-cnpj-e-clareza-credito.md). RF-65/66; CA-65/66. CNPJ sintético estável compartilhado por catálogo e JS inline, aceitando máscara/sem máscara; e-mails existentes preservados. Textos removidos, carência preservada no contrato técnico. Cada financiamento mostra seu motivo de ausência. Autorizar fontes dentro do Pix volta à mesma consulta; recusa conserva saldo e expiração exige nova identificação. Crédito legado é identificado corretamente como empréstimo. Aprovação explícita “Sim” registrada antes do código; validação concluída com229 testes distintos aprovados no consolidado integral/rechecagem; [evidências e limites](../validation/chg23.md).
+
+## CHG-21 — funções ilustrativas removidas e validadas
+
+[CHG-21 e cinco BDD](changes/CHG-21-remover-funcoes-ilustrativas.md), aprovado por “Sim” antes do código. RF-64 / CA-64; T-177…T-182 concluídas localmente. Remoção somente da UI e consumidores exclusivos de Notificações; GET/PATCH, dados e campos de resposta permanecem no backend. Disparadores continuam mostrando mensagem e resultado real, sem chamadas adicionais para ler/marcar notificações. Pix saldo/crédito autorizado preservado. OpenAPI3.0.3/43 paths e DDL revalidados; Constituição intacta. 85 testes distintos aprovados no consolidado, incluindo cinco BDD novos. [Evidências e limites](../validation/chg21.md).
+
+## CHG-20 — títulos simplificados implementados e validados
+
+[CHG-20 e quatro BDD](changes/CHG-20-titulos-fluxo-sem-prefixo-app.md), aprovado explicitamente por “Aprovado.” antes do código. RF-63 / CA-63; T-171…T-176 concluídas localmente. Alteração somente de rótulo visual, sem mudar servico_origem/servico_destino, endpoint, status, duração, pais/IDs ou corpo JSON. Chamadas internas a Open Finance/SCR não recebem origem Sicoob. OpenAPI completo, DDL e recursos inline/no-store revalidados; Constituição intacta. 24 testes distintos aprovados e ensaio complementar de resposta Sicoob atrasada/retorno ao Banestes sem replay. [Evidências e limites](../validation/chg20.md).
+
+## CHG-19 — apresentação aprovada sem alteração REST/SQLite
+
+[Request/Response condicionais e campos do Fluxo separados](changes/CHG-19-json-condicional-e-fluxo-separado.md), aprovados por “Aprovado.” e implementados em HTML/JS/CSS. Ocultar cards não remove campos da API; presença auxiliar é estado local de apresentação, sem novo campo público obrigatório. GET sem corpo mantém Request oculto, endpoint/query continuam visíveis. JSON vazio realmente capturado mantém payload/inspeção. Badges usam método/endpoint/status/duração dos mesmos eventos HTTP, sem fabricar resposta, status, tempo ou aprovação financeira. Preservados OpenAPI3.0.3, envelopes, DDL, auditoria/idempotência, chamadas entre serviços e inline/no-store/proxy. RF-61/62; RNF-28; CA-61/62/dez BDD aprovados; regressão afetada concluída; 109 testes distintos aprovados no consolidado, incluindo dez BDD; T-162…T-170 concluídas; [evidências e limites](../validation/chg19.md).
+
+## CHG-18 — apresentação validada, contratos preservados
+
+[CHG-18 implementado](changes/CHG-18-altura-colunas-sem-reduzir-fontes.md), autorizado por “Continue”. Somente CSS da apresentação GET `/`; endpoints, envelopes, schemas, status, OpenAPI3.0.3/43 paths, DDL, auditoria/idempotência e fluxo HTTP preservados e revalidados na regressão afetada. Recursos continuam inline/no-store e relativos ao proxy. Request/Response completos com scroll interno, vazios de uma linha e ampliação/histórico em popup mantidos. Responsividade em três/duas/uma coluna, com fontes preservadas. RF-60; RNF-27; CA-60/oito BDD; T-155…T-161 concluídas. [Evidências e limites](../validation/chg18.md).
+
+## CHG-17 — contratos comparados após atualização
+
+[CHG-17 aprovado e implementado](changes/CHG-17-atualizar-fastapi-e-skill.md), “Aprovo” em 26/12/2026. OpenAPI 3.0.3 validado, 43 paths; endpoints, envelopes, status de negócio, parâmetros/defaults/required, x-demo/operationIds, modelos e exemplos preservados. Dois campos opcionais do schema genérico ValidationError (`ctx`, `input`) são aceitos pelo overlay incremental revisado; referências históricas intactas. Corpos JSON sem Content-Type application/json recebem 422; clientes do simulador/transporte já enviam o header. Contexto interno, trace, mascaramento, recibos e idempotência verificados por TCP real. Sem DDL ou nova rota/modelo de negócio. RF-58/59; RNF-26; 11 BDD; T-144…T-154 concluídas. [Evidências e limites](../validation/chg17.md).
+
+## CHG-16 — apresentação aprovada sem mudança de contratos
+
+Implementado e validado localmente: oito BDD e56 testes distintos no consolidado das execuções/rechecagens. Preservação dos envelopes, inspeção e ausência de replay verificadas. Evidências/limites em `validation/chg16.md`; T-138…T-143 concluídas.
+
+[CHG-16](changes/CHG-16-json-vazio-e-historico-popup.md), aprovado explicitamente por “aprovo” em 26/12/2026. Compactar somente corpos JSON visualmente vazios, preservando o payload original para inspeção/histórico. Envelopes com `dados` vazio continuam completos. O popup lê snapshots do histórico local e seleciona chamadas sem novo HTTP. Nenhum endpoint, schema, status, dado persistido ou regra de retenção muda. RF-56/57; CA-56/57; T-138…T-143.
+
+## CHG-15 — identificadores técnicos preservados
+
+[CHG-15](changes/CHG-15-remover-resumo-interacao.md), aprovado por “Remova” em 26/12/2026: apenas o resumo visual e o ID abreviado deixam o painel do Fluxo. `interacao_id`, `correlation_id`, `call_id` e `parent_call_id` continuam nos contratos existentes e na inspeção das chamadas. Sem mudança de endpoints, envelopes, status HTTP, persistência ou retenção. RF-55 / CA-55; T-134…T-137.
+
+## CHG-14 — contratos preservados na remoção do Rastro da Stack
+
+[CHG-14](changes/CHG-14-remover-rastro-stack.md), aprovado por “remova” em 26/12/2026. Retira apenas a representação resumida em três cards do Raio-X. Os campos `auditoria`, `motor_decisao`, `arquitetura_dados`, chamadas externas e correlação continuam nos envelopes existentes. Não muda endpoint, modelo, status, retenção, persistência ou transporte HTTP. RF-54 / CA-54; T-130…T-133.
+
+## CHG-13 — contratos implementados para documentação gráfica
+
+[Contratos e BDD](changes/CHG-13-fluxogramas-cenarios-pdf-paisagem.md). **Contratos implementados após aprovação explícita em 25/12/2026.**
+
+| Rota | Contrato proposto |
+| --- | --- |
+| GET `/api/v1/documentacao/cenarios` | Envelope JSON com catálogo/premissas/modalidades/versões e marcador de projeção didática. |
+| GET `/api/v1/documentacao/cenarios/{cenario_id}/fluxograma?modalidade=...` | Envelope com modelo gráfico versionado de nós/arestas/ramos/páginas, resultados esperados e referências. |
+| POST `/api/v1/documentacao/cenarios/pdf` | Seleção tipada limitada ao catálogo; sucesso200 binário `application/pdf`, attachment/no-store, A3 paisagem. Erros mantêm envelope JSON. Exceção binária explicitamente documentada para o download, sem mudar contratos financeiros. |
+| POST `/api/v1/motor/cenarios/avaliar` | Contrato interno somente leitura, com fixtures controladas; decisão didática reutiliza o Motor e não pode servir de comprovante financeiro. |
+
+Erros404 para cenário ausente,422 para seleção incompatível/vazia,409 para versão indisponível e503 para dependência/renderização. Sem Idempotency-Key financeira para exportar documentação. Não aceitar HTML/SVG/SQL/caminhos arbitrários. Não gerar evidência regulatória nem chamar efetivação/simulação financeira para produzir diagramas. Usar interação de inspeção independente: Ferramentas/download não substituem o Fluxo ativo.
+
+O grafo identifica tipos de bloco e status **esperados**. Não inventar call_id, tempos, correlações ou evidências realizadas. RF-51…53; RNF-23…25; CA-51…53; T-120…T-129.
+
+## CHG-12 — contratos de serviços e transporte (proposta)
+
+[Matriz detalhada, DTOs e regras de consistência](changes/CHG-12-servicos-http-e-fluxo-de-chamadas.md), **ainda não implementados; aguardam aprovação**. Manter rotas públicas e semântica financeira CHG-11; acrescentar contratos internos tipados para avaliação de autorizações, contexto/contratos da conta, avaliação/cotação do Motor, registro de simulação e efetivação financeira de empréstimos/Pix. Sicoob permanece externo simulado e solicita gravação à API proprietária, sem acesso ao ledger por repository.
+
+| Novo contrato principal | Finalidade |
+| --- | --- |
+| POST `/api/v1/consentimentos/avaliar` |200 com autorização vigente/motivos/versões; não concede consentimento. Consumidor impede operação com403 se autorização obrigatória for falsa. |
+| GET `/api/v1/operacoes/contas/{conta_id}/contexto` e `/contratos` | Contexto/dados Core autorizados, com revisão e sem acesso SQL do consumidor. |
+| POST `/api/v1/motor/avaliacoes` | Decisão/cotação200, inclusive NEGADO; regras próprias, DTOs/comprovantes de conta/painel/autorização válidos. |
+| POST `/api/v1/operacoes/simulacoes/registrar` | Persistência interna da avaliação/cotação, sem concessão. |
+| POST `/api/v1/operacoes/emprestimos/efetivar` | Commit financeiro único e recibo idempotente; comandos Banestes/Sicoob restritos ao chamador autorizado. |
+| GET `/api/v1/pix/consultas/{consulta_id}/contexto` | Contexto confirmado de destinatário/valor/expiração para a coordenação; sem recursão pelo endpoint de formas. |
+| POST `/api/v1/operacoes/pix/efetivar` | Pagamento/saldo/contrato/parcelas/consumo/evidência/recibo atômicos. |
+| GET `/api/v1/observabilidade/interacoes/{interacao_id}/chamadas` | ChamadaDTOs reais, pais, cursores e término; sem inserir o polling no próprio Fluxo. |
+
+Novos metadados de transporte: interação, correlação, call_id, parent_call_id, serviço chamador/destinatário, início/fim/duração, estado e status HTTP nullable sem resposta. Propagação interna por headers e contexto validado; nenhum header público concede identidade/privilégio de serviço. Cliente usa TCP em loopback configurado e prazo finito; HTTP não recebido não ganha status fictício. Novos campos/meta/trace e diferenças de OpenAPI serão documentados e testados em conjunto; referências anteriores são históricas; o contrato atual inclui os metadados e APIs do CHG-12.
+
+Preservar auditoria append-only5anos, unidades/cálculos, status200/403/409/422/503, DDL e replays antigos. Root200/NEGADO continua sendo avaliação concluída, não concessão. Recibo financeiro201 confirmado não pode ser sobrescrito por falha de entrega:503 RESULTADO_A_CONFIRMAR orienta repetir a mesma chave. Perda antes do commit reverte efeitos; perda depois exige recuperar resultado. Rotas internas de registro/contexto exigem vínculo de coordenação e não são novas ações do smartphone.
+
+No Fluxo, somente chamadas HTTP efetivas do simulador e seus filhos; retirar etapas internas, conservar Request/Response e detalhes no Raio-X. Seleção histórica é inspeção sem reexecução; chamadas de uma execução antiga não são reapresentadas como novas em replay. RF-46…50; RNF-19…22; CA-46…50; T-106…T-119. [Propriedade dos dados](changes/CHG-12-propriedade-tabelas.json).
+
+CHG-11 concluído: **123 testes distintos aprovados no consolidado final**, incluindo dez BDD novos; execução integral e rechecagem descritas em [validation/chg11.md](../validation/chg11.md). Constituição preservada; sem commit/push.
+
+Leituras auxiliares da coordenação, sem novas ações no smartphone: GET `/api/v1/operacoes/simulacoes/{simulacao_id}/contexto`, GET `/api/v1/operacoes/contratos/{contrato_id}/parcelas` e GET `/external/fontes/v1/contas/{conta_id}/historico?fonte=CORE_BANESTES`. A última lê snapshots do seu proprietário, evitando mover sua tabela para o Core. Todas exigem contexto interno autorizado. `X-Interacao-ID` é agrupamento público, não privilégio; `X-Call-ID` identifica a tentativa corrente. Replays preservam o JSON histórico e seus metadados, enquanto o header/consulta da interação mostram a nova raiz. Corpo de trace remove tickets/comprovantes e saneia entradas Pix/identificadores fora do catálogo. Erros transitórios 5xx não substituem nem congelam o recibo idempotente de uma efetivação.
+
+## CHG-11 — contrato aprovado e validado localmente
+
+[Contrato detalhado da revisão](changes/CHG-11-consistencia-nomenclatura-e-decisoes.md), **aprovado explicitamente por “Aprovo” em 25/12/2026**. As convenções, matriz e DTOs abaixo foram sincronizados com a implementado e validado localmente. POST `/api/v1/emprestimos/simular`: avaliação concluída → 200 com `dados.aprovada`, `dados.resultado`, `dados.motivos[{codigo,mensagem,no}]`, `erro=null` e resultado igual ao motor. Negativa precoce tem ID/expiração/pro-forma nullable; pro-forma percorrida mantém Antes/Depois e máximo seguro. Autorização ausente/revogada → 403; entrada inválida → 422; contexto → 409/404; fontes/persistência → 503. Um 200 não concede crédito.
+
+POST `/api/v1/emprestimos/contratar` e confirmação Pix com crédito: recusa financeira de efetivação → 422, sem movimentação, preservando 403 de consentimento e 409 de conflito. Sucesso mantém 201. Ofertas ativas preservam 403 para opt-out/risco/fit e 422 por pro-forma; consulta de formas Pix mantém 200 com crédito omitido quando inelegível. Raio-X usa descrição HTTP real; smartphone/Fluxo mostram a decisão de negócio separadamente. Negativa avaliada em 200 continua auditada com status real e motor NEGADO.
+
+Mudança deliberada do contrato da demo em desenvolvimento, não retrocompatível para quem depende dos status anteriores. Manter caminho `/api/v1` e versão atual do envelope nesta revisão pré-produção; atualizar UI, DTO/OpenAPI/exemplos/testes em conjunto e explicitar as diferenças permitidas de snapshot. Schemas públicos existentes, operationIds e outras rotas preservados. Nenhum DDL ou reescrita de evidências/replays históricos; replay devolve o status/corpo originalmente gravado. Renomeações internas e separação de schemas não alteram o restante dos contratos. RF-43/44/45, RNF-18, CA-43/44/45, T-97…T-105.
+
+Reversão concluída localmente: **26 testes distintos afetados aprovados**, com comparação independente de fontes/medidas, menu/Fluxo preservados e JS/HTML idênticos ao CHG-09. [Evidências e limites](../validation/chg10.md). Sem commit/push; Constituição preservada.
+
+**CHG-10 — reversão visual explicitamente solicitada:** [dimensões anteriores](changes/CHG-10-restaurar-dimensoes-anteriores.md), RF-42/CA-42. Reverte apenas CSS de dimensionamento do CHG-07, com rolagem vertical permitida; preserva HTML/JS, cinco opções de Ferramentas, Fluxo exclusivo do simulador e painel permanente. Nenhuma alteração em método/rota/schema/status/header/envelope/DDL ou auditoria. Inline/no-store e prefixo relativo permanecem; sem publicação ou mudança na Constituição.
+
+**CHG-09 implementado e validado localmente:** 110 testes aprovados, zero falhas/erros/pulos, com comparação integral de OpenAPI/DDL e política de auditoria preservada. Origem da apresentação separa ferramentas/inspeção do Fluxo do simulador; menu com cinco opções e painel sempre presente, sem controles de ocultação. [Evidências e limites](../validation/chg09.md). Constituição preservada; sem commit/push.
+
+**CHG-09 aprovado explicitamente por “aprovo” em 24/12/2026 antes do código:** [Fluxo exclusivo do simulador](changes/CHG-09-fluxo-exclusivo-simulador.md), RF-40/41, RNF-17, CA-40/41. Contrato de interface: Ferramentas passa a cinco itens, sem Mostrar/Ocultar; Fluxo visível sem × e reservado à interação do smartphone/disparadores. Inspeções/histórico preservam o fluxo atual, exibindo resultados/snapshots no Raio-X. Não alterar métodos, rotas, schemas, headers, status, evidências ou DDL; origem de apresentação é controle interno do frontend, nunca dispensa de auditoria no servidor. Recursos inline/no-store e prefixo relativo permanecem. Reset confirmado preserva sua semântica e limpa contexto antigo para estado neutro. T-88 concluída; implementação local autorizada.
+
+**CHG-07/08 implementados e validados localmente:** 102 testes aprovados; comparação integral de OpenAPI/DDL e integridade dos recursos aprovada. Mudanças restritas à apresentação e ao clique de abertura do seletor Ferramentas, que preserva a visibilidade do Fluxo. Nenhum contrato REST/dado/auditoria mudou. [Evidências](../validation/chg07-08.md). Sem commit/push; Constituição preservada.
+
+**CHG-08 aprovado por “Aprovo o CHG-08” em 24/12/2026 antes do código do menu:** [subopções de Ferramentas](changes/CHG-08-subopcoes-ferramentas.md), RF-39/CA-39. Mudança somente visual de menu/SVG em GET `/`; nenhuma alteração em rotas, contratos, schemas, auditoria, DDL ou comportamento das ferramentas. Preservar `data-tool`, confirmação do reset, link relativo `docs` com nova aba/noopener e recursos inline/no-store. Abrir o menu não dispara HTTP/evidências. T-84 concluída, independente do CHG-07 já aprovado.
+
+**CHG-07 aprovado explicitamente por “aprovo” em 24/12/2026 antes do código:** [tela inicial sem scroll](changes/CHG-07-tela-inicial-sem-scroll.md), RF-38/RNF-16/CA-38. Alteração de apresentação do HTML de GET `/` para caber no viewport desktop a partir de 1280×640; conteúdo extenso continua integralmente acessível por regiões internas e modais. Nenhum método/rota/schema/operationId/status/envelope, contrato entre squads, regra de auditoria ou DDL muda. Preservar no-store, recursos inline, caminhos relativos e compatibilidade do proxy Colab. T-78 concluída; T-81 verifica contratos completos e regressão.
+
+**CHG-06 autorizado explicitamente por “refatore” em 24/12/2026:** [refatoração modular](changes/CHG-06-refatoracao-modular-e-organizacao-assets.md). A distribuição das 29 operações documentadas em APIRouters não muda método/rota, schemas/operationIds, status, headers, unidades, envelope, tags/origens simuladas ou contratos entre squads. Serviços/repositórios compartilham a unidade de trabalho atual; preservar atomicidade/idempotência/correlação e classificação técnica do CHG-05, incluindo exceções. GET `/` mantém no-store/recursos inline; docs/openapi/fetch preservam prefixo relativo. DDL e registros históricos não mudam. Imports internos e caminhos físicos serão atualizados conforme T-70…T-74 após T-69 registrada antes do código; verificar CHG06-CA-01…08.
+
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-02](changes/CHG-02-documentacao-endpoint-json-ampliado.md). A seção 9 especifica enriquecimento documental compatível e navegação contextual; caminhos, DTOs e envelope público 1.0.0 não mudam.
 
 Incremento aprovado em 24/12/2026: [CHG-01](changes/CHG-01-fluxo-em-todas-interacoes.md), aprovado explicitamente pelo usuário. Endpoints, schemas e envelope 1.0.0 permanecem iguais. A visualização de navegação local usa somente memória do navegador, sem chamadas HTTP, evidências regulatórias ou payloads externos inventados.
@@ -24,7 +167,7 @@ Requests/erros/trace só preservam dados sintéticos do catálogo e campos permi
 | Status nó | `PASSOU`, `ALERTA`, `BLOQUEADO`, `NAO_AVALIADO`, `NAO_APLICAVEL`. |
 | Envelope[T] | Campos obrigatórios meta/dados/erro/auditoria/motor_decisao/arquitetura_dados/chamadas_externas/trace; dados é T ou null, erro é objeto ou null. |
 
-Rotas de domínio com contexto inexistente retornam 404; sessão encerrada/versão concorrente, 409; autorização de fonte/oferta ou política atual negada, 403; validação/pro-forma, 422; fonte/auditoria indisponível, 503. Não usar 200 para esconder recusa. HTTP 500 apenas para falha inesperada, com mensagem genérica e correlação. Handlers Pydantic/HTTP/unhandled preservam o envelope; não retornar o `detail` padrão isolado.
+Rotas de domínio com contexto inexistente retornam 404; sessão encerrada/versão concorrente, 409; autorização/consentimento ausente, 403; entrada inválida ou efetivação financeiramente inviável, 422; fonte/auditoria indisponível, 503. Simular uma avaliação concluída retorna 200, inclusive NEGADO, sempre explícito em dados.aprovada/resultado/motivos e erro=null. Ofertas ativas preservam 403 para opt-out/risco/fit e 422 por pro-forma. Não esconder recusa financeira em uma aprovação. HTTP 500 apenas para falha inesperada, com mensagem genérica e correlação. Handlers Pydantic/HTTP/unhandled preservam o envelope; não retornar o `detail` padrão isolado.
 
 Para o proxy Colab, consumidor browser resolve rotas relativas ao prefixo da página, sem assumir host/raiz absoluta. URLs abaixo são os caminhos lógicos do servidor. `Cache-Control: no-store` nas respostas de domínio e GET /.
 
@@ -173,9 +316,9 @@ Todos os retornos de domínio usam Envelope[T]. “Erros” lista códigos HTTP 
 | POST `/api/v1/pix/destinatarios/consultar` | `{conta_id, chave_pix, valor_brl}` | `{consulta_id, destinatario, valor_brl, confirmado:false, expira_em}` /200 | 404 chave; 422 valor |
 | POST `/api/v1/pix/destinatarios/confirmar` | `{conta_id,consulta_id,confirmo_destinatario:true}` | `{consulta_id,confirmado:true}` /200 | 409 expirada; 422 false |
 | GET `/api/v1/pix/{consulta_id}/formas-pagamento` | Sessão/conta e consulta confirmada | FormasPixDTO /200 | 409 não confirmada/expirada |
-| POST `/api/v1/pix/confirmar` | ConfirmacaoPixInput + idempotência | `{pix_id,valor_brl,valor_recebido_brl,forma_pagamento,novo_saldo_brl,contrato_id?}` /201 | 403 sem opt-in/crédito; 409 usado; 422 saldo/pro-forma |
-| POST `/api/v1/emprestimos/simular` | SimulacaoInput | SimulacaoDTO /200, inclusive MEDIO_FIT seguro | 403 governança/vulnerabilidade/SEM_FIT; 422 prospectiva; 503 fontes |
-| POST `/api/v1/emprestimos/contratar` | ContratacaoInput + idempotência | ContratoDTO + parcelas /201 | 403 risco atual; 409 expiração/consumida; 422 ciência/pro-forma |
+| POST `/api/v1/pix/confirmar` | ConfirmacaoPixInput + idempotência | `{pix_id,valor_brl,valor_recebido_brl,forma_pagamento,novo_saldo_brl,contrato_id?}` /201 | 403 sem opt-in/consentimento; 409 usado; 422 saldo/risco/fit/pro-forma |
+| POST `/api/v1/emprestimos/simular` | SimulacaoInput | RespostaSimulacao /200, inclusive NEGADO e MEDIO_FIT seguro | 403 autorização/consentimento; 422 entrada inválida; 409 contexto; 503 fontes/persistência |
+| POST `/api/v1/emprestimos/contratar` | ContratacaoInput + idempotência | ContratoDTO + parcelas /201 | 403 autorização/consentimento; 409 expiração/consumida; 422 simulação negada/risco/fit/ciência/pro-forma |
 | GET `/api/v1/emprestimos/{conta_id}` | Query `instituicao=TODAS ou BANESTES ou SICOOB` | `{itens:[ContratoDTO]}` /200 | 404 |
 | GET `/api/v1/emprestimos/contratos/{contrato_id}/parcelas` | Sessão/conta | `{contrato_id, parcelas:[ParcelaDTO], custo_total_simulado_brl}` /200 | 404 fora de escopo |
 | GET `/api/v1/auditoria/evidencias` | Filtros sessao_id/conta_id/correlation_id/acao; `apos_sequencia=0`, `limite=20` máximo100 | `{itens:[EvidenciaDTO], proximo_cursor, watermark}` /200 | 422 filtros |
@@ -235,7 +378,7 @@ MetricaSemantica: `{nome,descricao,formula,unidade,tipo,granularidade,fontes,pro
 
 SimulacaoInput: campos acima; `canal` SOLICITACAO_CLIENTE ou PIX; `consulta_pix_id` obrigatório exclusivamente em PIX e vinculado ao mesmo recebedor/valor confirmado. Não aceitar taxa, parcela ou flag de vulnerabilidade vindas do frontend.
 
-SimulacaoDTO: `{simulacao_id,conta_id,modalidade,valor_brl,prazo_meses,taxa_mensal_pct,parcela_brl,parcela_pro_forma_brl,custo_total_simulado_brl,total_juros_brl,exclusoes_custo:["IOF","SEGUROS","TARIFAS"],expira_em,aprovada,exige_ciencia_alerta,cronograma,antes,depois,parcela_maxima_segura}`. Árvore/versões ficam também no envelope. Proposta negada prospectiva pode ter simulacao_id persistido para rastreio; nunca permite contratação.
+SimulacaoDTO: `{simulacao_id,conta_id,modalidade,valor_brl,prazo_meses,taxa_mensal_pct,parcela_brl,parcela_pro_forma_brl,custo_total_simulado_brl,total_juros_brl,exclusoes_custo:["IOF","SEGUROS","TARIFAS"],expira_em,aprovada,resultado,motivos:[{codigo,mensagem,no}],exige_ciencia_alerta,cronograma,antes,depois,parcela_maxima_segura}`. DTO concreto: SimulacaoResposta, envelope RespostaSimulacao, validados na emissão antes do commit. Árvore/versões ficam também no envelope. Avaliação concluída retorna 200 e erro=null, incluindo NEGADO. Na recusa precoce, simulacao_id/expira_em/antes/depois/parcela_maxima_segura são null e cronograma é vazio; não há registro financeiro de simulação. Proposta negada prospectiva mantém simulacao_id persistido para rastreio, antes/depois e máximo; nunca permite contratação. Criação e expiração partem do mesmo relógio de negócio; auditoria usa UTC real.
 
 ContratacaoInput: `{conta_id,simulacao_id,aceito_condicoes:true,ciencia_alerta:boolean}`. `ciencia_alerta=true` obrigatório em MEDIO_FIT; para ALTO_FIT aceita false. Não permitir usar simulação PIX na rota de empréstimo comum: consumir pelo endpoint de confirmação Pix, atomicamente. Falha de revalidação pode retornar nova decisão Antes/Depois sem consumir a simulação, mas não aprovar silenciosamente mudando condições financeiras.
 
@@ -275,20 +418,20 @@ OperacaoSCR: `{instituicao_id,numero_contrato,modalidade,saldo_devedor_centavos,
 | --- | --- | --- |
 | 403 | OFERTA_NAO_AUTORIZADA | Sem opt-in da modalidade/Pix; orientar preferências sem alterar automaticamente. |
 | 403 | CONSENTIMENTO_OF_AUSENTE ou REVOGADO | Não consultar fontes; solicitar escolha explícita. |
-| 403 | VULNERABILIDADE_ALTA | Dinheiro novo vedado por política demo; orientar Painel/educação. |
-| 403 | MODALIDADE_INCOMPATIVEL_RISCO | MODERADA com produto fora de Consignado/FGTS. |
-| 403 | PRODUTO_SEM_FIT | Falta elegibilidade/adequação; explicar qual requisito sintético. |
+| 200 na simulação / 403 na oferta / 422 na efetivação | VULNERABILIDADE_ALTA | Dinheiro novo vedado por política demo; orientar Painel/educação. |
+| 200 na simulação / 403 na oferta / 422 na efetivação | MODALIDADE_INCOMPATIVEL_RISCO | MODERADA com produto fora de Consignado/FGTS. |
+| 200 na simulação / 403 na oferta / 422 na efetivação | PRODUTO_SEM_FIT | Falta elegibilidade/adequação; explicar qual requisito sintético. |
 | 404 | RECURSO_NAO_ENCONTRADO | Conta/contrato/chave/versão inexistente ou fora do escopo. |
 | 409 | SIMULACAO_EXPIRADA, SIMULACAO_CONSUMIDA, CONTEXTO_DIVERGENTE | Refazer fluxo na conta correta; não reaproveitar condições vencidas. |
 | 409 | VERSAO_CONCORRENTE, IDEMPOTENCIA_CONFLITANTE, SESSAO_ENCERRADA | Atualizar estado ou usar chave de nova intenção. |
 | 422 | VALIDACAO, DESTINATARIO_NAO_CONFIRMADO, CIENCIA_NECESSARIA | Corrigir payload/confirmar conscientemente. |
-| 422 | PRO_FORMA_EXCEDE_CAPACIDADE | Reduzir valor/parcela usando parcela_maxima_segura. |
+| 200 na simulação / 422 na oferta ou efetivação | PRO_FORMA_EXCEDE_CAPACIDADE | Reduzir valor/parcela usando parcela_maxima_segura. |
 | 422 | SALDO_INSUFICIENTE, TIPO_PIX_NAO_SUPORTADO | Não debitar; não habilitar crédito automaticamente. |
 | 503 | FONTE_INDISPONIVEL, DADOS_INSUFICIENTES | Não aprovar nem publicar consolidação parcial como completa. |
 | 503 | AUDITORIA_INDISPONIVEL | Rollback; auditoria.registrada=false; permitir tentar novamente. |
 | 500 | ERRO_INTERNO | Mensagem genérica; correlação para diagnóstico, sem stack trace. |
 
-Exemplo parcial de blocos de recusa 422 (o envelope completo da seção 2 continua obrigatório):
+Exemplo parcial de recusa de EFETIVAÇÃO 422 (o envelope completo da seção 2 continua obrigatório). Na SIMULAÇÃO concluída, esse mesmo motivo vai em dados.motivos com HTTP 200 e erro=null:
 
 ```json
 {
@@ -385,6 +528,10 @@ GET / continua retornando HTML no-store com assets inline/embutidos; fetch, `ope
 
 ## 11. CHG-04 — apresentação contextual em cadeia (proposta)
 
+Correção de clareza autorizada por “Corrija”: APP passa a **Origem · App bancário** e LOCAL exibe o nome da ação no título. Mudança textual de RF-33, sem alteração de contrato.
+
+**CHG-05 aprovado explicitamente por “aprovo” em 24/12/2026:** `GET /api/v1/contas` e `GET /api/v1/motor/regras` são consultas técnicas sem evidência, inclusive nos erros; preservar método/rota/modelo/dados/status apropriado e correlação, com `auditoria.registrada=false`, `aplicavel=false`, campos de evidência/retencao/política/hash nulos e lista relacionada vazia. Atualizar OpenAPI/x-demo. Classificação exclusivamente no servidor, sem opt-out de auditoria pelo cliente. Demais ações de domínio e evidências históricas permanecem conforme contratos vigentes. Sem DDL. Detalhes e seis BDD em [CHG-05](changes/CHG-05-inicializacao-sem-auditoria-regulatoria.md); T-63 registrada antes do código.
+
 O [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34, recebeu aprovação explícita “aprovo” em 24/12/2026. Propõe mudar a ordem dos painéis e a projeção/animação de etapas existentes, sem acrescentar rotas, campos, parâmetros, DTOs ou schema de banco.
 
 Fontes de verdade continuam sendo a interação local observada, os eventos de `GET api/v1/observabilidade/eventos` filtrados pela correlação e os resultados reais do envelope, incluindo motor_decisao, arquitetura_dados, auditoria e origem. A sequência existente do trace e a ordem dos nós avaliados fundamentam o caminho mostrado. Lista de capacidades possíveis não comprova execução: não incluir fonte não consultada, nova Bronze/Silver/Gold ao usar cache ou nó não avaliado após bloqueio. Uma contratação externa direta não inventa uma passagem pela API interna. Na indisponibilidade de eventos, não preencher um caminho por suposição.
@@ -392,3 +539,33 @@ Fontes de verdade continuam sendo a interação local observada, os eventos de `
 O frontend mantém em memória identidade de interação e fila de apresentação, com primeiro card imediato, demais a cada 120ms e cancelamento ao trocar de ação. Isso não muda tempo medido da API, timestamps, correlação, evidências ou respostas; não introduz espera no backend nem bloqueia retorno HTTP. Polling atualiza estados sem reiniciar/duplicar a sequência. Respostas tardias de outra interação não substituem o fluxo selecionado. Histórico conserva chamadas reais e seleção explícita pode reconstruir seu fluxo com contexto histórico.
 
 Navegação local não gera HTTP financeiro ou evidência; mostra somente App → Ação local → Interface atualizada. A lista de etapas não aplicáveis pode continuar existindo no envelope/JSON documental, mas não produz cards no fluxo. Modais documentais, snapshots e visualizadores completos mantêm os contratos CHG-02. Movimento reduzido elimina espera/transição visual. Recursos permanecem inline, no-store e relativos ao proxy Colab. Verificações: CHG04-CA-01…10 e regressão dos contratos vigentes.
+
+## Resultado local do CHG-06
+
+A revisão de nomes de repositórios confirmada por “exatamente” altera somente identificadores Python internos e seus usos; métodos/URLs HTTP, operationIds, schemas, envelope e demais contratos públicos permanecem iguais.
+
+Refatoração autorizada por “refatore” e concluída conforme RF-36/37, RNF-15 e CA-36/37: 90 testes aprovados, zero falhas/pulos em 253,19s; contrato OpenAPI completo idêntico ao CHG-05 e DDL/recursos preservados. Estrutura vigente em [app/README.md](../app/README.md), substituindo caminhos internos históricos deste documento. [Evidências e limites](../validation/chg06.md). Sem commit/push; Constituição intacta.
+
+## Aprovação registrada
+
+Em 25/12/2026, o usuário respondeu “aprovo” ao CHG-13. Implementação local autorizada, sem commit/push. Constituição preservada.
+
+
+## CHG-13 — detalhes implementados após aprovação
+
+O inventário OpenAPI trafega por `GET /api/v1/documentacao/contratos`, rota interna exclusiva do módulo Documentação. Não consulta tabelas e não executa as jornadas do catálogo. O módulo obtém essa referência e a avaliação educacional do Motor por TCP loopback com ticket/orçamento do CHG-12. As cinco rotas novas estão no delta OpenAPI CHG-13; os contratos financeiros anteriores foram preservados.
+
+A operação educacional retorna `AvaliacaoCenarioDTO` (`finalidade=EDUCACIONAL`), sem DTO de simulação operacional. O transporte vincula o recibo à finalidade; `conferir` recusa recibos educacionais mesmo na execução em que foram emitidos. O cálculo financeiro e o didático passam pelo mesmo `ServicoMotor.calcular`, com fixtures controladas no proprietário Motor.
+
+O DTO gráfico inclui nós, arestas, posições/páginas e primitivas vetoriais. `layout.py` mede texto com Nunito estática de peso450, derivada da fonte local sob SIL OFL. SVG e PDF desenham as mesmas primitivas. O PDF não contém capturas/imagens rasterizadas. Referências Nxx/página mantêm ligações entre páginas e ramos. Sumário multi-cenário usa páginas globais; setas/rodapés usam páginas locais do cenário, conforme legenda.
+
+`cenarios.js` e `cenarios.css` são recursos separados, embutidos no HTML pelo renderer. Requisições técnicas têm interação própria; a ferramenta não usa `api()` do simulador nem altera seu Flow, conta ou tela. Seleção com contagem de páginas, sete modalidades aplicáveis, zoom/scroll por teclado, Escape, foco, erro/retry e download Blob com URL revogada.
+
+ReportLab4.4.10 em requirements.txt; pypdf6.6.0/PyMuPDF1.26.7 em requirements-test.txt. Notebook mantém quatro células principais e instala requirements; sem Graphviz/CDN/serviço PDF externo. Colab real não foi executado nesta etapa, nem houve publicação.
+
+## CHG-13 — fechamento local
+
+T-120…T-129 concluídas após aprovação explícita. **155 testes distintos aprovados no consolidado**, incluindo53 rechecagens e12 BDD finais;64 páginas PDF A3 paisagem renderizadas/inspecionadas. [Evidências](../validation/chg13.md). Constituição/DDL preservados. Sem commit/push; Colab real e evidências das áreas não revalidados.
+
+
+Compatibilidade CHG-23 validada: PixPayment admite simulacao_cartao_id somente em CARTAO; em SALDO/CREDITO, o campo novo omitido/null não é acrescentado ao payload canônico de execução. Preservam-se os sete campos anteriores e a impressão digital de idempotência dos recibos legados. Cartão mantém payload próprio e reconciliação201/202 documentada no CHG aprovado.

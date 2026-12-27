@@ -1,5 +1,136 @@
 # Plano técnico, visual e de dados
 
+## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
+
+[CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**
+
+RF-78/CA-78 limita a guarda aos procedimentos com fundamento identificado: escolhas/revogações, avaliações efetivas, painel/simulações/medidas e comprovações necessárias de fontes. Acessos, leituras comuns e Pix com saldo não geram cinco anos automaticamente. RF-79/CA-79 distingue criação, referência e não aplicabilidade, minimiza documentos e preserva o histórico. A autorização SCR recebe marcos de consulta efetiva, com prazo projetado desde a última consulta sem reescrever a prova original. RF-80/CA-80 inclui publicação das evoluções aprovadas em main e atualização segura do notebook/SQLite persistido. RNF-33 preserva contratos, idempotência/atomicidade, proprietários, Medallion, fontes e Fluxo HTTP causal.
+
+A classificação de auditoria está separada da classificação técnica/transacional do executor. Provas obrigatórias acompanham a unidade financeira/recibo; falhas não autorizam contratação sem prova. Migração6 adiciona audit_marcos_retencao, com DDL no CHG, índice, unicidade e triggers append-only; backup/rollback e checksums anteriores preservados. Projeção de prazo não altera documento/hash original. Notebook e gerador exigem reinício se módulos antigos estiverem carregados, antes de pull/importar código novo. Revisar candidatos, separar commits SDD/implementação e confirmar SHA remoto após push normal. A leitura do remoto foi recuperada; a escrita Git continua impedindo a publicação neste perfil.
+
+**Implementado e validado localmente:** 276 testes distintos aprovados no consolidado, sem falhas ou pulos pendentes; inclui14 verificações novas de auditoria/Colab/UX e rechecagens dos consumidores afetados. [Evidências, execuções e limites](../validation/chg28.md). Migração6, fontes, contratos e recibos preservados; C-05 modificada somente no trecho aprovado. **Publicação pendente:** index.lock com permissão negada; a leitura do remoto foi recuperada, mas main permanece no commit antigo. Nenhum commit/push novo. CA80-02 não tem aceite remoto; Colab/Drive reais não executados nesta rodada.
+
+## CHG-27 — Plano do popup de onboarding adiável (concluído localmente)
+
+[Plano detalhado e oito BDD](changes/CHG-27-popup-inicial-preferencias-de-ofertas.md). **Aprovado explicitamente por “Sim” em 26/12/2026 antes do código.** Preservar baseline/testes; reutilizar preferencias_pendentes e versao para um aviso local do smartphone sobre a Home. Continuar reutiliza openPreferences(); fechar apenas adia. Guardar início compartilhado de modalidades enquanto a versão for zero, sem consultas financeiras/avanço após cancelamento; salvar escolhas mantém confirmação e retorno ao início. Separar aviso das ferramentas externas, conter foco/Tab, tratar Android/logout/reset/conta/sessão e descartar respostas tardias. Preservar recusa salva, Pix com saldo, Sicoob, grade/FAB/JSON CHG-26, Fluxo e auditoria. Atualizar expectativas de onboarding e ajudas afetadas; oito BDD com regressão bancária e proxy local. RF-76/77; RNF-32; T-238…T-246. Diagnóstico atual sem necessidade de backend/DDL/dependências novos; Constituição preservada.
+
+
+89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg27.md). Popup/adiamento/retomada de configuração implementados; recusa salva, backend, contratos/SQLite e Constituição preservados.
+
+## CHG-26 — Plano da Home/Menu e distribuição de JSON (concluído localmente)
+
+[Plano detalhado e dez BDD](changes/CHG-26-atalhos-home-menu-fgts-e-json-adaptativo.md). **Aprovado explicitamente por “Aprovo” em 26/12/2026 antes do código.** Preservar baseline/capturas e testes históricos. Reutilizar ações Pix/preferências/data-product em grade 4×2, ancorar FAB à área visível útil do smartphone com reserva de conteúdo e reduzir apenas screens.menu() a FGTS, sem alterar loanRows()/catálogo compartilhado dos demais caminhos. Atualizar orientação de preferências/descrições afetadas. Distribuir orçamento vertical do Raio-X entre cards por demanda natural: metade para cada card longo, limitar curtos à necessidade real e redistribuir sobra; considerar cabeçalhos/bordas/espaços e presença/vazio. Recalcular em seleção/renderização/resize/fontes, sem ciclos de medição, perda de payload ou alteração da fonte. Validar dez BDD e regressão afetada em cinco viewports/altura reduzida e proxy prefixado. RF-73/74/75; RNF-31; T-229…T-237. Sem backend, DDL, dependências ou Constituição novos.
+
+
+103 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os dez BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg26.md). Fontes, Opções/Histórico e Fluxo causal preservados; campo caminho_alteracao apenas atualiza o texto do acesso às preferências.
+
+## CHG-25 — plano de Histórico em Opções (concluído localmente)
+
+[Plano detalhado e BDD](changes/CHG-25-historico-no-menu-opcoes.md). **Aprovação explícita “sim” recebida em 26/12/2026 antes do código; implementação concluída e validada localmente.** Preservar baseline; mover #open-history/#history-count para o nav superior, remover contêiner/separador/estilos exclusivos antigos e manter #correlation. Reutilizar popup/snapshot/seleção locais; fechar menu na abertura e devolver foco ao item reexibido, sem interferir com outro modal ou fechamento tardio. Renomear rótulos visíveis/acessíveis para Opções e usar aparência comum dos itens, sem reduzir fontes gerais. Manter classes técnicas, seis ações/divisor, Fluxo causal e renderização inline. Atualizar apenas expectativas superadas/manifests incrementais; validar cinco BDD, regressão afetada e viewports. RF-71/72; RNF-30; T-221…T-228. Sem backend, DDL ou dependências novos; Constituição preservada.
+
+
+244 testes distintos aprovados no consolidado integral/rechecagem, incluindo os cinco BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg25.md). Histórico/contador no menu Opções, retorno de foco visível e limpeza local após reset bem-sucedido; snapshot/Fluxo preservados.
+
+## CHG-24 — plano visual executado
+
+[Plano detalhado/BDD](changes/CHG-24-logo-dobra-verde-e-conectores-causais.md). **Aprovado explicitamente por “aprovo”, antes do código.** Baseline de assets/HTML/JS/CSS; derivação limpa da marca horizontal com dobra verde localizada e injeção inline. Separar projeção dos cards da lista de arestas reais por call_id/parent_call_id/contexto. Substituir pseudo-elemento de sequência por conectores laterais direcionais/ramificados (SVG local), atualizados com reveal/reconcile/resize em coordenadas do conteúdo rolável; não ligar irmãos nem raízes. Preservar DOM/foco, fontes, breakpoints,120ms e reduced-motion; sem novo HTTP/banco/dependência. Capturas e dez BDD com árvores/raízes/erros/chegada parcial/geometria. RF-69/70; RNF-29; T-211…T-220. Constituição intacta.
+
+124 testes distintos aprovados na regressão afetada, incluindo dez BDD; zero falhas/erros/pulos. [Evidências e limites](../validation/chg24.md). Dobra SVG inline e conectores causais implementados; fontes, contratos, PNGs originais e Constituição preservados.
+
+## CHG-23 — cartão e empréstimo separados (concluído localmente)
+
+[Plano, contratos e treze BDD](changes/CHG-23-pix-cartao-e-emprestimo-separados.md). Aprovação explícita “Sim”, em 26/12/2026, antes do código. RF-67/68; CA-67/68. Implementados owner Cartões, limite/cotação/parcelas próprios, três formas Pix, reservas de capacidade/limite, saga persistida e reconciliação201/202 após falha/reinício. Exposições chegam por HTTP a CORE_BANESTES/Medallion/Gold; reservas observadas não duplicam dívida. OpenAPI3.0.3 tem60 caminhos (17 novos); comparações incrementais conservam fixtures históricas. A categoria Cartões não retorna ao Menu. Migrações administrativas têm backup, rollback e preservação dos históricos. **229 testes distintos aprovados no consolidado da execução integral e rechecagem, sem pendências de falha/erro/pulo**; [evidências e limites](../validation/chg23.md); [guia das jornadas](../docs/pix-instrumentos.md). Execução local, sem publicação.
+
+## CHG-22 — CNPJ e consentimento contextual no Pix (concluído localmente)
+
+[Escopo e sete BDD](changes/CHG-22-pix-cnpj-e-clareza-credito.md). RF-65/66; CA-65/66. CNPJ sintético estável compartilhado por catálogo e JS inline, aceitando máscara/sem máscara; e-mails existentes preservados. Textos removidos, carência preservada no contrato técnico. Cada financiamento mostra seu motivo de ausência. Autorizar fontes dentro do Pix volta à mesma consulta; recusa conserva saldo e expiração exige nova identificação. Crédito legado é identificado corretamente como empréstimo. Aprovação explícita “Sim” registrada antes do código; validação concluída com229 testes distintos aprovados no consolidado integral/rechecagem; [evidências e limites](../validation/chg23.md).
+
+## CHG-21 — funções ilustrativas removidas e validadas
+
+[CHG-21 e cinco BDD](changes/CHG-21-remover-funcoes-ilustrativas.md), aprovado por “Sim” antes do código. RF-64 / CA-64; T-177…T-182 concluídas localmente. JS/CSS atualizados após baseline de 211 arquivos. Removidos handlers/tela/estado exclusivos e estilos de favoritos; layout de Pix/Menu separado do Painel e espaços verticais menores em áreas baixas. Ícones decorativos não interferem no nome acessível dos controles do login. Nove viewports × login/Home/Menu com fontes comparadas à referência independente; contratos/DDL/notebook preservados. 85 testes distintos aprovados no consolidado, incluindo cinco BDD novos. [Evidências e limites](../validation/chg21.md).
+
+## CHG-20 — títulos simplificados implementados e validados
+
+[CHG-20 e quatro BDD](changes/CHG-20-titulos-fluxo-sem-prefixo-app.md), aprovado explicitamente por “Aprovado.” antes do código. RF-63 / CA-63; T-171…T-176 concluídas localmente. Implementada composição centralizada flowCallTitle a partir de origem/destino/endpoint capturados. Query não altera a identificação da operação Sicoob; tela atual não participa da decisão. Somente app.js alterado na aplicação, com manifesto incremental JS. CSS/HTML, backend, notebook/dependências e fixtures históricas preservados. 24 testes distintos aprovados e ensaio complementar de resposta Sicoob atrasada/retorno ao Banestes sem replay. [Evidências e limites](../validation/chg20.md).
+
+## CHG-19 — plano visual aprovado e executado localmente
+
+[Plano técnico e referência inspecionada](changes/CHG-19-json-condicional-e-fluxo-separado.md), aprovado por “Aprovado.” antes do código. Baseline independente preservado em artifacts/chg19-before; estado hidden por card e presença capturada separada de conteúdo no frontend, aplicado a showHTTP/histórico/Fluxo/reset. GET sem corpo com Request oculto. Cada card HTTP tem título, método/endpoint e badges verdadeiros de status/duração; cards/marcadores/conectores alinhados conforme a imagem, mantendo identidades/pais/ordem e cadência. Fontes, breakpoints/altura útil CHG-18 e renderização inline preservados; manifesto incremental sem regravar fixtures históricas. Dez BDD/viewport/erros/segurança aprovados; regressão afetada concluída; 109 testes distintos aprovados no consolidado, incluindo dez BDD; T-162…T-170 concluídas; [evidências e limites](../validation/chg19.md). RF-61/62; RNF-28; T-162…T-170. Sem novos backend/banco/dependências/notebook/PDF.
+
+## CHG-18 — plano visual executado localmente
+
+[Plano/BDD](changes/CHG-18-altura-colunas-sem-reduzir-fontes.md), autorizado por “Continue”. Somente CSS alterado: panel-height clamp(656px,100dvh - 84px,866px), padding externo vertical de 12px, margens menores do Simulador e smartphone com altura 480–624px/mesma largura de 300px no desktop. Fluxo/JSON com espaço flexível e scroll interno; fontes intactas. Breakpoints de três/duas/uma coluna em ≥1366px/851–1365px/≤850px. Baseline CSS independente e manifesto incremental de apenas style.css; notebook/renderização inline preservados. Oito BDD, regressão afetada e capturas verificados; T-155…T-161 concluídas. [Medições, contagem e limites](../validation/chg18.md). Testes físicos dos monitores e Colab real não executados.
+
+## CHG-17 — plano de atualização executado
+
+[Plano e decisões](changes/CHG-17-atualizar-fastapi-e-skill.md), aprovados por “Aprovo” em 26/12/2026. Ambiente isolado Python 3.12.14 com FastAPI 0.168.5, Starlette 1.11.2, HTTPX2 2.18.2, Pydantic 2.10.4, Uvicorn 0.34.0 e AnyIO 4.16.0; resolução transitiva fixada em constraints.txt e conferida por hashes/pip check. Depois da suíte integral, a mesma resolução foi instalada na `.venv` e revalidada. Retorno preservado em artifacts/chg17-before/. Rotas efetivas, Query/Annotated, tipos HTTPX2 e notebook atualizados. Factory, lifespan/middleware, gate/recibos, sqlite3, DDL, seeds, interface e uma porta preservados. RF-58/59; RNF-26; T-144…T-154 concluídas. [Validação e limites de plataforma/skill](../validation/chg17.md).
+
+## CHG-16 — plano implementado e validado localmente
+
+[Plano e BDD](changes/CHG-16-json-vazio-e-historico-popup.md), aprovado explicitamente por “aprovo” em 26/12/2026. Implementados renderização visual de corpos vazios com classe nos cards, preservação de payload/metadados, botão com aparência de link e diálogo dedicado com snapshot estável, fechamento/seleção/foco e coordenação com inspeção/reset. Escape limpa o estado imediatamente; eventos atrasados de fechamento não invalidam uma nova inspeção. Atualizados testes e manifesto incremental de assets; oito BDD aprovados e captura desktop/móvel inspecionada. Sem backend, DDL, dependência ou notebook novos. RF-56/57; CA-56/57; T-138…T-143 concluídas. Evidências/limites em `validation/chg16.md`.
+
+## CHG-15 — remoção aprovada do resumo do Fluxo
+
+[Plano e BDD](changes/CHG-15-remover-resumo-interacao.md), aprovado por “Remova” em 26/12/2026. Remover `.flow-context` do template, seis atribuições aos elementos internos e estilos exclusivos. Preservar o objeto `flowContext`, trace/polling/gerações e cards HTTP. Atualizar snapshots de isolamento para observar a identidade técnica e retirar expectativas antigas do bloco; validar navegação, falhas, reset, responsividade e inline. Sem backend ou banco novos. RF-55 / CA-55; T-134…T-137.
+
+## CHG-14 — retirada de seção redundante aprovada
+
+[Plano e BDD](changes/CHG-14-remover-rastro-stack.md), aprovado por “remova” em 26/12/2026. Remover `.stack` do template, suas atualizações no `showHTTP` e seletores exclusivos de CSS, preservando `state.stack` da navegação. O Response já usa flex e recebe o espaço liberado sem reduzir fontes ou redimensionar os painéis. Atualizar referências incrementais de assets e a expectativa antiga do card; verificar navegador, inspeção, histórico, inline e geometria. Sem backend, DDL ou notebook novos. T-130…T-133; RF-54 / CA-54.
+
+## CHG-13 — ferramenta e PDF implementados e validados localmente
+
+[Plano detalhado](changes/CHG-13-fluxogramas-cenarios-pdf-paisagem.md), **aprovado explicitamente em 25/12/2026 antes da implementação**. Módulo `app/modules/documentacao/` sem repository/tabela. Consumir avaliação didática somente leitura do Motor por HTTP, com fixtures do servidor e reutilização da decisão existente. Comprovante educacional não pode autorizar contratação/Pix. Inventário de contratos e testes de paridade detectam diagramas desatualizados.
+
+Um modelo canônico versionado de cenário/grafo/páginas alimenta prévia SVG local e PDF vetorial. Interface amplia a ferramenta e permite seleção/zoom/teclado/download sem alterar o smartphone ou Fluxo. ReportLab 4.4.10 fixado e verificado localmente, fontes locais incorporadas e sem Graphviz/browser headless/serviço externo. Todas as páginas A3 paisagem, fonte mínima11pt, quebras/medições e continuidade entre páginas. Bytes em memória/temporário controlado, sem guardar PDF em banco.
+
+Não há DDL/migração/política financeira novos. Proprietário `documentacao: []` adicionado ao manifesto após aprovação. Manter um FastAPI, um SQLite e uma porta; instalação da dependência via requirements.txt na célula existente do Colab. Validar12 BDD e renderizar/inspecionar todas as páginas dos PDFs de exemplo antes de declarar a funcionalidade pronta. T-120…T-129.
+
+## CHG-12 — arquitetura implementada e validada localmente
+
+[Plano completo](changes/CHG-12-servicos-http-e-fluxo-de-chamadas.md), **aprovado em 25/12/2026; implementado e validado localmente**. Uma factory FastAPI, Uvicorn com uma porta/worker e um SQLite; módulos Empréstimos, Operações Bancárias, Consentimentos, Motor, Painel, Ofertas, Pix e Fontes Externas. Clientes HTTP/TCP assíncronos usam loopback/porta configurada, sem ASGITransport em execução integrada, sem handlers diretos e sem Core transversal. Estrutura por módulo com router/schemas/service/clients/repository proprietário; infraestrutura comum restrita a persistência, contexto, trace, auditoria/idempotência e demo.
+
+**Dados:** [manifesto completo das 27 tabelas](changes/CHG-12-propriedade-tabelas.json). Operações Bancárias é dono de contas/instituições/simulações/contratos/parcelas/pagamentos; Empréstimos coordena por HTTP sem SQL. Demais owners são explícitos; remover JOIN Silver→instituições/contratos e leitura cruzada de snapshots, compondo DTOs de APIs. Não propor DDL novo, renomeação/migração destrutiva, bancos adicionais ou reescrita histórica. Bootstrap/reset/migração são exceções administrativas fechadas, não acesso de negócio cruzado.
+
+**Consistência:** nenhuma transação SQLite aberta enquanto espera HTTP; exclusão de mutações raiz com vínculo interno validado para filhos. Obter autorização/dados/decisão e revalidar versões antes do comando financeiro; proprietário confirma todos os efeitos e recibo/evidência/idempotência numa transação. Coordenador não faz nova gravação obrigatória depois do commit. Perda de resposta após commit exige recuperar recibo com a mesma chave, sem declarar rollback. Timeout/ciclo têm prazo finito e não aprovam crédito.
+
+**Fluxo:** instrumentar cliente/middleware do transporte, identificando interacao_id/correlation_id/call_id/pai e evitando duplicação. Um card por tentativa real, hierarquia pai→filho e início antes da resposta; status/tempo atualizados no mesmo card. Remover cards de auditoria/Medallion/regras/navegação local; manter esses detalhes nos seus contratos. Cache e replay não inventam filhos. Ferramentas/histórico preservam contexto; primeira chamada imediata, cadeia120ms, gerações e movimento reduzido. Preservar medidas/tipografia CHG-10.
+
+**Execução:** ciclo de vida do cliente local; `BANESTES_INTERNAL_BASE_URL` não deriva do Host/proxy. Testes de cadeia com Uvicorn/porta livre real; Colab conserva quatro células principais, porta8000, recursos inline/no-store e fetch relativo do browser. Aprovar T-107, executar T-108…T-119 e vinte BDD com falhas/concorrência/banco existente. Constituição e código atuais preservados nesta entrega documental.
+
+CHG-11 concluído: **123 testes distintos aprovados no consolidado final**, incluindo dez BDD novos; execução integral e rechecagem descritas em [validation/chg11.md](../validation/chg11.md). Constituição preservada; sem commit/push.
+
+Implementação CHG-12: árvore atual e sequência detalhadas em [app/README.md](../app/README.md). DDL físico movido para `app/infrastructure/persistence/schema.sql` sem alterar seu conteúdo. Tipos comuns em `app/shared/contracts.py`; schemas públicos antigos são reexports. Seeds administrativos têm entradas por proprietário e lista fechada. Não há transporte ASGI em execução integrada. O navegador usa interação por ação, consulta HTTP_CALL_V1 e inspeção por card; nenhuma etapa interna vira chamada inferida.
+
+## CHG-11 — plano de consistência aprovado
+
+[Achados, mapa de nomes e plano](changes/CHG-11-consistencia-nomenclatura-e-decisoes.md), RF-43/44/45 e RNF-18; **aprovado explicitamente em 25/12/2026; implementado e validado localmente**. Renomear módulos `credito.py` para `emprestimos.py` em routers/services/repositories/schemas, separar Offer/ExternalLoan por assunto, usar classes de serviço explícitas e operações de negócio em português. Distinguir `evidencias.py` da consulta `auditoria.py` e `painel_dividas.py` de capacidades genéricas. Preservar identidades públicas de schemas/operações com reexports e `name=` estável nas rotas quando necessário; manter classificação técnica CHG-05.
+
+Introduzir resultado de decisão tipado, sem status HTTP/tuplas posicionais; adaptar separadamente empréstimos, ofertas e Pix. Simular avaliação concluída responde 200 com decisão/motivos; efetivação financeira recusada 422; autorização ausente continua 403. Tipar/validar resposta da simulação, sincronizar metadados/OpenAPI e adaptar UI para não oferecer contratação da negativa. Unificar instante de criação/expiração da simulação no relógio de negócio, preservando relógio real de auditoria. Não alterar DDL/nomes do banco, cálculos, histórico/replays, dependências ou dimensões aprovadas. Validar dez BDD e suíte completa, comparar diferenças autorizadas de OpenAPI e preservar demais contratos/proxy inline. T-97/98 concluídas; T-99…T-105 acompanhadas no backlog; sem commit/push ou alteração da Constituição.
+
+Reversão concluída localmente: **26 testes distintos afetados aprovados**, com comparação independente de fontes/medidas, menu/Fluxo preservados e JS/HTML idênticos ao CHG-09. [Evidências e limites](../validation/chg10.md). Sem commit/push; Constituição preservada.
+
+## CHG-10 — reversão do redimensionamento
+
+[Plano da reversão autorizada](changes/CHG-10-restaurar-dimensoes-anteriores.md): usar CSS histórico pré-CHG-07 com hash verificado, preservar bloco atual do menu CHG-08 e normalizar seletores/retirar estilos do × conforme painel permanente CHG-09. Remover regras de encaixe/compactação; recuperar dimensões e breakpoints anteriores, permitindo rolagem vertical. Atualizar somente expectativas revogadas e hash CSS; validar fontes/geometria, acesso, menu/Fluxo e proxy nos testes afetados, com capturas. RF-42/CA-42, T-93…T-96; pedido explícito de retorno registrado antes do código. JS/HTML, backend, DDL, notebook e Constituição intactos.
+
+## CHG-09 — isolamento do Fluxo e remoção da ocultação (aprovado)
+
+Plano executado e validado localmente: captura limitada ao simulador, `inspectAPI`/seleção do Raio-X independentes da geração do Fluxo, guardas para respostas antigas, histórico por snapshot, painel permanente e reset neutro. T-87…T-92 concluídas; **110 testes aprovados**, zero falhas/erros/pulos. [Evidências](../validation/chg09.md). OpenAPI/DDL e demais recursos preservados; Constituição intacta; sem commit/push ou reexecução no Colab/Drive reais.
+
+[Plano completo](changes/CHG-09-fluxo-exclusivo-simulador.md): restringir eventos locais ao smartphone/disparadores e separar origem de apresentação de consultas de ferramentas/inspeção do contexto vivo de rastreamento. Não usar a flag de consulta técnica para dispensar auditoria. Histórico seleciona snapshot apenas no Raio-X; respostas tardias não mudam o Fluxo nem sobrescrevem seleção mais recente. Remover opção/×/bindings/estilos exclusivos de ocultação, mantendo painel visível, menu com cinco itens e encaixe CHG-07. Reset confirmado cancela callbacks da sessão antiga e apresenta estado neutro até nova interação do simulador. Atualizar expectativas/hashes somente no escopo superado, verificar oito BDD, concorrência, regressão, capturas e proxy local. RF-40/41, RNF-17, CA-40/41; T-87/88 concluídas pela aprovação explícita “aprovo” em 24/12/2026 antes do código; T-89…T-92 autorizadas. Sem mudança de contratos/DDL/notebook/Constituição ou publicação.
+
+## CHG-08 — menu Ferramentas (aprovado)
+
+[Plano incremental](changes/CHG-08-subopcoes-ferramentas.md): ajustar markup/SVG inline em `templates/index.html` e CSS do menu; reutilizar `data-tool`/handlers, link relativo docs e confirmação existente do reset. Menu sobreposto ancorado ao botão, largura/altura limitadas à janela e rolagem interna acessível quando necessária. Preservar composição sem scroll CHG-07; revisar hashes afetados com rastreabilidade. RF-39/CA-39, quatro BDD e T-83…T-86; T-84 concluída pela aprovação “Aprovo o CHG-08” em 24/12/2026 antes do código do menu. Sem dependências externas, backend, DDL ou notebook novos.
+
+## CHG-07 — ajuste à área útil do navegador (aprovado)
+
+Plano CHG-07/08 executado e validado localmente: CSS adaptativo, login compacto, regiões internas e menu/SVG inline; correção do clique de abertura do seletor para preservar a visibilidade do Fluxo. T-77…T-86 concluídas, **102 testes aprovados**, contratos/DDL e demais recursos preservados. [Resultados e limites](../validation/chg07-08.md). Constituição intacta; sem commit/push ou reexecução no Colab/Drive reais.
+
+[Plano e BDD completos](changes/CHG-07-tela-inicial-sem-scroll.md). RF-38/RNF-16: substituir mínimo externo de 866px e quebra para segunda linha em desktop suportado por grade com altura disponível baseada no viewport, espaçamentos adaptativos e smartphone proporcional. A partir de 1280×640, manter três painéis na ordem aprovada e todos os elementos iniciais visíveis; dimensionar regiões internas de JSON/Fluxo/Histórico sem aumentar o workspace. Preservar alvos de interação e conteúdo integral, evitando corte de página/zoom global. Abaixo desses limites, manter refluxo acessível. Verificar oito viewports desktop (1280×640 até 1920×1080), 390×844, redimensionamento, modais e proxy inline. Atualizar somente expectativas geométricas/hashes dos recursos visualmente alterados, preservando demais referências. T-77…T-82; T-78 concluída pela aprovação “aprovo” em 24/12/2026 antes do código. Sem mudanças em backend, DDL ou notebook; Constituição preservada.
+
+**CHG-06 autorizado explicitamente por “refatore” em 24/12/2026:** [estrutura e plano completos](changes/CHG-06-refatoracao-modular-e-organizacao-assets.md). Main fica com `create_app`/composição; api/routers organiza transporte por assunto, schemas tipam contratos, services coordenam casos de uso, repositories encapsulam SQL operacional, integrations transportam chamadas simuladas e web/rendering monta HTML inline. Motor/capacidade/infra SQLite mantêm algoritmos e transações existentes. HTML em templates; static subdividido em css/js/img/fonts/vendor. Atualizar imports, renderizador, instalador Chart.js, ferramentas e notebook impactados. Preservar factory local/Colab, contrato1.0.0/OpenAPI3.0.3, auditoria CHG-05 e bytes dos recursos. T-68…T-76; oito BDD, comparação de contratos/dados/hashes e regressão integral após T-69. Sem DDL/remodelagem; T-69 registrada antes do código.
+
 Incremento **aprovado explicitamente em 24/12/2026**: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), composição Simulador → Fluxo → Raio-X da API. Após aprovação, o plano incremental da seção 13 substitui a ordem/posições de colunas definidas no CHG-03; tema, capacidades e jornadas permanecem vigentes.
 
 Incremento visual **aprovado explicitamente em 24/12/2026**: [CHG-03](changes/CHG-03-redesign-novo-layout.md). O plano da seção 12 substitui a composição externa da seção 3 após aprovação; demais jornadas e contratos permanecem vigentes.
@@ -91,12 +222,12 @@ O mockup inspecionado tem quadro único, margem externa ampla, painel do celular
 
 | Tela | Fundo/topo e conteúdo | Destino |
 | --- | --- | --- |
-| Login inicial | Fundo menina em cover, logo oficial branco ~52px de altura respeitando proporção, menu superior ilustrativo; card flutuante branco, avatar verde/iniciais sintéticas, saudação/máscara, divisória e Entrar acima de Trocar com mesmo estilo; rodapé Alterar conta/Pix/BToken. | Entrar → preferências se ausentes, senão Home. Trocar/Alterar conta → seletor no app. Pix exige sessão demonstrativa; BToken mostra aviso ilustrativo. |
+| Login inicial | Fundo menina em cover, logo oficial branco respeitando proporção; card flutuante branco, avatar verde/iniciais sintéticas, saudação/máscara, divisória e Entrar acima de Trocar com mesmo estilo; rodapé Alterar conta/Pix. BToken/Menu de acesso removidos pelo CHG-21. | Entrar → preferências se ausentes, senão Home. Trocar/Alterar conta → seletor no app. Pix exige sessão demonstrativa. |
 | Seletor | Dentro Banestes; três contas/perfis fictícios, sem dados reais. | Seleciona conta e retorna login. |
 | Desktop | `fundo-desktop.jpg` em cover; somente relógio/data e ícones oficiais Banestes/Sicoob com seus nomes. | Abre app respectivo; sem seletor, subtítulo ou instruções. |
 | Preferências / confirmação | Topo branco, seta azul, sete checkboxes e Pix separado ao final; nenhum pré-marcado. Confirmação ensina o caminho do menu. | Salvar → confirmação → Home. |
-| Home | Único topo pós-login azul `#0052e0`; avatar/sino/sair, card saldo sobreposto com olho, atalhos Pix/Transferir/Pagar/Recarga, Painel destacado, favoritos sintéticos e FAB Menu. | Jornadas reais de escopo ou aviso ilustrativo. |
-| Menu | Topo branco, seta azul, avatar/busca, divisores e Novidades com Novo; Conta Global Banestes, Painel de Dívidas (Res.601), Preferências de Ofertas (602/603). | Painel/Preferências/Empréstimos; demais ilustrativos. |
+| Home | Único topo pós-login azul `#0052e0`; avatar/sair, card saldo sobreposto com olho, Pix/Menu circular na mesma faixa e Painel destacado. Sem atalhos ilustrativos/favoritos/sino conforme CHG-21; espaços verticais menores em áreas desktop baixas, sem reduzir fontes. | Pix/Painel/Menu, saldo/olho e sair; sem ações ilustrativas. |
+| Menu | Topo branco, seta azul, avatar/busca, divisores e duas Novidades com Novo: Painel de Dívidas (Res.601) e Preferências de Ofertas (602/603); categoria Empréstimos. Conta Global e categorias ilustrativas removidas pelo CHG-21. | Painel/Preferências/Empréstimos. |
 | Empréstimos | Acordeão no Menu; Todas as opções, Antecipação de crédito, Consignado, Empréstimo CLT, Crédito imobiliário, Crédito pessoal, Financiamento de Veículos/Bens, Saque FGTS. | Operações de Crédito. |
 | Pix | Topo branco; chave/valor → recebedor → confirmação → formas → simulação se crédito → resultado. | Respeita autorização e risco no backend. |
 | Consentimento OF | Topo branco; propósito, fontes OF/SCR simuladas, escopo e escolha aceitar/recusar; revogação acessível pelo próprio Painel. | Pipeline ou retorno sem consolidação externa. |
@@ -104,7 +235,7 @@ O mockup inspecionado tem quadro único, margem externa ampla, painel do celular
 | Crédito / parcelas | Topo branco; modalidade, valor/prazo, taxa/custos, Antes/Depois, margem segura; contratar ou recusa com ação educativa. | Contrato → cronograma. |
 | Sicoob | Logo oficial, paleta teal/verde derivada do ícone (`#003641`, `#00ae9d`, `#c9d200` aproximados); conta atual, campo valor/prazo e botão contratar; badge simulado. | Resultado externo; sem outros produtos ou navegação bancária adicional. |
 
-Sair limpa estado de navegação autenticada fictícia, não consentimentos persistidos. Multitarefa preserva sessão de tela; trocar conta invalida operações/formulários pendentes e não mistura cache de outra conta. Notificações novas surgem no sino e toast discreto, sem encobrir navegação. Campos e botões têm labels, foco, erro junto ao campo e estados carregando/desabilitado.
+Sair limpa estado de navegação autenticada fictícia, não consentimentos persistidos. Multitarefa preserva sessão de tela; trocar conta invalida operações/formulários pendentes e não mistura cache de outra conta. Ofertas autorizadas mostram mensagem transitória discreta; não há sino/lista no frontend após CHG-21. APIs/dados de notificações permanecem no backend. Campos e botões têm labels, foco, erro junto ao campo e estados carregando/desabilitado.
 
 ## 4. Modelo financeiro e motor
 
@@ -643,6 +774,10 @@ Referência: [CHG-03](changes/CHG-03-redesign-novo-layout.md), RF-31/CA-31 e CHG
 
 ## 13. CHG-04 — composição v2 e fluxo contextual (aprovado)
 
+Correção de clareza de RF-33 autorizada por “Corrija”: explicitar **Origem · App bancário** no participante APP e usar a ação realizada como título de LOCAL, com abertura **Abertura do app**. Sem alterar chaves, eventos, animação ou negócio.
+
+[CHG-05](changes/CHG-05-inicializacao-sem-auditoria-regulatoria.md), aprovado explicitamente por “aprovo” em 24/12/2026: classificar contas/regras como consultas técnicas no servidor, incluindo erros e documentação; executar boot como preparação técnica sem cards regulatórios; preservar domínio, histórico append-only e guardas de concorrência. Sem DDL/migração. T-63 concluída antes do código; validar seis BDD e regressão, conforme T-62…T-67 no backlog. Somente entrega local nesta rodada.
+
 Referência: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34 e dez critérios CHG04-CA-01…10. Aprovação explícita “aprovo” registrada antes do código em 24/12/2026.
 
 1. Reordenar as regiões no DOM como Simulador → Fluxo → Raio-X. Em 1585×992, usar alvos x20/400/777, larguras 369/365/789 e altura 866, com gaps 12px e tolerância 8px. Preservar cabeçalho, telefone, tema e controles CHG-02/03. Adaptar larguras menores com ordem de leitura coerente; fluxo oculto não deixa coluna vazia.
@@ -653,3 +788,33 @@ Referência: [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34 e 
 6. Com prefers-reduced-motion: reduce, apresentar cards conhecidos imediatamente sem transição/intervalo. Atualização não toma foco nem força scroll de página; estados usam texto/ícones e cor. Manter rolagem manual para etapas longas e modais acessíveis.
 7. Atualizar verificações antigas cuja ordem/quantidade fixa de placeholders foi substituída expressamente. Acrescentar testes de participação, cache, recusa antes de outros nós, Sicoob direto, ordem DOM/teclado e troca rápida de interação. Verificar cadência/cancelamento com relógio de navegador controlado, polling repetido, callbacks tardios, histórico e movimento reduzido. Executar regressão integral e inspeção em 1920/1585/1440/1280/390px.
 8. Preservar SQLite/motor/Medallion, contratos públicos, fonte licenciada e assets inline/no-store/URLs relativas. Registrar evidências locais e limites de Colab real; commits separados de documentos, estilo, funcionalidade e testes. T-55…T-61 governam execução e publicação. Constituição permanece intacta.
+
+## Resultado local do CHG-06
+
+Revisão de clareza de T-71 confirmada por “exatamente”: renomear funções de repositório e referências por intenção em português, preservando assinaturas/SQL/retornos; comparar AST normalizando somente os nomes autorizados e executar regressão. A correção pertence ao CHG-06 já autorizado.
+
+Refatoração autorizada por “refatore” e concluída conforme RF-36/37, RNF-15 e CA-36/37: 90 testes aprovados, zero falhas/pulos em 253,19s; contrato OpenAPI completo idêntico ao CHG-05 e DDL/recursos preservados. Estrutura vigente em [app/README.md](../app/README.md), substituindo caminhos internos históricos deste documento. [Evidências e limites](../validation/chg06.md). Sem commit/push; Constituição intacta.
+
+## Aprovação registrada
+
+Em 25/12/2026, o usuário respondeu “aprovo” ao CHG-13. Implementação local autorizada, sem commit/push. Constituição preservada.
+
+
+## CHG-13 — detalhes implementados após aprovação
+
+O inventário OpenAPI trafega por `GET /api/v1/documentacao/contratos`, rota interna exclusiva do módulo Documentação. Não consulta tabelas e não executa as jornadas do catálogo. O módulo obtém essa referência e a avaliação educacional do Motor por TCP loopback com ticket/orçamento do CHG-12. As cinco rotas novas estão no delta OpenAPI CHG-13; os contratos financeiros anteriores foram preservados.
+
+A operação educacional retorna `AvaliacaoCenarioDTO` (`finalidade=EDUCACIONAL`), sem DTO de simulação operacional. O transporte vincula o recibo à finalidade; `conferir` recusa recibos educacionais mesmo na execução em que foram emitidos. O cálculo financeiro e o didático passam pelo mesmo `ServicoMotor.calcular`, com fixtures controladas no proprietário Motor.
+
+O DTO gráfico inclui nós, arestas, posições/páginas e primitivas vetoriais. `layout.py` mede texto com Nunito estática de peso450, derivada da fonte local sob SIL OFL. SVG e PDF desenham as mesmas primitivas. O PDF não contém capturas/imagens rasterizadas. Referências Nxx/página mantêm ligações entre páginas e ramos. Sumário multi-cenário usa páginas globais; setas/rodapés usam páginas locais do cenário, conforme legenda.
+
+`cenarios.js` e `cenarios.css` são recursos separados, embutidos no HTML pelo renderer. Requisições técnicas têm interação própria; a ferramenta não usa `api()` do simulador nem altera seu Flow, conta ou tela. Seleção com contagem de páginas, sete modalidades aplicáveis, zoom/scroll por teclado, Escape, foco, erro/retry e download Blob com URL revogada.
+
+ReportLab4.4.10 em requirements.txt; pypdf6.6.0/PyMuPDF1.26.7 em requirements-test.txt. Notebook mantém quatro células principais e instala requirements; sem Graphviz/CDN/serviço PDF externo. Colab real não foi executado nesta etapa, nem houve publicação.
+
+## CHG-13 — fechamento local
+
+T-120…T-129 concluídas após aprovação explícita. **155 testes distintos aprovados no consolidado**, incluindo53 rechecagens e12 BDD finais;64 páginas PDF A3 paisagem renderizadas/inspecionadas. [Evidências](../validation/chg13.md). Constituição/DDL preservados. Sem commit/push; Colab real e evidências das áreas não revalidados.
+
+
+Refinamento técnico CHG-23 aprovado: migração 4 reconstrói Silver e sua linhagem, preservando todas as linhas, para remover o vínculo exclusivo ao catálogo de empréstimos. Cartão mantém produto/natureza CARTAO_PIX, sem criar uma oitava modalidade de ofertas. A versão 1 e os seus checksums permanecem intactos. As versões 2/3 cuidam do catálogo CNPJ e das oito tabelas/cartão. A migração5 atualiza somente a chave sintética do mesmo destinatário, conservando o checksum da versão2 intermediária já aplicada pelo reload; bancos novos/existentes convergem sem reset. Backup/rollback e históricos/FKs foram conferidos.

@@ -1,0 +1,117 @@
+{
+  "files": {
+    "app/api/routers/credito.py": "app/api/routers/emprestimos.py",
+    "app/services/credito.py": "app/services/emprestimos.py",
+    "app/repositories/credito.py": "app/repositories/emprestimos.py",
+    "app/services/audit.py": "app/services/evidencias.py",
+    "app/services/painel.py": "app/services/painel_dividas.py"
+  },
+  "schemas": {
+    "app/schemas/credito.py": {
+      "Offer": "app/schemas/ofertas.py",
+      "ExternalLoan": "app/schemas/externas.py",
+      "Simulation": "app/schemas/emprestimos.py",
+      "Contract": "app/schemas/emprestimos.py"
+    }
+  },
+  "services": {
+    "credito": [
+      "Emprestimos",
+      {
+        "simulate": "simular_emprestimo",
+        "contract": "contratar_emprestimo",
+        "installments": "listar_parcelas_do_contrato",
+        "contracts": "listar_contratos_da_conta"
+      }
+    ],
+    "contas": [
+      "Contas",
+      {
+        "accounts": "listar_contas_da_sessao",
+        "enter": "entrar_na_conta"
+      }
+    ],
+    "consentimentos": [
+      "Consentimentos",
+      {
+        "preferences": "consultar_preferencias",
+        "save_preferences": "salvar_preferencias",
+        "of_consent": "consultar_consentimento_open_finance",
+        "save_of": "salvar_consentimento_open_finance",
+        "revoke_of": "revogar_consentimento_open_finance"
+      }
+    ],
+    "capacidades": [
+      "Capacidades",
+      {
+        "catalog": "consultar_catalogo_semantico",
+        "debt_panel": "consultar_painel_dividas"
+      }
+    ],
+    "motor": [
+      "Motor",
+      {
+        "rules": "listar_regras"
+      }
+    ],
+    "ofertas": [
+      "Ofertas",
+      {
+        "offer": "disparar_oferta",
+        "notifications": "listar_notificacoes_da_conta",
+        "read_notification": "marcar_notificacao_como_lida"
+      }
+    ],
+    "pix": [
+      "Pix",
+      {
+        "pix_query": "consultar_destinatario_pix",
+        "pix_recipient": "confirmar_destinatario_pix",
+        "pix_forms": "consultar_formas_de_pagamento",
+        "pix_payment": "confirmar_pix"
+      }
+    ],
+    "externas": [
+      "Externas",
+      {
+        "external_loan": "contratar_emprestimo_externo",
+        "read_source": "consultar_fonte_externa"
+      }
+    ],
+    "auditoria": [
+      "Auditoria",
+      {
+        "audit": "consultar_evidencias"
+      }
+    ],
+    "observabilidade": [
+      "Observabilidade",
+      {
+        "events": "listar_eventos_da_correlacao"
+      }
+    ],
+    "demo": [
+      "Demo",
+      {
+        "health": "verificar_saude",
+        "state": "consultar_estado",
+        "reset": "resetar_demo"
+      }
+    ]
+  },
+  "domain": {
+    "simulation": "simular_emprestimo",
+    "contract": "contratar_emprestimo",
+    "get_simulation": "buscar_simulacao_apta_para_contratacao",
+    "create_contract": "registrar_contrato_e_parcelas",
+    "parcel_dto": "serializar_parcela",
+    "contract_dto": "serializar_contrato"
+  },
+  "additional_names": {
+    "CreditDomain": "DominioEmprestimos",
+    "evidence": "registrar_evidencia",
+    "PanelService.consolidate": "ServicoPainelDividas.consolidar",
+    "registrar_simulacao_de_credito": "registrar_simulacao_de_emprestimo",
+    "registrar_contrato_de_credito": "registrar_contrato_de_emprestimo"
+  }
+}

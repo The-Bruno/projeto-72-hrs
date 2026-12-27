@@ -1,5 +1,361 @@
 # Backlog executável e rastreabilidade
 
+## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
+
+[CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**
+
+RF-78/CA-78 limita a guarda aos procedimentos com fundamento identificado: escolhas/revogações, avaliações efetivas, painel/simulações/medidas e comprovações necessárias de fontes. Acessos, leituras comuns e Pix com saldo não geram cinco anos automaticamente. RF-79/CA-79 distingue criação, referência e não aplicabilidade, minimiza documentos e preserva o histórico. A autorização SCR recebe marcos de consulta efetiva, com prazo projetado desde a última consulta sem reescrever a prova original. RF-80/CA-80 inclui publicação das evoluções aprovadas em main e atualização segura do notebook/SQLite persistido. RNF-33 preserva contratos, idempotência/atomicidade, proprietários, Medallion, fontes e Fluxo HTTP causal.
+
+T-247 → aprovação T-248 → T-249 → T-250/251/252/253 → T-254 → T-255 → T-256. Revisão local de arquivos não equivale a commits ou push. A negativa de escrita Git é o limite atual do ambiente, não falta de autorização do usuário; a falha de conexão inicial foi superada.
+
+- [x] T-247 — Inspecionar política atual, fundamentos primários, Git/notebook e registrar CHG-28 nos documentos-base antes do código.
+- [x] T-248 — Obter aprovação explícita do CHG-28 e da substituição proposta de C-05.
+- [x] T-249 — Preservar baseline e inventariar dependências de provas, ações, testes e arquivos de publicação.
+- [x] T-250 — Implementar política explícita por procedimento, minimização e separação da coordenação transacional.
+- [x] T-251 — Migrar vínculos append-only, marcos SCR/prazos e metadados de contrato com compatibilidade histórica.
+- [x] T-252 — Atualizar apresentação da auditoria, documentação e cenários sem alterar o Fluxo HTTP.
+- [x] T-253 — Sincronizar notebook/gerador e atualização segura do servidor/SQLite persistido.
+- [ ] T-254 — Executar doze BDD, suíte completa, migrações, OpenAPI e verificação visual/proxy/notebook.
+- [ ] T-255 — Sincronizar evidências/SDD, revisar privacidade e criar commits documentais/implementação separados.
+- [ ] T-256 — Publicar main, verificar SHA remoto e entregar link Colab com limites de validação reais.
+
+**Implementado e validado localmente:** 276 testes distintos aprovados no consolidado, sem falhas ou pulos pendentes; inclui14 verificações novas de auditoria/Colab/UX e rechecagens dos consumidores afetados. [Evidências, execuções e limites](../validation/chg28.md). Migração6, fontes, contratos e recibos preservados; C-05 modificada somente no trecho aprovado. **Publicação pendente:** index.lock com permissão negada; a leitura do remoto foi recuperada, mas main permanece no commit antigo. Nenhum commit/push novo. CA80-02 não tem aceite remoto; Colab/Drive reais não executados nesta rodada.
+
+## CHG-27 — Popup inicial de preferências e adiamento (concluído localmente)
+
+[Requisitos, plano e oito BDD](changes/CHG-27-popup-inicial-preferencias-de-ofertas.md). RF-76/77; RNF-32; CA-76/77. **Aprovado explicitamente por “Sim” em 26/12/2026 antes do código (AGENTS.md §1.4).**
+
+- [x] T-238 — Inspecionar onboarding/crédito e criar CHG-27/documentos-base antes do código.
+- [x] T-239 — Receber aprovação explícita do CHG-27.
+- [x] T-240 — Preservar baseline/capturas e inventariar consumidores/testes do onboarding.
+- [x] T-241 — Criar popup inicial com mensagem/ações e adiamento sem consentimento implícito.
+- [x] T-242 — Reapresentar em crédito pendente, preservando recusa salva e acessos independentes.
+- [x] T-243 — Tratar foco, Android, limpeza de contexto, falhas e respostas tardias.
+- [x] T-244 — Validar oito BDD e regressão afetada, fontes/teclado/contratos/inline.
+- [x] T-245 — Sincronizar SDD/evidências/manifests e verificar integridade/privacidade.
+- [x] T-246 — Entregar localmente com limites reais, sem publicação nesta rodada.
+
+
+89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg27.md). Popup/adiamento/retomada de configuração implementados; recusa salva, backend, contratos/SQLite e Constituição preservados.
+
+## CHG-26 — Atalhos da Home, Menu FGTS e JSON adaptativo (concluído localmente)
+
+[Requisitos, plano e dez BDD](changes/CHG-26-atalhos-home-menu-fgts-e-json-adaptativo.md). RF-73/74/75; RNF-31; CA-73/74/75. **Aprovado explicitamente por “Aprovo” antes do código, em 26/12/2026 (AGENTS.md §1.4).**
+
+- [x] T-229 — Inspecionar estado atual e registrar CHG-26/documentos-base antes do código.
+- [x] T-230 — Receber aprovação explícita do CHG-26.
+- [x] T-231 — Preservar baseline/capturas e inventariar consumidores de navegação/altura.
+- [x] T-232 — Implementar oito atalhos 4×2 e atualizar orientação de preferências.
+- [x] T-233 — Ancorar FAB no smartphone e simplificar Menu para FGTS sem reduzir catálogo.
+- [x] T-234 — Distribuir altura Request/Response por demanda, preservando presença/vazio/inspeção.
+- [x] T-235 — Validar dez BDD, regressão afetada, fontes/geometria/teclado/proxy.
+- [x] T-236 — Sincronizar SDD/evidências/manifests e verificar integridade/privacidade.
+- [x] T-237 — Entregar localmente com limites reais, sem publicação nesta rodada.
+
+
+103 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os dez BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg26.md). Fontes, Opções/Histórico e Fluxo causal preservados; campo caminho_alteracao apenas atualiza o texto do acesso às preferências.
+
+## CHG-25 — Histórico no menu Opções (concluído localmente)
+
+[Requisitos, plano e cinco BDD](changes/CHG-25-historico-no-menu-opcoes.md). RF-71/72; RNF-30; CA-71/72. **Aprovação explícita “sim” recebida antes do código (AGENTS.md §1.4).**
+
+- [x] T-221 — Inspecionar menu/histórico/foco e sincronizar CHG-25/documentos-base antes do código.
+- [x] T-222 — Receber aprovação explícita do CHG-25 antes da implementação.
+- [x] T-223 — Preservar baseline/capturas e inventariar consumidores/testes afetados.
+- [x] T-224 — Mover histórico/contador e adaptar abertura/foco/estilos, preservando snapshot e Fluxo.
+- [x] T-225 — Renomear menu/nomes acessíveis para Opções, preservando seis ações/divisor.
+- [x] T-226 — Validar cinco BDD, regressão afetada, fontes/geometria/capturas e contratos/inline.
+- [x] T-227 — Sincronizar resultados/evidências e conferir integridade/privacidade/Constituição.
+- [x] T-228 — Entregar localmente, sem publicação nesta rodada.
+
+
+244 testes distintos aprovados no consolidado integral/rechecagem, incluindo os cinco BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg25.md). Histórico/contador no menu Opções, retorno de foco visível e limpeza local após reset bem-sucedido; snapshot/Fluxo preservados.
+
+## CHG-24 — dobra verde e conexões causais (concluído localmente)
+
+[Requisitos, plano e dez BDD](changes/CHG-24-logo-dobra-verde-e-conectores-causais.md). RF-69/70; RNF-29; CA-69/70. CHG-22/23 concluídos antes desta proposta. **Aprovação explícita “aprovo” recebida antes do código (AGENTS.md §1.4).**
+
+- [x] T-211 — Concluir CHG-22/23; inspecionar referência/trace/CSS e sincronizar a proposta SDD antes do código.
+- [x] T-212 — Receber aprovação explícita antes da implementação.
+- [x] T-213 — Preservar baseline e reproduzir árvores/raízes independentes reais.
+- [x] T-214 — Aplicar dobra verde localizada à marca limpa, mantendo dimensões/inline.
+- [x] T-215 — Projetar arestas pai→filho por IDs/contexto, sem inferência por adjacência.
+- [x] T-216 — Renderizar conectores direcionais/ramificados com ciclo de vida/resize/scroll/foco preservados.
+- [x] T-217 — Validar dez BDD, referência visual, acessibilidade e viewports/capturas.
+- [x] T-218 — Executar regressão afetada e preservar contratos/fixtures/dados.
+- [x] T-219 — Sincronizar evidências/bases e conferir integridade/Constituição/privacidade.
+- [x] T-220 — Entregar localmente, sem publicação nesta rodada.
+
+124 testes distintos aprovados na regressão afetada, incluindo dez BDD; zero falhas/erros/pulos. [Evidências e limites](../validation/chg24.md). Dobra SVG inline e conectores causais implementados; fontes, contratos, PNGs originais e Constituição preservados.
+
+## CHG-23 — cartão parcelado e empréstimo separados (concluído localmente)
+
+[Plano/contratos/treze BDD](changes/CHG-23-pix-cartao-e-emprestimo-separados.md) e [DDL proposto](changes/CHG-23-cartao-pix-ddl.sql). RF-67/68; CA-67/68. Aprovação explícita “Sim”, em 26/12/2026, antes do código. Depende de CHG-22.
+
+- [x] T-191 — Registrar escolha explícita e inventariar ausência do modelo de cartão.
+- [x] T-192 — Especificar requisitos/DDL/contratos/BDD/owners e sincronizar documentos-base antes do código.
+- [x] T-193 — Receber aprovação explícita do plano CHG-22/23.
+- [x] T-194 — Concluir CHG-22 e preservar baseline/backups/contratos/DDL/fixtures.
+- [x] T-195 — Implementar migração/seeds de Cartões sem reset de banco existente.
+- [x] T-196 — Implementar módulo Cartões e cálculo/contextos/consultas próprios.
+- [x] T-197 — Separar autorização e avaliação de cartão das sete modalidades de empréstimo.
+- [x] T-198 — Implementar reservas atômicas de capacidade e vínculo com dívida observada em Gold.
+- [x] T-199 — Implementar reserva/confirmar/cancelar limite e parcelas idempotentes.
+- [x] T-200 — Evoluir Pix/Operações para três instrumentos com efeito exclusivo por consulta.
+- [x] T-201 — Implementar saga persistida e recuperação após resultado desconhecido/reinício.
+- [x] T-202 — Integrar Cartões a CORE_BANESTES/Medallion/Gold por HTTP, sem duplicar reservas/dívidas.
+- [x] T-203 — Implementar UI distinta de cartão/parcelamento e empréstimo, sem categoria Cartões no Menu.
+- [x] T-204 — Atualizar OpenAPI/exemplos/docs/owners/regras e cenários/PDF pertinentes.
+- [x] T-205 — Validar treze BDD financeiros, risco/limite/falhas/concorrência/recuperação.
+- [x] T-206 — Validar migração/rollback/restart/sessões/auditoria e contratos incrementais.
+- [x] T-207 — Validar browser/Fluxo/JSON/fontes/responsividade/proxy/notebook.
+- [x] T-208 — Executar regressão financeira completa e rechecagens justificadas.
+- [x] T-209 — Sincronizar artefatos-base/guias/evidências, Constituição e privacidade.
+- [x] T-210 — Entregar localmente com limites reais, sem publicação nesta rodada.
+
+## CHG-22 — CNPJ no Pix e clareza do crédito (concluído localmente)
+
+[Requisitos e sete BDD](changes/CHG-22-pix-cnpj-e-clareza-credito.md). RF-65/66; CA-65/66. Diagnóstico reproduzido: opt-ins sem fontes autorizadas mostram só SALDO; com fontes e elegibilidade, SALDO/CREDITO. Cartão independente foi escolhido e está especificado no CHG-23. Aprovação explícita dos dois artefatos recebida antes do código; regressão integral e rechecagem concluídas; [evidências](../validation/chg23.md).
+
+- [x] T-183 — Inspecionar/reproduzir cenários e sincronizar CHG-22 e documentos-base antes do código.
+- [x] T-184 — Receber aprovação explícita e registrar escolha de produto separada da autorização de novos modelos.
+- [x] T-185 — Implementar CNPJ/catálogo compartilhado, normalização e atualização aditiva do SQLite existente.
+- [x] T-186 — Remover frases e corrigir erro/rótulo, preservando carência e risco.
+- [x] T-187 — Implementar causas e autorização/retorno ao Pix com recusa/expiração/reavaliação.
+- [x] T-188 — Validar sete BDD, jornadas afetadas e preservação ao reabrir banco.
+- [x] T-189 — Registrar overlays/manifests e conferir contratos/DDL/Constituição/capturas.
+- [x] T-190 — Sincronizar resultados e entregar localmente com evidências/limites.
+
+## CHG-21 — remover funções ilustrativas (concluído localmente)
+
+[Requisitos e cinco BDD](changes/CHG-21-remover-funcoes-ilustrativas.md). RF-64 / CA-64. Remoção dos itens solicitados e demais controles ilustrativos BToken/Menu de acesso; Notificações sai da UI, com ofertas/APIs/dados preservados. Aprovação explícita “Sim” registrada antes do código; implementação concluída. 85 testes distintos aprovados, incluindo cinco BDD; [evidências](../validation/chg21.md).
+
+- [x] T-177 — Inventariar controles/Notificações e sincronizar CHG-21 e documentos-base antes do código.
+- [x] T-178 — Aprovação explícita “Sim” registrada, incluindo BToken/Menu de acesso e alcance de Notificações.
+- [x] T-179 — Remover controles/telas/ações/estado sem uso e ajustar espaços sem reduzir fontes.
+- [x] T-180 — Validar cinco BDD e jornadas afetadas, Fluxo/responsividade e capturas.
+- [x] T-181 — Registrar manifestos e verificar contratos/DDL/assets históricos/Constituição.
+- [x] T-182 — Sincronizar resultados e entregar localmente com evidências/limites.
+
+## CHG-20 — títulos sem prefixo App (concluído localmente)
+
+[Requisitos e quatro BDD](changes/CHG-20-titulos-fluxo-sem-prefixo-app.md). RF-63 / CA-63. Banestes somente destino; App Sicoob explícito na contratação externa; chamadas entre serviços preservadas. Aprovação explícita “Aprovado.” registrada antes do código; implementação concluída. 24 testes distintos aprovados; [evidências](../validation/chg20.md).
+
+- [x] T-171 — Inspecionar títulos e sincronizar CHG-20 e documentos-base antes do código.
+- [x] T-172 — Aprovação explícita “Aprovado.” registrada antes do código.
+- [x] T-173 — Implementar títulos derivados dos eventos e acessibilidade, preservando chamadas entre serviços.
+- [x] T-174 — Validar quatro BDD e regressão afetada nas jornadas reais, incluindo troca de tela e inspeção sem replay.
+- [x] T-175 — Registrar manifesto incremental JS e verificar integridade de contratos/DDL/fontes/fixtures/Constituição.
+- [x] T-176 — Sincronizar resultados e entregar localmente com evidências/limites.
+
+## CHG-19 — JSON condicional e Fluxo separado (concluído localmente)
+
+[Requisitos e dez BDD](changes/CHG-19-json-condicional-e-fluxo-separado.md). RF-61/62; RNF-28; CA-61/62. GET sem corpo: Request oculto por definição explícita do usuário. Aprovação “Aprovado.” registrada antes do código; implementação e validação locais concluídas. 109 testes distintos aprovados no consolidado, incluindo dez BDD; [evidências e limites](../validation/chg19.md).
+
+- [x] T-162 — Inspecionar imagem/código, esclarecer GET sem corpo e sincronizar os documentos SDD antes do código.
+- [x] T-163 — Receber aprovação explícita “Aprovado.” antes da implementação.
+- [x] T-164 — Preservar baseline e inventariar seleção/presença/reset.
+- [x] T-165 — Implementar cards condicionais, estado inicial/reset e seleção histórica com foco/conteúdo preservados.
+- [x] T-166 — Separar campos do Fluxo em markup/dados mantendo identidade/ordem/estados reais.
+- [x] T-167 — Aplicar design da imagem com badges/conectores responsivos, sem reduzir fontes.
+- [x] T-168 — Atualizar apenas expectativas superadas/manifesto e validar dez BDD e regressão afetada.
+- [x] T-169 — Inspecionar capturas, comparar fontes/hierarquia visual e registrar medições/limites.
+- [x] T-170 — Sincronizar resultados SDD/evidências e conferir Constituição/privacidade para entrega local.
+
+## CHG-18 — colunas sem scroll externo e sem reduzir fontes (concluído localmente)
+
+[Escopo e oito BDD](changes/CHG-18-altura-colunas-sem-reduzir-fontes.md). RF-60 / CA-60; RNF-27. Autorização “Continue” registrada antes do código; execução concluída.
+
+- [x] T-155 — Medir/capturar layout atual e preparar CHG-18/documentos-base antes da implementação.
+- [x] T-156 — Autorização explícita “Continue” registrada antes do código. Configuração principal: 1920×1080, Windows/zoom 100%; usar área útil real do navegador.
+- [x] T-157 — Guardar referência independente e ajustar altura útil/espaços preservando fontes.
+- [x] T-158 — Redistribuir Simulador/Fluxo/JSON em três/duas/uma coluna conforme largura, com fallback acessível e fontes/conteúdos/controles preservados.
+- [x] T-159 — Atualizar somente expectativas superadas/manifesto e validar oito BDD, contratos e regressão afetada, incluindo desktop principal, monitor maior, tablet, celular e fronteiras dos breakpoints.
+- [x] T-160 — Inspecionar capturas e comparar tipografia; registrar medições/limites reais e validação manual prevista pelo usuário nos monitores de 24 e 20 polegadas, sem presumir a resolução do segundo.
+- [x] T-161 — Sincronizar resultados SDD, conferir Constituição/privacidade e entregar localmente.
+
+**99 testes distintos aprovados**, oito BDD e comparação independente de fontes. [Evidências e limites](../validation/chg18.md). Testes físicos de 24/20 polegadas ainda não realizados pelo usuário.
+
+## CHG-17 — atualizar FastAPI e aplicar guia da skill (concluído localmente)
+
+[Versões, achados e11 BDD](changes/CHG-17-atualizar-fastapi-e-skill.md). RF-58/59; RNF-26; CA-58/59. Aprovação explícita “Aprovo”, em 26/12/2026, antes da implementação.
+
+- [x] T-144 — Ler skill/guia oficiais da tag alvo, revisar stack e sincronizar SDD antes do código.
+- [x] T-145 — Receber aprovação explícita do CHG-17 antes de T-146…T-154.
+- [x] T-146 — Guardar referências/retorno e resolver pins em ambiente isolado. RF-58; RNF-26.
+- [x] T-147 — Atualizar dependências e verificar/instalar skill por meio autorizado. RF-58.
+- [x] T-148 — Adaptar inspeção de rotas/documentação/mascaramento e OpenAPI3.0.3. RF-59.
+- [x] T-149 — Migrar Query para Annotated preservando contratos/validação. RF-59.
+- [x] T-150 — Migrar transporte, fixtures e ferramentas para HTTPX2. RF-59.
+- [x] T-151 — Corrigir incompatibilidades comprovadas de execução sem mudar regras financeiras. RF-59.
+- [x] T-152 — Atualizar documentação/notebook/checks de ambiente e retorno. RNF-26.
+- [x] T-153 — Validar11 BDD, suíte completa e instalação limpa, comparando contratos/banco. CA-58/59.
+- [x] T-154 — Inspecionar UI, registrar evidências/limites e preservar Constituição/privacidade.
+
+Suíte integral e rechecagem da `.venv` aprovadas; [evidências e limites](../validation/chg17.md). Skill descoberta e legível no pacote; link no diretório protegido não criado.
+
+T-153 — Revisão complementar concluída em 26/12/2026: guia instalado relido; atalho obsoleto do validador no teste CHG-02 substituído por validate. Esse caso + 11 BDD CHG-17 passaram (12/12, 19,51s), com DeprecationWarning tratado como erro. Sem novo escopo funcional; resultado registrado no relatório CHG-17.
+
+## CHG-16 — JSON vazio e histórico em popup (aprovado)
+
+[Escopo e oito BDD](changes/CHG-16-json-vazio-e-historico-popup.md). RF-56/57; CA-56/57. Aprovação explícita “aprovo”, em 26/12/2026, antes da implementação.
+
+- [x] T-138 — Inspecionar estado atual e sincronizar SDD antes do código.
+- [x] T-139 — Receber aprovação explícita do CHG-16, antes de T-140…T-143.
+- [x] T-140 — Implementar cards vazios de uma linha, sem perder conteúdo/metadados. RF-56.
+- [x] T-141 — Implementar histórico como link visual/popup com snapshot/seleção/foco/reset. RF-57.
+- [x] T-142 — Atualizar referências e validar BDD/regressões/inline/teclado/geometria/seleção concorrente. CA-56/57.
+- [x] T-143 — Inspecionar capturas e registrar evidências/limites; Constituição preservada. Oito BDD e56 testes distintos aprovados no consolidado; `validation/chg16.md`.
+
+## CHG-15 — remoção aprovada do resumo da interação
+
+[Escopo e BDD](changes/CHG-15-remover-resumo-interacao.md). Aprovação explícita “Remova”, em 26/12/2026. RF-55 / CA-55.
+
+- [x] T-134 — Registrar aprovação e sincronizar SDD antes do código.
+- [x] T-135 — Remover bloco, atribuições e estilos exclusivos, preservando trace e cards.
+- [x] T-136 — Atualizar referências e validar fluxo, ferramentas, reset, falhas, geometria e inline.
+- [x] T-137 — Inspecionar captura e registrar evidências/limites; preservar Constituição. 36 testes aprovados; `validation/chg15.md`.
+
+## CHG-14 — remoção aprovada do Rastro da Stack
+
+[Escopo e BDD](changes/CHG-14-remover-rastro-stack.md). Aprovação explícita “remova”, em 26/12/2026, após a proposta concreta. RF-54 / CA-54.
+
+- [x] T-130 — Registrar aprovação e sincronizar SDD antes do código; Constituição preservada.
+- [x] T-131 — Remover seção, atualizações JS e estilos exclusivos; liberar área para o Response.
+- [x] T-132 — Atualizar referências e verificar navegador, dimensões, histórico, JSON ampliado e recursos inline.
+- [x] T-133 — Registrar resultados e inspeção visual, sem commit/push. 26 verificações aprovadas; `validation/chg14.md`.
+
+## CHG-13 — ferramenta aprovada, implementada e validada localmente
+
+[Escopo,13 cenários e12 BDD](changes/CHG-13-fluxogramas-cenarios-pdf-paisagem.md). RF-51…53; RNF-23…25; CA-51…53. **Aprovação explícita recebida em 25/12/2026 antes do código.**
+
+- [x] T-120 — Criar CHG-13 e sincronizar README/spec/plan/contracts/tasks. Constituição preservada.
+- [x] T-121 — Obter aprovação explícita do CHG-13 antes de código/dependência/testes/notebook.
+- [x] T-122 — Catálogo/DTOs/premissas/versionamento e mapa de contratos para13 cenários/sete modalidades aplicáveis. RF-52.
+- [x] T-123 — Avaliação didática somente leitura no Motor e isolamento do comprovante financeiro. RF-52; RNF-25.
+- [x] T-124 — Modelo/layout de grafos e prévia SVG, páginas/condições/continuidade legíveis. RF-51/52; RNF-23.
+- [x] T-125 — ReportLab fixado/verificado, PDF A3 paisagem vetorial, fonte incorporada e paginação/medições. RF-53.
+- [x] T-126 — Menu/modal/seleção/zoom/acessibilidade/download/erros, preservando Fluxo e sessão. RF-51; RNF-24.
+- [x] T-127 — OpenAPI/exemplos/owner sem tabelas/guias/notebook/dependência, mantendo uma porta. RF-51…53; RNF-25.
+- [x] T-128 —12 BDD, paridade com execuções temporárias, invariância/regressão e inspeção de todas as páginas PDF. CA-51…53.
+- [x] T-129 — Evidências/versões/limites e exemplos PDF fictícios, sem publicação não solicitada.
+
+Dependências: T-121→T-122→T-123→T-124→T-125/T-126→T-127→T-128→T-129. Rastreabilidade completa no CHG-13. Validação específica:12 BDD CHG-13 e155 testes distintos aprovados no consolidado. Ver `validation/chg13.md`.
+
+## CHG-12 — serviços HTTP e Fluxo real (implementação aprovada)
+
+[Escopo completo e vinte BDD](changes/CHG-12-servicos-http-e-fluxo-de-chamadas.md); [manifesto de propriedade das tabelas](changes/CHG-12-propriedade-tabelas.json). RF-46…50; RNF-19…22; CA-46…50. **Aprovado explicitamente em 25/12/2026; implementação e validação local concluídas.** Constituição preservada; sem commit/push.
+
+- [x] T-106 — Inspecionar arquitetura/DDL/trace, criar CHG-12/manifesto e sincronizar cinco documentos-base.
+- [x] T-107 — Obter aprovação explícita do plano CHG-12 antes de código/testes/notebook. Depende de T-106.
+- [x] T-108 — Fixar referências de contratos/DDL/dados/layout e detalhar DTOs/receipts/testes de falha. Depende de T-107.
+- [x] T-109 — Modularizar owners/repositories e remover Core/imports/SQL cruzados, preservando seeds/dados. Depende de T-108. RF-47/50.
+- [x] T-110 — Cliente TCP/lifespan/porta local, contexto interno/prazos/erros e servidor real de teste. Depende de T-109. RF-46; RNF-20/22.
+- [x] T-111 — APIs de Consentimentos e contexto/consultas de Operações, fachadas públicas e classificação técnica. Depende de T-110. RF-46/47/49.
+- [x] T-112 — Painel/fontes/Medallion por HTTP, cache/dedupe/linhagem e DTOs sem JOIN cruzado. Depende de T-111. RF-46/47/49.
+- [x] T-113 — Motor/cotação e coordenação HTTP de simular/ofertas/formas Pix, preservando CHG-11 e comentários. Depende de T-112. RF-46/49/50.
+- [x] T-114 — Commit financeiro único, exclusão raiz/filhos, recibo/idempotência/evidência e perda de resposta; contratação/Pix/Sicoob. Depende de T-111/T-113. RF-49.
+- [x] T-115 — Trace de transporte com chamada/pai/interação, endpoint de consulta e tratamento de replay/legado. Depende de T-110/T-114. RF-48.
+- [x] T-116 — Fluxo somente HTTP real, hierarquia/ordem/estados, neutralidade sem HTTP, inspeção e animação120ms. Depende de T-115. RF-48/50.
+- [x] T-117 — DTOs/OpenAPI/exemplos/guia/notebook, porta única/shutdown e local/proxy. Depende de T-114/T-116. RF-50.
+- [x] T-118 — Vinte BDD e regressão integral de arquitetura/SQL/TCP/contratos/domínio/navegador/banco/concorrência/falhas e capturas. Depende de T-117. CA-46…50.
+- [x] T-119 — Evidências reais, limitações, privacidade/Constituição/Colab e entrega local. Depende de T-118.
+
+Rastreabilidade: RF-46→CA-46/CHG12-CA-01/11/13/17→T-110…T-115/T-118; RF-47→CA-47/CHG12-CA-02/03/19→T-109/T-111/T-112/T-118; RF-48→CA-48/CHG12-CA-04…07/13/15/16→T-115/T-116/T-118; RF-49→CA-49/CHG12-CA-07…14/17/19→T-111…T-115/T-118; RF-50→CA-50/CHG12-CA-03/18/19/20→T-109/T-117/T-118/T-119. RNF-19…22 possuem verificações arquiteturais/TCP/trace/regressão nos mesmos cenários. Evidências atuais em validation/chg12.md; resultados de versões anteriores permanecem históricos.
+
+## CHG-11 — consistência de nomenclatura e decisões (aprovado)
+
+[Escopo, achados e dez BDD](changes/CHG-11-consistencia-nomenclatura-e-decisoes.md). RF-43/44/45; RNF-18; CA-43/44/45. Aprovação explícita “Aprovo” registrada em 25/12/2026 antes da implementação; revisão/correções concluídas e validadas localmente. Entrega local sem commit/push; Constituição preservada.
+
+- [x] T-97 — Revisar código, registrar nove achados e sincronizar artefatos antes da implementação.
+- [x] T-98 — Aprovação explícita “Aprovo” em 25/12/2026 antes da implementação do CHG-11. Depende de T-97.
+- [x] T-99 — Mapear/alinhar nomes de módulos/classes/casos de uso, separar schemas e atualizar imports/composição/guia, preservando identidades públicas e consultas técnicas. Depende de T-98. RF-44.
+- [x] T-100 — Decisão tipada sem HTTP; simulação 200 negativo e efetivação financeira 422; contratos próprios de ofertas/Pix e auditoria. Depende de T-99. RF-43/45.
+- [x] T-101 — UI distingue sucesso HTTP e aprovação financeira; mensagens/status reais, Fluxo e layout preservados. Depende de T-100. RF-45.
+- [x] T-102 — DTO de simulação validado, OpenAPI/exemplos/metadados/respostas por operação e diferenças de contrato autorizadas. Depende de T-100. RF-43/44; RNF-18.
+- [x] T-103 — Criação/expiração da simulação no mesmo relógio de negócio; auditoria UTC real. Depende de T-99. RNF-18.
+- [x] T-104 — Dez BDD e regressão integral domínio/API/navegador/contratos/dados/proxy; expectativas alteradas somente para escopo aprovado. Depende de T-101/T-102/T-103. CA-43/44/45.
+- [x] T-105 — Evidências reais, limites, privacidade/Constituição e entrega local sem commit/push. Depende de T-104.
+
+Rastreabilidade: RF-43 → CA-43 / CHG11-CA-01…05/09 → T-100/T-102/T-104; RF-44 → CA-44 / CHG11-CA-07/09 → T-99/T-102/T-104; RF-45 → CA-45 / CHG11-CA-04…06/08 → T-100/T-101/T-104; RNF-18 → CHG11-CA-07/09/10 → T-99…T-105. T-97…T-105 concluídas; 123 testes distintos aprovados no consolidado final (execução integral + rechecagem dos quatro cenários com expectativas atualizadas). [Evidências e limites](../validation/chg11.md). Sem commit/push ou Colab/Drive reais nesta rodada.
+
+Reversão concluída localmente: **26 testes distintos afetados aprovados**, com comparação independente de fontes/medidas, menu/Fluxo preservados e JS/HTML idênticos ao CHG-09. [Evidências e limites](../validation/chg10.md). Sem commit/push; Constituição preservada.
+
+## CHG-10 — restaurar dimensões anteriores (reversão explicitamente solicitada)
+
+[CHG-10](changes/CHG-10-restaurar-dimensoes-anteriores.md), RF-42/CA-42. “Volte como estava antes” autoriza restaurar o dimensionamento pré-CHG-07, permitindo rolagem vertical e preservando CHG-08/09. Sem commit/push; Constituição intacta.
+
+- [x] T-93 — Registrar a reversão solicitada, verificar referência histórica e sincronizar documentos antes do código. RF-42.
+- [x] T-94 — Restaurar fontes/dimensões/breakpoints, preservando menu/painel permanente. Depende de T-93. CHG10-CA-01/02.
+- [x] T-95 — Atualizar expectativas revogadas/hash CSS, validar testes afetados/três BDD e inspecionar capturas. Depende de T-94. CA-42.
+- [x] T-96 — Registrar evidências/limites e conferir JS/HTML/Constituição preservados; entrega local. Depende de T-95.
+
+Mapa: RF-42 → CA-42 → T-94/T-95; preservação RF-40/41 e RNF-03/09/10/17 → T-95/T-96. A exigência de ausência de rolagem e compactação de RF-38/RNF-16 fica revogada; resultados anteriores são históricos.
+
+## CHG-09 — Fluxo exclusivo do simulador e sempre visível (aprovado)
+
+[CHG-09](changes/CHG-09-fluxo-exclusivo-simulador.md), RF-40/41, RNF-17, CA-40/41. Remover controles de ocultação e isolar Ferramentas/inspeções/histórico da cadeia do simulador. Oito BDD e atualização de requisitos superados; sem mudança da Constituição, contratos REST ou banco. Sem commit/push.
+
+- [x] T-87 — Diagnosticar eventos/chamadas e preparar/sincronizar proposta documental. RF-40/41; RNF-17.
+- [x] T-88 — Aprovação explícita “aprovo” registrada em 24/12/2026 antes de alterar aplicação/testes. Depende de T-87.
+- [x] T-89 — Separar origem de ações/chamadas de inspeção, histórico e respostas tardias. Depende de T-88. RF-40; RNF-17; CHG09-CA-01…05.
+- [x] T-90 — Remover opção/×/ramificações de ocultação e adaptar menu/painel/reset neutro. Depende de T-88/T-89. RF-41; CHG09-CA-06/07.
+- [x] T-91 — Atualizar BDD/hashes autorizados e verificar oito critérios, concorrência e regressão. Depende de T-89/T-90. CA-40/41; CHG09-CA-01…08.
+- [x] T-92 — Inspecionar capturas/desktop/mobile/proxy e registrar evidências/privacidade/limites localmente. Depende de T-91.
+
+Mapa: RF-40 → CA-40 / CHG09-CA-01…05/07 → T-89/T-91; RF-41 → CA-41 / CHG09-CA-06/08 → T-90/T-91/T-92; RNF-17 → CHG09-CA-02/04/05. T-87…T-92 concluídas com **110 testes aprovados**, zero falhas/erros/pulos em 385,06s (JUnit). [Evidências CHG-09](../validation/chg09.md). Constituição e contratos/DDL preservados; sem commit/push; Colab real não repetido.
+
+## CHG-08 — subopções de Ferramentas (aprovado)
+
+[CHG-08](changes/CHG-08-subopcoes-ferramentas.md), RF-39/CA-39; referência privada `novas-subopcoes.png` inspecionada. Menu com seis ações/ícones e divisor, preservando RF-38 e contratos. Sem commit/push.
+
+- [x] T-83 — Inspecionar referência e preparar/sincronizar proposta documental. RF-39.
+- [x] T-84 — Aprovação explícita “Aprovo o CHG-08” registrada em 24/12/2026 antes de alterar o menu. Depende de T-83.
+- [x] T-85 — Reproduzir composição/SVG/CSS responsivo com ações atuais preservadas. Depende de T-84. CHG08-CA-01/02/03.
+- [x] T-86 — Verificar quatro BDD, hashes, regressão e capturas; registrar evidências e limites. Depende de T-85. CHG08-CA-01…04.
+
+Mapa: RF-39 → CA-39 → T-85/T-86; RNF-09/10/16 e RF-38 → CHG08-CA-03/04. A execução aprovada do CHG-07 continua independente.
+
+## CHG-07 — tela inicial sem scroll (aprovado)
+
+[CHG-07](changes/CHG-07-tela-inicial-sem-scroll.md), RF-38/RNF-16/CA-38. Desktop a partir de 1280×640 com três painéis e controles iniciais inteiros, sem rolagem externa; regiões extensas com rolagem interna e fallback acessível abaixo dos limites. Constituição preservada; entrega local sem commit/push.
+
+- [x] T-77 — Diagnosticar dimensões e criar/sincronizar proposta e documentos-base. RF-38; RNF-16.
+- [x] T-78 — Aprovação explícita “aprovo” registrada em 24/12/2026 antes de alterar aplicação/testes. Depende de T-77.
+- [x] T-79 — Adaptar grade desktop, altura útil e modo sem Fluxo. Depende de T-78. CHG07-CA-01/02/05.
+- [x] T-80 — Dimensionar smartphone/controles/regiões internas e fallback acessível. Depende de T-79. CHG07-CA-03/04/06.
+- [x] T-81 — Atualizar expectativas geométricas/hashes autorizados, verificar oito BDD, regressão, proxy e capturas. Depende de T-80. CHG07-CA-01…08; RF-28.
+- [x] T-82 — Registrar evidências reais/limites, revisar privacidade/Constituição e entregar localmente. Depende de T-81.
+
+Rastreabilidade: RF-38 → CA-38 / CHG07-CA-01/02/05 → T-79/T-81; RNF-16 → CHG07-CA-03/04/06 → T-80/T-81; compatibilidade/contratos → CHG07-CA-07/08 → T-81/T-82. T-77/78 cobrem proposta e aprovação. T-77…T-86 concluídas: **102 testes aprovados**, zero falhas/erros/pulos em 338,84s (JUnit). [Evidências CHG-07/08](../validation/chg07-08.md). Sem commit/push; Constituição preservada; Colab real não repetido.
+
+## CHG-06 — refatoração modular e organização dos assets (aprovado)
+
+[CHG-06](changes/CHG-06-refatoracao-modular-e-organizacao-assets.md), RF-36/37, RNF-15, CA-36/37: autorizado explicitamente por “refatore” em 24/12/2026 antes da refatoração. Integra pedidos de separar os arquivos da interface e a arquitetura concentrada em main. CHG-05 tem aprovação/validação independentes; entrega local sem commit/push.
+
+- [x] T-68 — Inventariar e criar/sincronizar proposta com README/Spec/Plan/Contracts/Tasks.
+- [x] T-69 — Autorização explícita “refatore” registrada em 24/12/2026 antes do código.
+- [x] T-70 — Fixar referência validada CHG-05, operações/schemas e hashes; depende de T-69 e validação CHG-05. RNF-15.
+- [x] T-71 — Separar schemas/serviços/repositórios/utilitários; preservar capacidades/algoritmos/unidade de trabalho. Depende de T-70. RF-36; CHG06-CA-01/03/04.
+
+Revisão corretiva de T-71 solicitada durante os testes e confirmada por “exatamente”: nomes de funções em português por intenção, com atualização dos usos e verificação de equivalência/regressão; sem mudança de escopo, SQL ou publicação.
+- [x] T-72 — Extrair integrações/executor/erros/OpenAPI/routers; main somente compõe. Depende de T-71. RF-36; CHG06-CA-01…04.
+- [x] T-73 — Organizar template/css/js/img/fonts/vendor e renderização inline; atualizar instalador/consumidores. Depende de T-69/T-70. RF-37; CHG06-CA-05/06/07.
+- [x] T-74 — Atualizar imports/ferramentas/documentação local e Colab; preservar factory/notebook. Depende de T-72/T-73. RF-36/37; CHG06-CA-01/02/07.
+- [x] T-75 — Validar oito BDD, contratos/dados/hashes, suíte integral e inspeção/proxy. Depende de T-74. CA-36/37; RNF-15.
+- [x] T-76 — Registrar evidências e revisar diff/privacidade/Constituição; sem commit/push. Depende de T-75. CHG06-CA-08.
+
+## CHG-05 — inicialização sem auditoria regulatória (aprovado)
+
+[CHG-05](changes/CHG-05-inicializacao-sem-auditoria-regulatoria.md), RF-35/CA-35; aprovado explicitamente por “aprovo” em 24/12/2026 antes do código. A correção textual de RF-33 autorizada por “Corrija” é independente, registrada no CHG-04; sem commit/push nesta rodada local.
+
+- [x] T-62 — Preparar proposta e sincronizar README/Spec/Plan/Contracts/Tasks.
+- [x] T-63 — Aprovação explícita “aprovo” registrada em 24/12/2026 antes de mudar auditoria.
+- [x] T-64 — Classificação técnica de contas/regras no servidor, erros e documentação; depende de T-63. RF-21/25/35; CHG05-CA-02/03/04/05.
+- [x] T-65 — Boot técnico sem sobrepor ação do apresentador; depende de T-63. RF-23/33/35; CHG05-CA-01/06.
+- [x] T-66 — Validar seis BDD, contagens SQLite e regressão; depende de T-64/T-65. RF-28/35; CA-35.
+- [x] T-67 — Registrar validação/diff/privacidade locais, sem commit/push; depende de T-66. RNF-01/12.
+
 ## CHG-04 — layout v2 e fluxo contextual aprovados em 24/12/2026
 
 [CHG-04](changes/CHG-04-ordem-paineis-layout-v2.md), RF-32/33/34: Simulador → Fluxo central → Raio-X largo à direita; somente etapas participantes e revelação cancelável em cadeia de 120ms. Dez BDD. Aprovação explícita “aprovo” registrada; T-57…T-60 concluídas, 78 testes aprovados localmente; T-61 concluída; push em main confirmado em 24/12/2026. [Evidências](../validation/chg04.md).
@@ -40,7 +396,7 @@ Mapa incremental: RF-31 → CA-31 / CHG03-CA-01…10 → T-50…T-53. RF-01/09 �
 
 ## CHG-02 — incremento aprovado em 24/12/2026
 
-[Documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário aprovou explicitamente RF-29/30 em 24/12/2026. T-41/42 concluídas; implementação autorizada. O escopo previamente aprovado conserva seu estado.
+[Documentação do endpoint e JSON ampliado](changes/CHG-02-documentacao-endpoint-json-ampliado.md). O usuário aprovou explicitamente RF-29/30 em 24/12/2026. T-41/42 concluídas; implementação local concluída, com 24 testes distintos aprovados e ensaio complementar de resposta atrasada. [Evidências e limites](../../validation/chg20.md). O escopo previamente aprovado conserva seu estado.
 
 | Tarefa | Ação e resultado verificável | Depende de | Rastreabilidade | Commit previsto |
 | --- | --- | --- | --- | --- |
@@ -228,3 +584,13 @@ Mudança futura de função/escopo: criar CHG incremental com objetivo, requisit
 ## 6. Situação da execução
 
 Código de dados, APIs, motor, interface e Colab integrado. Dependências fixadas instaladas, Chart.js local e testes HTTP/Chromium executados. T-32 tem inspeção técnica local concluída e aceite UX/EV-06 pendente; T-33 tem Colab efêmero/proxy/54 testes/30 amostras concluídos e Drive real pendente; T-34 depende de evidências das áreas; T-35 tem roteiro e contratos preparados, com aceite final dependente desses gates. Resultados em [validation/README.md](../validation/README.md). A Constituição não foi alterada.
+
+Correção de nomenclatura de RF-36/T-71 concluída após “exatamente”: 68 funções de repositório por intenção em português, usos atualizados e AST equivalente; 90 testes aprovados. [Evidências](../validation/repository-names.md). Entrega local sem commit/push.
+
+## Aprovação registrada
+
+Em 25/12/2026, o usuário respondeu “aprovo” ao CHG-13. Implementação local autorizada, sem commit/push. Constituição preservada.
+
+## CHG-13 — fechamento local
+
+T-120…T-129 concluídas após aprovação explícita. **155 testes distintos aprovados no consolidado**, incluindo53 rechecagens e12 BDD finais;64 páginas PDF A3 paisagem renderizadas/inspecionadas. [Evidências](../validation/chg13.md). Constituição/DDL preservados. Sem commit/push; Colab real e evidências das áreas não revalidados.

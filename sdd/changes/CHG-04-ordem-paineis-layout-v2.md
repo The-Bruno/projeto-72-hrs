@@ -80,4 +80,10 @@ Commits previstos: `docs(sdd): especifique layout v2 e fluxo contextual`, `style
 
 ## Evidências da execução
 
+### Correção local de clareza dos rótulos — 24/12/2026
+
+Solicitação explícita do usuário: “Corrija”, após identificar ambiguidade entre participante e ação. Correção de apresentação de RF-33/CA-33, sem nova função: APP deve dizer **Origem · App bancário**, com descrição de participante; LOCAL deve trazer a ação realizada no título. Na abertura: **Origem · App bancário → Abertura do app → Interface atualizada**, com Login Banestes como tela exibida. Preservar chaves, correlação, quantidade de etapas, cadência e política de auditoria. Validar no cenário local existente de CHG04-CA-07, incluindo navegação posterior. Entrega restrita ao workspace; sem commit/push nesta revisão local.
+
+Validação da correção: `tests/test_chg04.py`, **10 aprovados em 63,27s**, sem falhas/pulos; cenário local existente ampliado para verificar os rótulos de abertura e Home. `node --check app/static/app.js` e `git diff --check` aprovados; screenshot `artifacts/browser/flow-opening-labels-local.png` inspecionado. Sem alteração do backend ou da política de auditoria; CHG-05 permanece somente proposta pendente. Constituição com SHA-256 preservado. Não foi repetida a suíte integral nesta correção textual.
+
 Implementação e regressão concluídas após aprovação: 78 aprovados, zero falhas/pulos em 232,09s. Inspeção em cinco resoluções e relógio controlado para cadência/cancelamento. [Relatório e limites](../../validation/chg04.md). Confirmação no Colab real continua pendente.

@@ -1,0 +1,23 @@
+{
+  "owners": {
+    "motor_credito": [
+      "produtos_credito",
+      "regras_motor_decisao",
+      "matriz_fit_produto",
+      "motor_reservas_capacidade"
+    ],
+    "pix": [
+      "pix_destinatarios",
+      "pix_consultas",
+      "pix_financiamentos_fluxos"
+    ],
+    "cartoes": [
+      "cartoes_politicas_pix",
+      "cartoes_credito",
+      "cartoes_simulacoes_pix",
+      "cartoes_reservas_pix",
+      "cartoes_operacoes_pix",
+      "cartoes_parcelas_pix"
+    ]
+  }
+}

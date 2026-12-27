@@ -1,5 +1,148 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-28 — Evidências obrigatórias e atualização Colab (aprovado)
+
+[CHG-28: fundamentos, DDL, contratos e doze BDD](changes/CHG-28-auditoria-obrigatoria-e-publicacao-colab.md). **Aprovado explicitamente por “Aprovado.” em 26/12/2026, antes do código, incluindo o ajuste pontual de C-05. Publicação autorizada.**
+
+RF-78/CA-78 limita a guarda aos procedimentos com fundamento identificado: escolhas/revogações, avaliações efetivas, painel/simulações/medidas e comprovações necessárias de fontes. Acessos, leituras comuns e Pix com saldo não geram cinco anos automaticamente. RF-79/CA-79 distingue criação, referência e não aplicabilidade, minimiza documentos e preserva o histórico. A autorização SCR recebe marcos de consulta efetiva, com prazo projetado desde a última consulta sem reescrever a prova original. RF-80/CA-80 inclui publicação das evoluções aprovadas em main e atualização segura do notebook/SQLite persistido. RNF-33 preserva contratos, idempotência/atomicidade, proprietários, Medallion, fontes e Fluxo HTTP causal.
+
+Matriz de procedimentos e BDD CA78-01…06, CA79-01…04 e CA80-01…02 no CHG. Regra substitui a abrangência genérica de RF-21/RNF-04 para novos procedimentos; não elimina históricos nem promete expurgo ou conformidade de produção. T-247…T-256.
+
+**Implementado e validado localmente:** 276 testes distintos aprovados no consolidado, sem falhas ou pulos pendentes; inclui14 verificações novas de auditoria/Colab/UX e rechecagens dos consumidores afetados. [Evidências, execuções e limites](../validation/chg28.md). Migração6, fontes, contratos e recibos preservados; C-05 modificada somente no trecho aprovado. **Publicação pendente:** index.lock com permissão negada; a leitura do remoto foi recuperada, mas main permanece no commit antigo. Nenhum commit/push novo. CA80-02 não tem aceite remoto; Colab/Drive reais não executados nesta rodada.
+
+## CHG-27 — Aviso de preferências no primeiro acesso e crédito pendente (concluído localmente)
+
+[Requisitos e oito BDD](changes/CHG-27-popup-inicial-preferencias-de-ofertas.md). **Aprovado explicitamente por “Sim” em 26/12/2026 antes do código.** RF-76/CA-76: entrada com preferencias_pendentes exibe Home + popup no smartphone, mensagem exata e Continuar/Ver depois; ×/Escape/Voltar equivalem a adiar. Continuar abre o formulário sem aceite/PUT implícito; salvar permanece explícito e versionado. RF-77/CA-77: início das sete modalidades com versão zero reapresenta aviso antes de fontes/simulação; adiar cancela tentativa, salvar leva à confirmação/retorno ao início sem crédito automático. Preferências já salvas, inclusive todas recusadas, resolvem a pendência. Pix com saldo/dívidas/Opções/Sicoob preservados. RNF-32: foco/teclado, diálogo local, fontes/CHG-26, contexto por conta/sessão, falhas/tardios e inline. Não redefinir governança de ofertas como aprovação de crédito voluntário. T-238…T-246; implementado e validado localmente.
+
+
+89 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os oito BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg27.md). Popup/adiamento/retomada de configuração implementados; recusa salva, backend, contratos/SQLite e Constituição preservados.
+
+## CHG-26 — Home 4×2, Menu FGTS e altura JSON por demanda (concluído localmente)
+
+[Requisitos e dez BDD](changes/CHG-26-atalhos-home-menu-fgts-e-json-adaptativo.md). **Aprovado explicitamente por “Aprovo” em 26/12/2026 antes do código.** RF-73/CA-73: grade ordenada com Pix/Antecipação/Consignado/CLT e Imobiliário/Pessoal/Veículos-Bens/Preferências; oito atalhos funcionais, sem FGTS ou duplicação do Painel de Dívidas, com orientação pós-consentimento pelo novo acesso. RF-74/CA-74: botão Menu flutuante no canto inferior direito útil do aparelho e Menu com somente Saque FGTS; catálogo compartilhado/parcelas preservados. RF-75/CA-75: dois cards JSON longos compartilham igualmente a altura útil; corpos curtos ajustam-se ao conteúdo e cedem espaço; card único, ocultação por presença, GET sem Request e vazio de uma linha preservados. RNF-31: fontes intactas, grade 4×2 com rótulos quebráveis, teclado e FAB sem sobreposição à navegação/conteúdo, responsividade/scroll interno e proxy inline. Fluxo, regras, APIs e dados preservados. T-229…T-237; implementado e validado localmente.
+
+
+103 testes distintos aprovados no consolidado da regressão afetada/rechecagem, incluindo os dez BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg26.md). Fontes, Opções/Histórico e Fluxo causal preservados; campo caminho_alteracao apenas atualiza o texto do acesso às preferências.
+
+## CHG-25 — Histórico no menu e novo nome Opções (concluído localmente)
+
+[Requisitos e cinco BDD](changes/CHG-25-historico-no-menu-opcoes.md). **Aprovação explícita “sim” recebida em 26/12/2026 antes do código; implementação concluída e validada localmente.** RF-71/CA-71: único acesso Histórico da sessão como primeiro item do menu, contador local e mesmo popup com snapshot estável/seleção sem replay; retirar bloco/separador do rodapé do Raio-X, preservando correlação. Retorno de foco ao item visível, sem interferir em outro modal. RF-72/CA-72: acionador Opções, navegação Opções da apresentação e sete ações (histórico mais as seis atuais), com divisor de Resetar Demo preservado. RNF-30: padrão tipográfico do menu, restante das fontes/colunas intacto, contador/teclado/viewport acessíveis e inline/no-store. Fluxo/arestas/contratos/dados não mudam. T-221…T-228; implementação concluída e validada localmente.
+
+
+244 testes distintos aprovados no consolidado integral/rechecagem, incluindo os cinco BDD novos; sem pendências de falha, erro ou pulo. [Evidências e limites](../validation/chg25.md). Histórico/contador no menu Opções, retorno de foco visível e limpeza local após reset bem-sucedido; snapshot/Fluxo preservados.
+
+## CHG-24 — marca e causalidade implementadas
+
+[Dez BDD e fronteiras](changes/CHG-24-logo-dobra-verde-e-conectores-causais.md). **Aprovado explicitamente por “aprovo” em 26/12/2026, antes do código.** RF-69/CA-69: dobra triangular verde no “b” da marca horizontal do cabeçalho/login, preservando demais letras/dimensões e referência privada limpa. RF-70/CA-70: aresta somente para parent_call_id→call_id representados no mesmo contexto; raízes consecutivas/irmãos não viram cadeia por adjacência. Pais ausentes aguardam captura; repetição/erro não inventa relação. RNF-29: fontes, alinhamento, direção, scroll/resize, foco, descrição acessível,120ms/reduced-motion e inspeção isolada preservados. T-211…T-220; implementado e validado localmente.
+
+124 testes distintos aprovados na regressão afetada, incluindo dez BDD; zero falhas/erros/pulos. [Evidências e limites](../validation/chg24.md). Dobra SVG inline e conectores causais implementados; fontes, contratos, PNGs originais e Constituição preservados.
+
+## CHG-23 — cartão e empréstimo separados (concluído localmente)
+
+[Plano, contratos e treze BDD](changes/CHG-23-pix-cartao-e-emprestimo-separados.md). Aprovação explícita “Sim”, em 26/12/2026, antes do código. RF-67/68; CA-67/68. Implementados owner Cartões, limite/cotação/parcelas próprios, três formas Pix, reservas de capacidade/limite, saga persistida e reconciliação201/202 após falha/reinício. Exposições chegam por HTTP a CORE_BANESTES/Medallion/Gold; reservas observadas não duplicam dívida. OpenAPI3.0.3 tem60 caminhos (17 novos); comparações incrementais conservam fixtures históricas. A categoria Cartões não retorna ao Menu. Migrações administrativas têm backup, rollback e preservação dos históricos. **229 testes distintos aprovados no consolidado da execução integral e rechecagem, sem pendências de falha/erro/pulo**; [evidências e limites](../validation/chg23.md); [guia das jornadas](../docs/pix-instrumentos.md). Execução local, sem publicação.
+
+## CHG-22 — CNPJ e consentimento contextual no Pix (concluído localmente)
+
+[Escopo e sete BDD](changes/CHG-22-pix-cnpj-e-clareza-credito.md). RF-65/66; CA-65/66. CNPJ sintético estável compartilhado por catálogo e JS inline, aceitando máscara/sem máscara; e-mails existentes preservados. Textos removidos, carência preservada no contrato técnico. Cada financiamento mostra seu motivo de ausência. Autorizar fontes dentro do Pix volta à mesma consulta; recusa conserva saldo e expiração exige nova identificação. Crédito legado é identificado corretamente como empréstimo. Aprovação explícita “Sim” registrada antes do código; validação concluída com229 testes distintos aprovados no consolidado integral/rechecagem; [evidências e limites](../validation/chg23.md).
+
+## CHG-21 — funções ilustrativas removidas e validadas
+
+[CHG-21 e cinco BDD](changes/CHG-21-remover-funcoes-ilustrativas.md), aprovado por “Sim” antes do código. RF-64 / CA-64; T-177…T-182 concluídas localmente. Home sem Transferir/Pagar/Recarga, favoritos ou Notificações; Menu com duas Novidades e Empréstimos/sete modalidades; login sem BToken/Menu de acesso. Ofertas autorizadas, Pix e jornadas reais preservadas. Atualizados RF-05/06 e CA-02/05/06 conforme a mudança aprovada; RF-03 de consentimentos permanece intacto. 85 testes distintos aprovados no consolidado, incluindo cinco BDD novos. [Evidências e limites](../validation/chg21.md).
+
+## CHG-20 — títulos simplificados implementados e validados
+
+[CHG-20 e quatro BDD](changes/CHG-20-titulos-fluxo-sem-prefixo-app.md), aprovado explicitamente por “Aprovado.” antes do código. RF-63 / CA-63; T-171…T-176 concluídas localmente. Implementado título somente com destino para origem app no Banestes, mantendo origem → destino entre serviços. App Sicoob explícito na contratação externa, sem card de abertura local. Títulos e nomes acessíveis baseados no evento capturado, estáveis após troca de tela; ausência de replay e geração anterior cancelada preservadas. 24 testes distintos aprovados e ensaio complementar de resposta Sicoob atrasada/retorno ao Banestes sem replay. [Evidências e limites](../validation/chg20.md).
+
+## CHG-19 — requisitos aprovados e implementados localmente
+
+[RF-61/62, CA-61/62 e dez BDD](changes/CHG-19-json-condicional-e-fluxo-separado.md), aprovados por “Aprovado.” antes do código. Ocultar Request/Response sem seleção/corpo capturado; GET sem corpo oculta Request por escolha explícita do usuário. Presença não é truthiness: JSON vazio real continua uma linha, ausência não cria placeholder. Reset bem-sucedido invalida seleção antiga; histórico/foco/payload e auditoria preservados. Fluxo redesenhado conforme imagem, com card por chamada HTTP real e campos separados de origem/destino, método/endpoint, status/tempo e eventual decisão NEGADO. Mantidos identidade/pai, 120ms, gerações, acessibilidade, fontes e responsividade RNF-28. Supera somente placeholders de ausência e composição/recuo visual anteriores. Dez BDD aprovados; regressão afetada concluída; 109 testes distintos aprovados no consolidado, incluindo dez BDD; T-162…T-170 concluídas; [evidências e limites](../validation/chg19.md).
+
+## CHG-18 — requisitos implementados e validados
+
+[RF-60 / CA-60 e oito BDD](changes/CHG-18-altura-colunas-sem-reduzir-fontes.md), autorizados por “Continue” após a proposta. Desktop ≥1366×740px CSS sem scroll externo; tipografia RNF-27 idêntica à referência no mesmo viewport, sem zoom/escala. Smartphone de 300px de largura no desktop e altura adaptável 480–624px. Três colunas ≥1366px, duas em 851–1365px e uma até 850px; fallback permite scroll vertical e mantém conteúdo acessível. JSON vazio continua em uma linha, preenchido tem scroll interno, histórico em popup e Fluxo real preservados. Referência 1920×1080/Windows e navegador 100%. Somente geometria/rolagem do RF-42 superada; legibilidade do CHG-10 preservada. T-155…T-161 concluídas. [Resultados e limites](../validation/chg18.md).
+
+## CHG-17 — requisitos implementados e validados
+
+[Revisão e 11 BDD](changes/CHG-17-atualizar-fastapi-e-skill.md), aprovados por “Aprovo” em 26/12/2026. RF-58 / CA-58: stack fixada e reproduzível, skill oficial incluída no pacote e descoberta pelo Library Skills; registro do link em `.agents` limitado pela proteção do ambiente. RF-59 / CA-59: rotas efetivas, Query/Annotated e HTTPX2 atualizados com preservação de decisões financeiras, auditoria/idempotência e Fluxo real. RNF-26: instalação limpa, comparação de contratos, suíte integral, retorno e `.venv` atualizada. T-144…T-154 concluídas. O framework exige Content-Type JSON e acrescenta dois campos opcionais de metadados de validação; [evidências e limites](../validation/chg17.md). Colab real não executado nesta atualização.
+
+## CHG-16 — aprovado, implementado e validado localmente
+
+[Requisitos e oito BDD](changes/CHG-16-json-vazio-e-historico-popup.md). RF-56 / CA-56: Request/Response vazios em uma linha de corpo, independentemente, mantendo fontes e alturas atuais para conteúdo preenchido; envelope com `dados` vazio continua completo. RF-57 / CA-57: histórico como link visual que abre popup, seleção de snapshot sem replay/mudança de Fluxo, teclado/Escape/foco e lista com rolagem interna. Substitui a expansão local prevista no RF-22. T-138…T-143 concluídas; aprovação explícita “aprovo”, em 26/12/2026, antes do código. Oito BDD aprovados;56 testes distintos aprovados no consolidado. Ver `validation/chg16.md` para execuções/limites.
+
+## CHG-15 — remover resumo da interação
+
+RF-55 / CA-55, [escopo e BDD](changes/CHG-15-remover-resumo-interacao.md): retirar o bloco azul do Fluxo e o ID abreviado, conservando os cards HTTP reais, animação, inspeção e identificadores nos detalhes técnicos. Aprovado explicitamente por “Remova”, em 26/12/2026, após a recomendação concreta. Abrange estados inicial/local/HTTP/reset/falha, sem alterar contratos.
+
+## CHG-14 — remoção aprovada do Rastro da Stack
+
+RF-54 / CA-54, [escopo e BDD](changes/CHG-14-remover-rastro-stack.md): retirar a seção e os três cards abaixo do Response; redistribuir a área ao JSON mantendo tipografia, histórico, correlação, ampliação e Fluxo existentes. Aprovação explícita “remova”, em 26/12/2026, após a proposta concreta. Substitui o trecho de RF-22 referente aos três cards. Informações regulatórias permanecem nos retornos e ferramentas; sem mudança funcional nas APIs.
+
+## CHG-13 — documentação gráfica por cenário aprovada
+
+[Requisitos e12 BDD](changes/CHG-13-fluxogramas-cenarios-pdf-paisagem.md). **Aprovado em 25/12/2026; implementação local validada.**
+
+| Requisito | Comportamento proposto | Aceite |
+| --- | --- | --- |
+| RF-51 | Ferramentas → Fluxogramas por cenário, com seleção, prévia gráfica ampla, legenda/zoom e acessibilidade; manter opções existentes e Fluxo atual. | CA-51 |
+| RF-52 | Catálogo de13 cenários, perfis/modalidades/premissas fictícios, chamadas e etapas/condições/resultados esperados versionados; reutilizar decisão do Motor sem efetivar operações. | CA-52 |
+| RF-53 | Baixar um/vários cenários em PDF gráfico/vetorial A3 paisagem, legível, paginado e completo. | CA-53 |
+
+RNF-23: fonte mínima11pt, fonte local incorporada, layout sem cortes/sobreposições, páginas adicionais em vez de reduzir letras. RNF-24: somente leitura, privacidade, recursos locais e preservação do Fluxo/sessão/dados/evidências. RNF-25: módulo Documentação sem tabelas; avaliação didática no proprietário Motor por HTTP, sem segundo motor nem comprovante aceito na efetivação financeira.
+
+**CA-51** — Dado o menu existente, quando abrir/usar a ferramenta, então preservar as cinco opções, foco/teclado e Fluxo atual; adicionar somente a opção aprovada. CHG13-CA-01/07/10/11.
+
+**CA-52** — Dados os13 cenários controlados, quando consultar o diagrama, então explicar APIs, regras, dados e ramos corretos para os perfis/sete modalidades aplicáveis, com resultado esperado separado de execução real. CHG13-CA-02…07/09/12.
+
+**CA-53** — Dados cenários selecionados, quando exportar, então obter PDF vetorial integralmente paisagem, legível e independente do app, com conteúdo equivalente à prévia e sem efeitos financeiros. CHG13-CA-07…11.
+
+RF-48 continua vigente: no Fluxo em tempo real somente HTTP observado; no novo material, tipos de bloco/legenda identificam processamento/decisão/auditoria projetados. Nenhuma regra financeira, DDL ou dimensão do simulador muda nesta proposta.
+
+## CHG-12 — serviços HTTP e Fluxo de chamadas (aprovado)
+
+[Especificação detalhada e vinte BDD](changes/CHG-12-servicos-http-e-fluxo-de-chamadas.md). **Aprovado explicitamente em 25/12/2026; implementado e validado localmente.** Um app/porta/SQLite, serviços com dados próprios e comunicação por HTTP/TCP real. Os critérios abaixo se aplicam à implementação aprovada e substituem somente os aspectos explicitamente identificados; requisitos financeiros/regulatórios e histórico permanecem.
+
+| Requisito | Comportamento proposto | Aceite |
+| --- | --- | --- |
+| RF-46 | APIs de capacidades se chamam em loopback; sem acesso direto à implementação/repository de outro serviço ou substituição por ASGITransport. | CA-46 / CHG12-CA-01/11/13/17 |
+| RF-47 | Proprietário único para cada uma das 27 tabelas, manifesto completo e verificações de SQL/imports; Empréstimos sem SQL próprio. | CA-47 / CHG12-CA-02/03/19 |
+| RF-48 | Fluxo representa somente HTTP real da interação atual, com origem/destino, método/path, chamada/pai, início/fim, status e tempo. | CA-48 / CHG12-CA-04…07/13/15/16 |
+| RF-49 | Preservar autorizações/decisões, commit financeiro único, revalidação, idempotência, evidência e tratamento de perda de resposta/concorrência. | CA-49 / CHG12-CA-07…14/17/19 |
+| RF-50 | Código organizado por serviço, clientes/DTOs/owners claros e comentários explicativos; documentação e execução local/Colab com uma porta. | CA-50 / CHG12-CA-03/18/19/20 |
+
+RNF-19: isolamento lógico verificável sem Core/JOIN cruzado; RNF-20: transporte com configuração/prazo/contexto confiáveis e sem deadlock ou transação esperando HTTP; RNF-21: trace causal de transporte separado de regras/auditoria; RNF-22: regressão, preservação de banco/histórico e operação local/Colab inline/no-store. Rastreabilidade e tarefas completas no CHG-12.
+
+**Precedência visual proposta:** RF-48 substitui os cards de processamento de RF-23/33 e os cards locais do CHG-01/04. Auditoria, Bronze/Silver/Gold, nós/pro-forma e navegação sem HTTP deixam de ser cards; seus detalhes continuam no Raio-X/documentação/telas. Ação local sem HTTP deixa estado neutro sem cards. RF-40/41 preservam painel permanente e isolamento de Ferramentas/histórico/modais; manter120ms/movimento reduzido/gerações e dimensões CHG-10. RF-43…45 continuam distinguindo simulação200/NEGADO de efetivação422. Nenhuma regra financeira é substituída pela disponibilidade do transporte.
+
+CHG-11 concluído: **123 testes distintos aprovados no consolidado final**, incluindo dez BDD novos; execução integral e rechecagem descritas em [validation/chg11.md](../validation/chg11.md). Constituição preservada; sem commit/push.
+
+## CHG-11 — consistência e semântica de decisões (aprovado)
+
+[Revisão e BDD completos](changes/CHG-11-consistencia-nomenclatura-e-decisoes.md). **Aprovado explicitamente por “Aprovo” em 25/12/2026; implementado e validado localmente.** RF-43: simulação concluída retorna 200 com `aprovada`, `resultado`, `motivos` e `erro=null`, inclusive vulnerabilidade/fit/pro-forma; erros de autorização, entrada, contexto e fontes preservam 403/422/409/503. RF-44: alinhar as quatro camadas e atributo de empréstimos, classes específicas, verbos por intenção e schemas por assunto. RF-45: decisão tipada sem HTTP, contratos específicos dos consumidores e UI que distingue avaliação executada de crédito aprovado. RNF-18: nomes/responsabilidades legíveis, contratos verificáveis e regressão sem mudanças de dados/layout.
+
+CA-43 corresponde a CHG11-CA-01…05/09; CA-44 a CHG11-CA-07/09; CA-45 a CHG11-CA-04…06/08/10. Dez cenários `Dado/Quando/Então` no incremental, rastreados a T-97…T-105. RF-43/45 substituem somente os códigos de negativa financeira da simulação/efetivação previstos em RF-16/17/18/20 e CA-14/16/17/18/20; os cálculos, bloqueios, consentimentos e auditoria permanecem. Ofertas ativas continuam 403 por risco/fit/opt-out e 422 por pro-forma. Os critérios abaixo foram sincronizados com esse contrato; resultados de testes anteriores continuam históricos.
+
+Reversão concluída localmente: **26 testes distintos afetados aprovados**, com comparação independente de fontes/medidas, menu/Fluxo preservados e JS/HTML idênticos ao CHG-09. [Evidências e limites](../validation/chg10.md). Sem commit/push; Constituição preservada.
+
+## CHG-10 — RF-42 e CA-42 (reversão explicitamente solicitada)
+
+[Restaurar dimensões anteriores](changes/CHG-10-restaurar-dimensoes-anteriores.md): retornar à tipografia, smartphone 300×624, espaçamentos e breakpoints anteriores ao CHG-07 para recuperar legibilidade. O pedido “volte como estava antes” autoriza essa reversão conhecida, sem novo redesign. RF-38 e as exigências de RNF-16/CA-38 de encaixe sem rolagem, redução automática e login compacto ficam revogadas; rolagem vertical volta a ser permitida. Preservar RF-40/41 e menu de cinco opções, isolamento do Fluxo, dados/contratos/auditoria e Constituição. Três BDD CHG10-CA-01…03 constituem CA-42; T-93…T-96, entrega local sem commit/push.
+
+## CHG-09 — RF-40/41, RNF-17 e CA-40/41 (aprovado)
+
+Implementado e validado localmente: RF-40/41, RNF-17, CA-40/41 e T-87…T-92 concluídos com **110 testes aprovados**, zero falhas/erros/pulos. [Evidências e limites CHG-09](../validation/chg09.md). Contratos, dados e Constituição preservados; sem commit/push. As regras de ocultação/projeção de inspeções anteriores permanecem somente como histórico superado.
+
+[Fluxo exclusivo do simulador](changes/CHG-09-fluxo-exclusivo-simulador.md): somente interações no smartphone/Android e disparadores do Simulador iniciam/substituem a cadeia; Ferramentas, consultas, documentação/JSON e histórico preservam seu contexto, inclusive em erros e concorrência. Histórico continua disponível para leitura no Raio-X. Fluxo sempre visível, removendo Mostrar/Ocultar e ×; menu conserva cinco opções com o tema aprovado. Reset confirmado limpa a sessão antiga para estado neutro, sem jornada de ferramentas. RF-40/41 e RNF-17 substituem explicitamente ocultação/reabertura e projeção de inspeções dos CHG anteriores; demais requisitos permanecem. CA-40/41 abrangem CHG09-CA-01…08. T-87/88 concluídas; aprovação explícita “aprovo” registrada em 24/12/2026 antes do código. Sem alteração de auditoria, APIs ou banco.
+
+## CHG-08 — RF-39 e CA-39 (aprovado)
+
+[Subopções de Ferramentas](changes/CHG-08-subopcoes-ferramentas.md): reproduzir menu branco flutuante, ícones de contorno azul, rótulos escuros e divisor antes de Resetar Demo conforme `novas-subopcoes.png`. Seis ações e ordem preservadas; SVG inline, controles nativos com foco/alvos de 44px e menu contido no viewport, sem afetar RF-38. CA-39 reúne CHG08-CA-01…04; T-83/84 concluídas pela aprovação explícita “Aprovo o CHG-08” em 24/12/2026 antes do código do menu. Contratos e dados permanecem iguais.
+
+## CHG-07 — RF-38, RNF-16 e CA-38 (aprovado)
+
+RF-38/39, RNF-16, CA-38/39 e T-77…T-86 concluídos localmente: oito BDD de encaixe e quatro do menu, **102 testes aprovados** na suíte integral, zero falhas/erros/pulos. [Evidências CHG-07/08](../validation/chg07-08.md). Sem commit/push; Constituição preservada. Os requisitos adaptativos substituem apenas a geometria anterior explicitamente superada.
+
+[Tela inicial sem scroll](changes/CHG-07-tela-inicial-sem-scroll.md): RF-38 exige abertura completa do login e dos três painéis em viewports desktop a partir de 1280×640 pixels CSS, sem rolagem externa vertical/horizontal. Inclui cabeçalho, smartphone completo, cinco disparadores, Fluxo, Raio-X, Stack e acesso ao Histórico. RNF-16 exige dimensões adaptativas, legibilidade e controles acessíveis, sem mascarar excedentes com corte/zoom global. Conteúdo extenso usa rolagem interna; abaixo dos limites desktop admite-se refluxo e rolagem vertical acessível. CA-38 compreende CHG07-CA-01…08, matriz desktop e mobile definidas no incremento. Substitui apenas geometria fixa/breakpoints incompatíveis do CHG-03/04; preserva identidade visual, ordem e comportamentos. T-77/78 concluídas; aprovação explícita “aprovo” em 24/12/2026 registrada antes do código.
+
 Incremento **aprovado explicitamente em 24/12/2026 (“aprovo”)**: [CHG-04 — composição v2 e fluxo contextual](changes/CHG-04-ordem-paineis-layout-v2.md). RF-32/33/34 propõem Simulador → Fluxo → Raio-X conforme `novo-layout-v2.png`, somente cards participantes e efeito em cadeia de 120ms, cancelável na próxima interação. Substitui ordem e placeholders do CHG-03 após aprovação; implementação autorizada.
 
 Incremento **aprovado explicitamente em 24/12/2026 (“sim, aprovo”)**: [CHG-03 — redesign conforme nova referência](changes/CHG-03-redesign-novo-layout.md). RF-31/CA-31 propõem substituir a composição externa pelo layout de `material-apoio/novo-layout.png` (1585×992), preservando jornadas e CHG-01/02. Implementação deste incremento autorizada.
@@ -38,8 +181,8 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-02 | Entrar/Trocar com mesma formatação; Alterar conta e Trocar selecionam as três contas dentro do Banestes; sessão de demo não é autenticação bancária. | CA-02 |
 | RF-03 | Primeira entrada de cada conta exige uma tela única opcional de preferências: sete modalidades e checkbox Pix específico, sem pré-seleção; aceitar nenhuma permite continuar. | CA-03 |
 | RF-04 | Salvar/alterar/revogar preferências com versão e auditoria; confirmação ensina Menu → Novidades → Preferências de Ofertas; não repetir onboarding já respondido. | CA-04 |
-| RF-05 | Home fiel: topo azul, avatar, dados fictícios, sino, sair, saldo com olho, quatro atalhos circulares, destaque Painel, favoritos sintéticos e FAB Menu. | CA-05 |
-| RF-06 | Menu pesquisável com Novidades/Novo e seções; Empréstimos expande Todas as opções e as sete modalidades com nomes completos. | CA-06 |
+| RF-05 | Home com topo azul, avatar/dados fictícios, sair, saldo com olho, Pix, Painel de Dívidas e Menu circular, sem atalhos ilustrativos/favoritos/Notificações conforme CHG-21 aprovado. | CA-05; CA-64 |
+| RF-06 | Menu pesquisável com duas Novidades/Novo (Painel de Dívidas e Preferências de Ofertas) e Empréstimos, que expande Todas as opções e sete modalidades; categorias ilustrativas removidas conforme CHG-21 aprovado. | CA-06; CA-64 |
 | RF-07 | Pix resolve somente chave fictícia, mostra recebedor e exige confirmação antes das formas de pagamento; saldo sempre listado, crédito só com autorização Pix e elegibilidade. | CA-07 |
 | RF-08 | Pix simulado permite confirmação com saldo ou crédito elegível, gera registro sem dinheiro real; recusa destinatário não confirmado, saldo insuficiente e crédito sem autorização; não oferece crédito em Agendado/Saque/Troco. | CA-08 |
 | RF-09 | Gatilhos do apresentador para Consignado, CLT, Pessoal, Veículos/Bens e Saque FGTS; API suporta as sete modalidades; autorizado cria notificação, vedado retorna 403 e não notifica. | CA-09 |
@@ -49,7 +192,7 @@ Consentimentos iniciais ausentes; sete preferências e Pix desmarcados. Consulta
 | RF-13 | Painel mostra KPIs, evolução mensal histórica, projeção distinguível, gráfico por instituição e contratos/parcelas consolidados; atualização sem dupla contagem. | CA-13 |
 | RF-14 | Motor de três nós ordenados: governança/opt-in, vulnerabilidade, fit PF; todas as modalidades passam pelo motor; árvore mostra PASSOU/ALERTA/BLOQUEADO/NAO_AVALIADO. | CA-14 |
 | RF-15 | Parametrizar/ versionar em SQLite limites 30%, 35%, R$600 e atraso >30d, política de produtos e matriz de fit; GET regras expõe valores/origens da política. | CA-15 |
-| RF-16 | Simulação usa parcelas consolidadas + nova parcela; acima de 35% ou residual <R$600 nega com 422; retorna Antes/Depois, parcela máxima segura e árvore também na recusa. | CA-16 |
+| RF-16 | Simulação usa parcelas consolidadas + nova parcela; acima de 35% ou residual <R$600 retorna avaliação NEGADO em HTTP 200; retorna Antes/Depois, parcela máxima segura e árvore também na recusa. | CA-16 |
 | RF-17 | Simular → Contratar → Visualizar parcelas para sete produtos; mostrar valor, taxa, custo total, parcela e impacto; MEDIO_FIT exige ciência; SEM_FIT bloqueia. | CA-17 |
 | RF-18 | Contratação revalida dados, consentimento necessário e regras; impede simulação expirada, conta divergente e duplicação; parcela futura não pode ignorar dívida recém-chegada. | CA-18 |
 | RF-19 | Sicoob com paleta própria e função única de contratar dívida externa; endpoint externo e destaque de simulação; atualizar fonte Open Finance/SCR em transação. | CA-19 |
@@ -80,11 +223,11 @@ Enums: `CONSIGNADO`, `EMPRESTIMO_CLT`, `CREDITO_PESSOAL`, `ANTECIPACAO_CREDITO`,
 
 Nó 1: oferta ativa exige opt-in da modalidade; Pix exige opt-in Pix e modalidade de crédito aplicável. Crédito iniciado voluntariamente pelo cliente não exige consentimento de publicidade, mas exige consentimento para consolidar as fontes externas usadas pelo motor. Esta distinção evita transformar opt-out em impedimento comercial indevido. Sem dados externos autorizados, o app orienta consentir e a concessão completa fica indisponível nesta demo.
 
-Nó 2: comparar valores exatos sem arredondamento de exibição. BAIXA se índice ≤30%, renda livre ≥600 e atraso ≤30d; MODERADA se >30% e ≤35%, mantendo os outros critérios; ALTA se >35% **ou** renda livre <600 **ou** atraso >30d. O intervalo aberto em 30% cobre 30,01%, sem lacuna entre 30 e 30,1. Renda ausente/nula/≤0 ou fonte indisponível gera DADOS_INSUFICIENTES e não aprova. MODERADA permite somente Consignado e Saque FGTS com elegibilidade sintética válida; os demais retornam 403. ALTA bloqueia dinheiro novo para todos os sete produtos (403).
+Nó 2: comparar valores exatos sem arredondamento de exibição. BAIXA se índice ≤30%, renda livre ≥600 e atraso ≤30d; MODERADA se >30% e ≤35%, mantendo os outros critérios; ALTA se >35% **ou** renda livre <600 **ou** atraso >30d. O intervalo aberto em 30% cobre 30,01%, sem lacuna entre 30 e 30,1. Renda ausente/nula/≤0 ou fonte indisponível gera DADOS_INSUFICIENTES e não aprova. MODERADA permite somente Consignado e Saque FGTS com elegibilidade sintética válida; os demais são inelegíveis. ALTA bloqueia dinheiro novo para todos os sete produtos. Em simular, a avaliação concluída responde 200 com NEGADO; ofertas ativas usam 403, e efetivações financeiras recusadas usam 422.
 
-Nó 3: matriz de fit versionada por perfil/produto e elegibilidade. Como proposta inicial, todos os produtos elegíveis têm ALTO_FIT, exceto Pedro em Crédito Pessoal: MEDIO_FIT e alerta para comparar custo com sua reserva, sem movimentá-la automaticamente. Inexistência de vínculo/garantia sintética exigida gera SEM_FIT (403). MEDIO_FIT admite simulação segura e só contrata com ciência do alerta. Seeds tornam as sete modalidades elegíveis para isolar as demonstrações; fixtures negativas exercitam SEM_FIT.
+Nó 3: matriz de fit versionada por perfil/produto e elegibilidade. Como proposta inicial, todos os produtos elegíveis têm ALTO_FIT, exceto Pedro em Crédito Pessoal: MEDIO_FIT e alerta para comparar custo com sua reserva, sem movimentá-la automaticamente. Inexistência de vínculo/garantia sintética exigida gera SEM_FIT (simular: 200/NEGADO; oferta ativa: 403; efetivação: 422). MEDIO_FIT admite simulação segura e só contrata com ciência do alerta. Seeds tornam as sete modalidades elegíveis para isolar as demonstrações; fixtures negativas exercitam SEM_FIT.
 
-Após os três nós, avaliar pro-forma para todo produto elegível, incluindo baixo custo/garantia. Nova parcela superior à capacidade segura gera 422, mesmo para BAIXA/MODERADA e MEDIO_FIT. Ordem de precedência: validação 422 → governança 403 → dados externos 503/403 → vulnerabilidade 403 → fit 403 → prospectiva 422 → aprovado/alerta 200. Registrar nós não percorridos como NAO_AVALIADO, nunca como PASSOU. Negativa prospectiva tem etapa própria `PRO_FORMA`, preservando os três nós originais.
+Após os três nós, avaliar pro-forma para todo produto elegível, incluindo baixo custo/garantia. Nova parcela superior à capacidade segura gera NEGADO, mesmo para BAIXA/MODERADA e MEDIO_FIT. Ordem de precedência: validação 422 → governança 403 → dados externos 503/403 → vulnerabilidade → fit → prospectiva → aprovado/alerta. Em simular, uma avaliação financeira concluída retorna 200 com aprovada/resultado/motivos e erro=null; as negativas não permitem contratar. Efetivações financeiras recusadas retornam 422; ofertas ativas mantêm 403 por risco/fit e 422 por pro-forma. Registrar nós não percorridos como NAO_AVALIADO, nunca como PASSOU. Negativa prospectiva tem etapa própria `PRO_FORMA`, preservando os três nós originais.
 
 `parcela_maxima_segura = max(0, min(0,35 × renda − parcelas_atuais, renda − parcelas_atuais − 600))`, com truncamento para centavos. Renda livre = renda − parcelas; reserva não substitui renda. O plano define cálculo de parcelas, arredondamento, chave canônica e versões. Nenhum endpoint aceita taxa ou nova parcela arbitrária como decisão do Banestes.
 
@@ -119,15 +262,15 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-01 — Navegação Android.** Dado o carregamento inicial sem estado de tela; Quando abrir a página; Então ver login Banestes, punch-hole, barras transparentes e botões ◁/▢/|||; Quando usar Home, Voltar no login e multitarefa; Então abrir desktop limpo ou alternar apps sem perder conta e sem barras brancas artificiais.
 
-**CA-02 — Troca isolada.** Dadas as três contas sintéticas; Quando usar Trocar ou Alterar conta e Entrar; Então selecionar somente dentro do Banestes, mostrar a conta escolhida mascarada e carregar apenas seus consentimentos, contratos e notificações; Entrar e Trocar têm tipografia/cor/peso idênticos.
+**CA-02 — Troca isolada.** Dadas as três contas sintéticas; Quando usar Trocar ou Alterar conta e Entrar; Então selecionar somente dentro do Banestes, mostrar a conta escolhida mascarada e carregar apenas seus consentimentos e contratos; ofertas mantêm isolamento por conta no backend, sem caixa de notificações na interface conforme CHG-21. Entrar e Trocar têm tipografia/cor/peso idênticos.
 
 **CA-03 — Consentimento granular.** Dada primeira entrada sem preferências; Quando ver a tela única e salvar inclusive todas desmarcadas; Então apresentar exatamente sete modalidades + checkbox Pix específico, texto amigável 602/603, persistir escolha por conta e permitir continuar sem adesão.
 
 **CA-04 — Revogação.** Dado consentimento salvo; Quando alterar uma modalidade e desabilitar Pix via Menu → Novidades → Preferências de Ofertas; Então criar nova versão, preservar anterior, mostrar orientação pós-salvamento e aplicar revogação na próxima ação, sem repetir onboarding ao entrar novamente.
 
-**CA-05 — Home.** Dado login concluído; Quando abrir Home, alternar olho, sino e sair; Então renderizar todos os elementos RF-05 com dados sintéticos, ocultar saldo sem alterá-lo, listar ofertas permitidas e retornar ao login; somente Home pós-login tem topo azul.
+**CA-05 — Home.** Dado login concluído; Quando abrir Home, alternar olho, acessar Pix/Painel/Menu e sair; Então renderizar os elementos funcionais RF-05 com dados sintéticos, ocultar saldo sem alterá-lo e retornar ao login, sem atalhos ilustrativos/favoritos/sino/lista conforme CHG-21. Ofertas autorizadas têm mensagem transitória; somente Home pós-login tem topo azul.
 
-**CA-06 — Menu.** Dada Home; Quando abrir Menu, pesquisar e expandir Empréstimos; Então mostrar Novidades e selo Novo, três itens definidos, todas as seções da referência e oito opções (Todas as opções + sete produtos); topo branco com seta azul em todas as telas derivadas.
+**CA-06 — Menu.** Dada Home; Quando abrir Menu, pesquisar e expandir Empréstimos; Então mostrar duas Novidades com selo Novo (Painel e Preferências), a categoria Empréstimos e oito opções (Todas as opções + sete produtos), sem Conta Global ou categorias ilustrativas conforme CHG-21; topo branco com seta azul em todas as telas derivadas.
 
 **CA-07 — Identidade no Pix.** Dada conta e chave sintética; Quando consultá-la sem confirmar recebedor; Então mostrar identificação e impedir avançar ao pagamento; Quando confirmar; Então listar SALDO e listar CREDITO apenas com autorização Pix eficaz e elegibilidade; chave desconhecida retorna 404.
 
@@ -147,15 +290,15 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 **CA-15 — Fronteiras de política.** Dadas fixtures com renda/parcelas exatas; Quando índice for 30%, 30,01%, 35% e >35%, residual 600 e 599,99, atraso 30 e 31 dias; Então classificar respectivamente pelos limites da seção 4 sem lacunas; MODERADA só admite Consignado/FGTS elegíveis; renda zero/ausente impede decisão; GET regras mostra parâmetros versionados em SQLite.
 
-**CA-16 — Prospectiva.** Dado Pedro com renda 8.000 e parcela atual 320; Quando nova parcela calculada superar 2.480; Então responder 422, manter dívida sem alteração e mostrar antes 4%, depois >35%, residual e parcela_maxima_segura=2.480; Quando parcela for exatamente o máximo; Então não bloquear por percentual, sem dispensar outros nós. Fixture de renda 800/parcela atual 100 permite no máximo 100 por mínimo existencial.
+**CA-16 — Prospectiva.** Dado Pedro com renda 8.000 e parcela atual 320; Quando nova parcela calculada superar 2.480; Então responder 200 com aprovada=false, resultado=NEGADO e motivo PRO_FORMA_EXCEDE_CAPACIDADE, manter dívida sem alteração e mostrar antes 4%, depois >35%, residual e parcela_maxima_segura=2.480; Quando parcela for exatamente o máximo; Então não bloquear por percentual, sem dispensar outros nós. Fixture de renda 800/parcela atual 100 permite no máximo 100 por mínimo existencial.
 
-**CA-17 — Crédito completo.** Dada Mariana com consentimento externo e produto elegível em cada modalidade; Quando simular valor seguro, confirmar ciência de custos e contratar; Então produzir contrato com cronograma, total de parcelas reconciliado, saldo/Gold atualizados e consulta das parcelas; Dado Pedro em Pessoal, Quando simular seguro, Então MEDIO_FIT informa alerta e exige ciência para contratar; produto inelegível produz SEM_FIT e 403.
+**CA-17 — Crédito completo.** Dada Mariana com consentimento externo e produto elegível em cada modalidade; Quando simular valor seguro, confirmar ciência de custos e contratar; Então produzir contrato com cronograma, total de parcelas reconciliado, saldo/Gold atualizados e consulta das parcelas; Dado Pedro em Pessoal, Quando simular seguro, Então MEDIO_FIT informa alerta e exige ciência para contratar; produto inelegível produz SEM_FIT em uma avaliação 200/NEGADO; tentativa de efetivar uma simulação negada persistida retorna 422.
 
 **CA-18 — Revalidação e repetição.** Dada simulação aprovada com validade 10min; Quando expirar, trocar conta, mudar regras/dados ou repetir contratação; Então rejeitar contexto inválido, reavaliar risco atual e evitar contrato duplicado; mesma Idempotency-Key/corpo retorna resultado original, chave com outro corpo retorna 409; duas contratações simultâneas não usam a mesma margem sem revalidar.
 
 **CA-19 — Sicoob.** Dada Mariana selecionada; Quando alternar para Sicoob e contratar R$24.000 em 12 parcelas com taxa demo 0%; Então registrar parcela 2.000 na instituição externa, uma única dívida canônica exposta em OF e SCR, evidência/origem API EXTERNA e função única na tela Sicoob.
 
-**CA-20 — Bloqueio dinâmico.** Dado seed Mariana, sem outras contratações; Quando realizar CA-19 e retornar ao Banestes; Então atualizar parcelas de 600 para 2.600, índice de 10% para 43,333…%, flag ALTA, dívida total de 9.000 para 33.000 e negar crédito novo com 403; incluir eventual parcela Banestes contratada antes no cenário de apresentação, sem perder sincronismo nem duplicar dívida Sicoob.
+**CA-20 — Bloqueio dinâmico.** Dado seed Mariana, sem outras contratações; Quando realizar CA-19 e retornar ao Banestes; Então atualizar parcelas de 600 para 2.600, índice de 10% para 43,333…%, flag ALTA, dívida total de 9.000 para 33.000 e negar crédito novo: simulação 200/NEGADO, efetivação financeira 422; incluir eventual parcela Banestes contratada antes no cenário de apresentação, sem perder sincronismo nem duplicar dívida Sicoob.
 
 **CA-21 — Retenção e integridade.** Dadas ações de consentir/revogar, consultar fonte/painel, oferecer/negar, simular/contratar/recusar e confirmar Pix; Quando consultar auditoria; Então encontrar cada ação com UUID/correlação/UTC/retencao_ate/SHA-256/política e reproduzir hash; UPDATE/DELETE falham; 29/02 +5 anos resulta 28/02; reset mantém registros e erros regulatórios também têm evidência.
 
@@ -187,5 +330,27 @@ Cada CA corresponde ao RF de mesmo número. As tabelas, enumerações e fronteir
 
 ## 8. Condições para aprovação
 
+### CHG-06 — RF-36/37, RNF-15 e CA-36/37 (aprovado)
+
+Correção de nomenclatura de RF-36/T-71 confirmada pelo usuário com “exatamente”: repositórios usam nomes em português por intenção, distinguindo busca única, lista, projeção/agregação e escrita, como `buscar_conta_por_sessao_e_id` e `listar_contas_da_sessao`. Sem alteração funcional, de SQL ou de contratos; detalhamento no CHG-06.
+
+[CHG-06](changes/CHG-06-refatoracao-modular-e-organizacao-assets.md): RF-36 separa factory, routers HTTP, schemas, serviços, repositórios, integrações e renderização; RF-37 organiza HTML/CSS/JS/imagens/fontes/vendor em diretórios próprios. RNF-15 exige equivalência verificável e isolamento por aplicação, sem alteração de DDL ou dependências. CA-36 reúne CHG06-CA-01…04/08; CA-37, CHG06-CA-05…08. Preservar todos os comportamentos aprovados, inclusive RF-35, URLs/status/envelopes/operationIds, dados, auditoria, layout v2 e inline/proxy do Colab. T-69 concluída pela autorização explícita “refatore” em 24/12/2026 antes do código; não autoriza remodelar o banco.
+
+### CHG-05 — RF-35 / CA-35 (aprovado)
+
+[CHG-05](changes/CHG-05-inicializacao-sem-auditoria-regulatoria.md), aprovado explicitamente por “aprovo” em 24/12/2026 antes do código: abertura/recarregamento do login e consultas técnicas de contas/regras sem evidência regulatória, inclusive nos erros dessas operações. Classificação no servidor; envelope com auditoria não aplicável/não registrada, sem excluir evidências históricas ou reclassificar demais ações de domínio. Seis BDD CHG05-CA-01…06 constituem CA-35. A correção de clareza de RF-33 solicitada por “Corrija” identifica APP como **Origem · App bancário** e mostra a ação local no título seguinte; não altera auditoria.
+
 
 Revisar especialmente: política de crédito voluntário distinta de oferta ativa; limiares demonstrativos; carência Pix abreviada; persistência lógica de cinco anos; e pendências EV-01…EV-06. A aprovação desta proposta autoriza construir o escopo descrito, sem equivaler à validação regulatória final. Tarefas, DDL e APIs estão detalhados nos documentos seguintes.
+
+## Resultado local do CHG-06
+
+Refatoração autorizada por “refatore” e concluída conforme RF-36/37, RNF-15 e CA-36/37: 90 testes aprovados, zero falhas/pulos em 253,19s; contrato OpenAPI completo idêntico ao CHG-05 e DDL/recursos preservados. Estrutura vigente em [app/README.md](../app/README.md), substituindo caminhos internos históricos deste documento. [Evidências e limites](../validation/chg06.md). Sem commit/push; Constituição intacta.
+
+## Aprovação registrada
+
+Em 25/12/2026, o usuário respondeu “aprovo” ao CHG-13. Implementação local autorizada, sem commit/push. Constituição preservada.
+
+## CHG-13 — fechamento local
+
+T-120…T-129 concluídas após aprovação explícita. **155 testes distintos aprovados no consolidado**, incluindo53 rechecagens e12 BDD finais;64 páginas PDF A3 paisagem renderizadas/inspecionadas. [Evidências](../validation/chg13.md). Constituição/DDL preservados. Sem commit/push; Colab real e evidências das áreas não revalidados.

@@ -1,0 +1,62 @@
+{
+  "change": "CHG-12",
+  "status": "APROVADO_IMPLEMENTADO_VALIDADO_LOCALMENTE",
+  "database": "SQLite unico; sem alteracao de DDL proposta",
+  "owners": {
+    "operacoes_bancarias": [
+      "instituicoes",
+      "contas",
+      "simulacoes_credito",
+      "contratos_credito",
+      "parcelas_credito",
+      "pix_transacoes"
+    ],
+    "consentimentos": [
+      "consentimentos_ofertas",
+      "consentimentos_ofertas_itens",
+      "consentimentos_open_finance"
+    ],
+    "motor_credito": [
+      "produtos_credito",
+      "regras_motor_decisao",
+      "matriz_fit_produto"
+    ],
+    "painel_dividas": [
+      "pipeline_execucoes",
+      "datalake_bronze_raw",
+      "datalake_silver_dividas",
+      "silver_linhagem_bronze",
+      "semantic_painel_dividas",
+      "semantic_evolucao_mensal"
+    ],
+    "ofertas": [
+      "ofertas_eventos"
+    ],
+    "pix": [
+      "pix_destinatarios",
+      "pix_consultas"
+    ],
+    "fontes_externas": [
+      "snapshots_dividas_fonte"
+    ],
+    "infrastructure": [
+      "schema_migrations",
+      "demo_sessoes",
+      "idempotencia_requisicoes",
+      "trace_eventos",
+      "audit_evidencias"
+    ],
+    "emprestimos": [],
+    "documentacao": []
+  },
+  "invariants": [
+    "Cada tabela tem exatamente um proprietario logico.",
+    "Servicos de negocio nao importam servicos ou repositories de outro dominio.",
+    "Dependencias entre servicos sao contratos HTTP TCP em loopback.",
+    "Sem SELECT, JOIN, view ou escrita de negocio entre proprietarios.",
+    "Conexao e transacao sao infraestrutura compartilhada; nao sao dependencias bancarias ocultas.",
+    "Bootstrap, migracao, restauracao e reset sao excecoes administrativas fechadas conforme o plano.",
+    "Foreign keys entre tabelas preservadas nao autorizam leitura cruzada pela aplicacao."
+  ],
+  "evolucao_chg13": "Aprovada em 25/12/2026: Documentacao sem tabelas; DDL preservado."
+}

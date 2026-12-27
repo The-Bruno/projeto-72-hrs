@@ -1,0 +1,6 @@
+{
+  "change": "CHG-28",
+  "add": {"infrastructure": ["audit_marcos_retencao"]},
+  "owner": "Infraestrutura de Auditoria",
+  "access": "Marcos vinculados pela infraestrutura na finalização do procedimento; nenhum módulo de negócio acessa tabelas de outro proprietário."
+}

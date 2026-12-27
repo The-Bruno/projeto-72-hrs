@@ -18,9 +18,9 @@ Nenhuma aprovação resulta apenas do rótulo de perfil. O motor deve avaliar go
 
 Contas, renda, reservas, saldos, destinatários e contratos são integralmente fictícios. Capturas reais e seus dados pessoais nunca podem entrar em código, banco, telas, documentação pública ou histórico Git. `material-apoio/` e `AGENTS.md` permanecem excluídos do versionamento. Apenas as cinco imagens limpas expressamente autorizadas podem integrar os ativos da aplicação.
 
-## C-05 — Evidências por cinco anos
+## C-05 — Evidências regulatórias e retenção fundamentada
 
-Ações regulatórias, consentimentos e recusas devem produzir evidências append-only com UUID, correlação ponta a ponta, UTC, retenção de cinco anos e SHA-256 do conteúdo preservado. Reiniciar a demonstração não apaga nem reescreve evidências. Retenção lógica no SQLite deve ser apresentada com seus limites de armazenamento e persistência, sem promessa de inviolabilidade física do Colab.
+Somente procedimentos com fundamento regulatório identificado produzem evidências de guarda obrigatória. Cada tipo de evidência deve identificar sua finalidade, conteúdo necessário, fundamento, prazo mínimo e marco de contagem; o prazo de cinco anos não se aplica automaticamente a chamadas HTTP, acessos ou navegação. As evidências preservam UUID, correlação, UTC, integridade SHA-256 e histórico append-only. Marcos posteriores exigidos pela norma, como a última consulta ao SCR, devem ser vinculados sem reescrever a prova original. Reiniciar ou atualizar a demonstração não apaga nem reescreve evidências. Retenção lógica no SQLite deve ser apresentada com seus limites de armazenamento e persistência, sem promessa de inviolabilidade física do Colab. Nenhuma eliminação automática decorre apenas do vencimento de uma data de referência.
 
 ## C-06 — Capacidade corporativa de dados
 
