@@ -33,10 +33,12 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     assert page.locator('#phone-date').inner_text()=='01/07/2027'
     assert page.locator('#flow-blocks .flow-block').count()==0
     enter(page, dismiss_offers=False)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
     assert '/api/v1/sessao/entrar' in page.locator('#flow-blocks').inner_text()
     assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
+    assert '/api/v1/clientes/1/preferencias-ofertas' in page.locator('#flow-blocks').inner_text()
     expect(page.locator('#offer-consent-modal')).to_be_visible()
+    expect(page.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
     page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
     assert page.get_by_role('button',name='Depositar',exact=True).count()==0
     assert page.get_by_role('button',name='Sacar',exact=True).count()==0
@@ -80,7 +82,7 @@ def test_ca83_multiple_accounts_and_local_android(page):
 
 def test_ca87_history_inspection_and_reset(page):
     enter(page)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
     page.locator('.tools summary').click();page.locator('#open-history').click()
     before=page.locator('#flow-blocks').inner_text()
     page.locator('[data-history]').last.click()
@@ -118,7 +120,7 @@ def test_ca89_01_switch_profiles_and_inspect_loans(page):
         expect(phone.locator('.identity')).to_contain_text(name)
         expect(phone.locator('.balance strong')).to_contain_text(balance)
         expect(page.locator('#flow-blocks .flow-block strong')).to_have_text(
-            ['Entrada', 'Entrada → Clientes', 'Entrada → Contas'])
+            ['Entrada', 'Entrada → Clientes', 'Entrada → Contas', 'Entrada → Preferências de Ofertas'])
         phone.get_by_role('button', name='Empréstimos', exact=True).click()
         phone.locator('[data-action="contracts"]').click()
         if status:
@@ -260,10 +262,15 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone = page.locator('#screen')
     expect(page.locator('#phone-date')).to_have_text('01/07/2027')
 
-    # 1. Primeiro acesso abre popup seletivo com 8 opções desmarcadas e sem "Marcar todas"
+    # 1. Primeiro acesso abre popup seletivo com título "Preferência de Ofertas", 8 opções desmarcadas e 4º bloco causal no Fluxo
     enter(page, dismiss_offers=False)
     modal = phone.locator('#offer-consent-modal')
     expect(modal).to_be_visible()
+    expect(modal.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    page.locator('#flow-blocks .flow-block').nth(3).click()
+    expect(page.locator('#response-json')).to_contain_text('2027-07-01')
+    expect(page.locator('#response-json')).to_contain_text('"pendente_configuracao_inicial": true')
     boxes = modal.locator('input[name="offer"]')
     expect(boxes).to_have_count(8)
     for i in range(8):

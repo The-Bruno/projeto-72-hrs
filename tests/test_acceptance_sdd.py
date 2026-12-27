@@ -62,13 +62,16 @@ def test_ca83_02_entry_uses_only_client_and_accounts(demo):
     r=demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':1},headers={'X-Interacao-ID':interaction})
     assert r.status_code==200 and r.json()['dados']['id_conta_selecionada']==1
     calls=demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
-    assert [c['endpoint'] for c in calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1','/api/v1/clientes/1/contas']
-    assert [c['servico_destino'] for c in calls]==['entrada','clientes','contas']
+    assert [c['endpoint'] for c in calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1','/api/v1/clientes/1/contas','/api/v1/clientes/1/preferencias-ofertas']
+    assert [c['servico_destino'] for c in calls]==['entrada','clientes','contas','preferencias']
     root=calls[0]['call_id'];assert all(c['parent_call_id']==root for c in calls[1:])
     assert all(c['status_http']==200 for c in calls)
     assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':99}).status_code==404
     with demo.database.transaction() as db:db.execute("UPDATE clientes SET status_cadastro='BLOQUEADO' WHERE id_cliente=1")
-    assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':1}).status_code==409
+    blocked_inter=str(uuid4())
+    assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':1},headers={'X-Interacao-ID':blocked_inter}).status_code==409
+    blocked_calls=demo.client.get(f'/api/v1/observabilidade/interacoes/{blocked_inter}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in blocked_calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1']
 
 def test_ca84_01_statement_and_seed_reconcile(demo):
     for account,client in [(1,1),(2,1),(3,2),(4,3)]:
@@ -398,6 +401,8 @@ def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo)
     prefs0 = demo.client.get('/api/v1/clientes/1/preferencias-ofertas', headers={'X-Cliente-ID': '1'})
     assert prefs0.status_code == 200
     d0 = prefs0.json()['dados']
+    assert d0['data_referencia'] == '2027-07-01'
+    assert d0['vigencia_resolucoes'] == {'bcb_602': '2027-03-31', 'bcb_603': '2027-07-01', 'em_vigor': True}
     assert d0['pendente_configuracao_inicial'] is True and d0['credito_no_pix_autorizado'] is False
     assert len(d0['itens']) == 8 and all(not i['autorizada'] and i['status_atual'] == 'NAO_CONFIGURADA' for i in d0['itens'])
 

@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado; em implementação local)
+## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 
-[RF-115…RF-117, RNF-51 e três cenários BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md). Proposta Spec-First aguardando aprovação explícita antes do código. Renomeia o título do popup para **Preferência de Ofertas**, encadeia `GET /api/v1/clientes/{id}/preferencias-ofertas` por HTTP real a partir de `/sessao/entrar` (exibindo `Entrada → Preferências de Ofertas` no Fluxo) e retorna `data_referencia: "2027-07-01"` e `vigencia_resolucoes` no JSON.
+[RF-115…RF-117, RNF-51 e três cenários BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md) · [Validação](../validation/chg43.md). Aprovado explicitamente antes do código. Renomeado o título do popup para **Preferência de Ofertas** com scroll fino/suave, encadeada `GET /api/v1/clientes/{id}/preferencias-ofertas` por HTTP real a partir de `/sessao/entrar` (exibindo `Entrada → Preferências de Ofertas` no Fluxo) e retornados `data_referencia: "2027-07-01"` e `vigencia_resolucoes` no JSON. 39 testes aprovados localmente.
 
 ## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 

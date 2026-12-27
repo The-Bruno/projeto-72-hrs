@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado; em implementação local)
+## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 
-[Plano e três BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md). Proposta Spec-First aguardando aprovação explícita antes do código: encadeamento HTTP loopback em `app/main.py` (`enter` → `/preferencias-ofertas`), campos `data_referencia`/`vigencia_resolucoes` em `app/operations.py`, título `Preferência de Ofertas` em `app/static/js/app.js` e barra de rolagem fina/suave (`5px`) em `.offer-notice > section` (`app/static/css/style.css`), sem alteração de banco ou contagem de rotas.
+[Plano e três BDD](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md) · [Validação](../validation/chg43.md). Implementado na branch `main`: encadeamento HTTP loopback em `app/main.py` (`enter` → `/preferencias-ofertas`), campos `data_referencia`/`vigencia_resolucoes` em `app/operations.py`, título `Preferência de Ofertas` em `app/static/js/app.js` e barra de rolagem fina/suave (`5px`) em `.offer-notice > section` (`app/static/css/style.css`), sem alteração de banco ou contagem de rotas. 39 testes aprovados localmente.
 
 ## CHG-42 — Consentimento seletivo de ofertas (Res. 602/603) e crédito condicional no Pix (aprovado e implementado localmente)
 

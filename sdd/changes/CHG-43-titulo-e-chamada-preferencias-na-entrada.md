@@ -1,6 +1,6 @@
 # CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal de preferências na entrada
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (39 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -39,5 +39,7 @@ Tornar explícita no **Fluxo em tempo real** e no **Raio-X da API** a justificat
 
 - [x] **T-336** — Especificar título **`Preferência de Ofertas`**, encadeamento HTTP `Entrada → Preferências de Ofertas` e `data_referencia`/`vigencia_resolucoes` em `CHG-43`, sincronizando documentos-base SDD.
 - [x] **T-337** — Obter aprovação explícita do usuário para `CHG-43`.
-- [ ] **T-338** — Atualizar `app/main.py`, `app/operations.py`, `app/static/js/app.js` e `app/static/css/style.css` (scroll fino/suave no popup).
-- [ ] **T-339** — Atualizar testes em `tests/test_acceptance_sdd.py` e `tests/test_browser.py`, rodar `pytest` completo, registrar `validation/chg43.md`, commitar localmente e reiniciar servidor.
+- [x] **T-338** — Atualizar `app/main.py`, `app/operations.py`, `app/static/js/app.js` e `app/static/css/style.css` (scroll fino/suave no popup).
+- [x] **T-339** — Atualizar testes em `tests/test_acceptance_sdd.py` e `tests/test_browser.py`, rodar `pytest` completo (39 aprovados), registrar `validation/chg43.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-43](../../validation/chg43.md).

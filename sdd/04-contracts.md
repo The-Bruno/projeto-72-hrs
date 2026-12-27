@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-43 — Encadeamento HTTP de `/sessao/entrar` para `/preferencias-ofertas` e vigência no JSON (aprovado; em implementação local)
+## CHG-43 — Encadeamento HTTP de `/sessao/entrar` para `/preferencias-ofertas` e vigência no JSON (aprovado e implementado localmente)
 
-[Escopo e critérios de aceite](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva **25 caminhos / 27 operações** OpenAPI 3.0.3 e 16 tabelas; `POST /api/v1/sessao/entrar` passa a chamar `GET /api/v1/clientes/{id}/preferencias-ofertas` via HTTP loopback real, que inclui `data_referencia: "2027-07-01"` e `vigencia_resolucoes`.
+[Escopo e critérios de aceite](changes/CHG-43-titulo-e-chamada-preferencias-na-entrada.md) · [Validação](../validation/chg43.md). Preservados **25 caminhos / 27 operações** OpenAPI 3.0.3 e 16 tabelas; `POST /api/v1/sessao/entrar` chama `GET /api/v1/clientes/{id}/preferencias-ofertas` via HTTP loopback real, retornando `data_referencia: "2027-07-01"` e `vigencia_resolucoes`.
 
 ## CHG-42 — Preferências de ofertas (Res. 602/603) e Pix com cartão condicional (aprovado e implementado localmente)
 
