@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-31 — Perfis demonstrativos aprovados
+
+[Dados de exemplo e critérios](changes/CHG-31-perfis-demonstrativos.md). Preservar as 17 rotas e seus formatos. As consultas existentes mostram os nomes dos três perfis, os saldos e as situações de contratos e parcelas. Para o poupador, `GET /api/v1/clientes/3/emprestimos` devolve 200 com `dados.itens: []`. Nenhuma consulta de crédito adicional na entrada.
+
 ## CHG-30 — Contratos propostos para a base simples
 
 **Contratos aprovados explicitamente pelo usuário antes do código.** [Escopo e BDD](changes/CHG-30-nucleo-bancario-simples.md). Inventário fechado: **14 operações de negócio + três técnicas**. Sem alias de compatibilidade para os endpoints legados que saem. Não criar CRUD de endereço/agência/tipo de conta nem rotas paralelas de contexto/efetivação. As definições anteriores deste documento ficam históricas para a fase simples após aprovação.

@@ -1,5 +1,15 @@
 # Backlog executável e rastreabilidade
 
+## CHG-31 — Perfis demonstrativos aprovados
+
+[Proposta, dados e cinco critérios de aceite](changes/CHG-31-perfis-demonstrativos.md) · RF-89, RF-90 e RNF-39.
+
+- [x] T-275 · Inspecionar dados, APIs e telas e preparar o incremento.
+- [x] T-276 · Obter aceite da proposta e do reset da sessão de demonstração.
+- [ ] T-277 · Implementar perfis, extratos, contratos, parcelas e apresentação.
+- [ ] T-278 · Validar os cenários e as regressões em ambiente de testes.
+- [ ] T-279 · Publicar e verificar no Colab e atualizar a documentação no Confluence.
+
 ## CHG-30 — Base simples entregue localmente
 
 [Escopo e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md), [DDL](changes/CHG-30-modelo.sql), [ajustes constitucionais propostos](changes/CHG-30-constituicao-proposta.md) e [REST](04-contracts.md#chg-30--contratos-propostos-para-a-base-simples). RF-82…88/RNF-35…38. “Faça” solicitou a preparação documental; o aceite do pacote detalhado antecede a exclusão/código. Os seis princípios aprovados foram aplicados; somente o banco local delimitado foi recriado. C-04/C-08/C-09/C-10 permanecem intactos. [Validação: 23 testes aprovados e print local](../validation/chg30.md). Entrega para teste do usuário; sem publicação remota.

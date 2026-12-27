@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-31 — Perfis demonstrativos aprovados
+
+[Plano e aceite](changes/CHG-31-perfis-demonstrativos.md). Alterar os dados iniciais e as telas de consulta, mantendo o modelo relacional. Conciliar lançamentos históricos e datas. Bancos existentes são preservados até o reset explícito. Executar testes localmente e demonstrar a versão publicada no Google Colab.
+
 ## CHG-30 — Reconstrução simples executada
 
 [Plano, limite destrutivo e BDD](changes/CHG-30-nucleo-bancario-simples.md) · [DDL completo](changes/CHG-30-modelo.sql). **Aprovado explicitamente pelo usuário antes do código.** Uma aplicação FastAPI/porta/SQLite, DTOs, operações diretas, persistência e transporte/trace enxutos; nenhum serviço por tabela ou dupla rota interna/pública para a mesma operação. Empréstimos/cartões existentes são consultas; novas concessões e estruturas regulatórias ficam fora desta fase.

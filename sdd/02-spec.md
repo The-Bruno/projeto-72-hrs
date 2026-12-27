@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-31 — Perfis demonstrativos aprovados
+
+[RF-89, RF-90, RNF-39 e cinco cenários BDD](changes/CHG-31-perfis-demonstrativos.md). Reutilizar Carlos com parcela vencida, Mariana com contrato quitado e Pedro com R$ 50.000,00 em poupança e sem empréstimos. A condição de cliente sem conta permanece coberta por testes isolados.
+
 ## CHG-30 — Escopo da base simples implementada
 
 [Requisitos RF-82…RF-88, RNF-35…RNF-38 e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md). **Aprovado explicitamente pelo usuário; implementação concluída e validada localmente: 23 testes aprovados.** Cliente torna-se o titular dos produtos; conta é opcional; cartão independe de conta; empréstimo tem destino opcional. Dez tabelas do novo modelo, entrada/seleção, saldo/extrato, depósito/saque e Pix com saldo entre contas fictícias. Cartão/limite e empréstimo/parcelas são somente consulta nesta rodada. Sem CRUD integral, contratação nova, motor, ofertas, consentimentos, Medallion ou fontes externas.
