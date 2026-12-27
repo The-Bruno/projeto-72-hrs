@@ -1,6 +1,8 @@
 # Estado atual — CHG-30
 
-[Núcleo bancário simples implementado localmente](chg30.md): dez tabelas, 17 rotas, 23 testes aprovados e servidor local reiniciado. Print em artifacts/chg30/tela-final.png. Dados exclusivamente fictícios; funções BCB ficam para incrementos futuros. Sem publicação remota desta nova base.
+[Validação local do núcleo bancário simples](chg30.md) · Dez tabelas, 17 rotas e 23 testes aprovados. Print em `artifacts/chg30/tela-final.png`. Dados exclusivamente fictícios. As funções BCB ficam para incrementos futuros.
+
+[Executar no Google Colab](../README.md#google-colab) · O notebook baixa a versão publicada em `main`. O relatório local registra o estado anterior à publicação. Para conferir a versão em execução, compare o commit da primeira célula com o da branch e verifique o modelo `BASICO_1` em `GET /api/v1/saude`.
 
 ---
 

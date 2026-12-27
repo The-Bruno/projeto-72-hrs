@@ -28,7 +28,9 @@ Sem regras BCB, ofertas, consentimentos, SCR/Open Finance, Sicoob, Data Lake, mo
 
 ## Google Colab
 
-[Abrir notebook](https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb). A versão desta entrega é local até uma publicação futura: o link do GitHub não incorpora automaticamente mudanças locais.
+[Abrir o simulador no Google Colab](https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb). Confira se a introdução mostra **BASICO_1**. Se uma versão anterior estiver aberta, reabra o link e reinicie a sessão antes de executar.
+
+Selecione **Ambiente de execução → Executar tudo** e abra o link da célula 4. Mantenha a sessão conectada enquanto usar o simulador. A primeira célula mostra o commit baixado da branch `main`. A execução padrão dispensa Drive e túnel público.
 
 São quatro células principais: preparar, configurar banco, iniciar/verificar servidor e abrir app. Use um runtime reiniciado ao trocar de versão. O banco Colab novo usa `/content/banestes-basico1/simulador.db`; Drive opcional usa `MyDrive/BanestesBasico1/`. Somente backups com o schema básico são restaurados. Bancos e backups legados não são apagados/importados automaticamente.
 
