@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-39 — Consumo sob demanda de `/emprestimos` (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Preserva integralmente as **19 operações** OpenAPI 3.0.3 e seus envelopes; o cliente web chama `GET /api/v1/clientes/{id_cliente}/emprestimos` sob demanda ao clicar em **Meus contratos**, em vez de pré-carregar ao abrir **Empréstimos**.
+
 ## CHG-38 — Consulta de modalidades de empréstimo por perfil (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Acrescentada `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` (**19 operações** no OpenAPI 3.0.3), que consulta `dados-profissionais` e `fgts` (→ `/external/caixa/v1/fgts/{id_cliente}`) via HTTP loopback e retorna `dados.itens` com as 7 modalidades e seus sinalizadores `elegivel`, `condicao_diferenciada` e `motivo_indisponibilidade`.

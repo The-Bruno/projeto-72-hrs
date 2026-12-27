@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
+
+[Plano e três BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Implementado na branch isolada: separação entre `actions.loans`/`screens.loans()` e `actions.contracts`/`screens.contracts()` em `app/static/js/app.js` e atualização das jornadas em `tests/test_browser.py`. 37 testes aprovados localmente.
+
 ## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
 
 [Plano e três BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Implementado na branch isolada: tabela `modalidades_emprestimo` (`IF NOT EXISTS` + seed idempotente das 7 modalidades), rota `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` encadeando HTTP loopback para `/dados-profissionais` e `/fgts` (→ Caixa), e lista estilo Menu em `screens.loans()`/`style.css` acima de **Meus contratos**. 37 testes aprovados localmente.

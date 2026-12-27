@@ -1,5 +1,16 @@
 # Backlog executável e rastreabilidade
 
+## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
+
+[Proposta, impacto e três critérios de aceite](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · RF-103 e RNF-47.
+
+- [x] T-316 · Analisar jornada Empréstimos/Contratos; criar `CHG-39` e sincronizar documentos-base SDD.
+- [x] T-317 · Obter aprovação explícita do usuário para `CHG-39`.
+- [x] T-318 · Separar `actions.loans`/`screens.loans()` de `actions.contracts`/`screens.contracts()` em `app/static/js/app.js`.
+- [x] T-319 · Atualizar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo (37 aprovados), registrar `validation/chg39.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 37 testes locais](../validation/chg39.md).
+
 ## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
 
 [Proposta, regras e três critérios de aceite](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · RF-101, RF-102 e RNF-46.

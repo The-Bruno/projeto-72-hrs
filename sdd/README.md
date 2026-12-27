@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
+
+[Requisitos, impacto e três BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Aprovado explicitamente antes do código. Removido o pré-carregamento automático de `GET /api/v1/clientes/{id_cliente}/emprestimos` ao clicar em **Empréstimos**; os contratos agora são consultados e exibidos no Fluxo em tempo real apenas ao clicar em **Meus contratos**. 37 testes aprovados localmente; sem alteração de backend, banco ou Constituição.
+
 ## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
 
 [Requisitos, regras e três BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Aprovado explicitamente antes do código. Catálogo `modalidades_emprestimo` (7 modalidades), rota `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` (`18` → `19` rotas, consultando vínculo e FGTS/Caixa por HTTP loopback) e lista estilo Menu na tela **Empréstimos** diferenciando habilitadas, condição diferenciada e desabilitadas (somente visualização, sem contratação ainda). 37 testes aprovados localmente.

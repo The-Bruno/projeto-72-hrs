@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-39 — Carregamento sob demanda de "Meus contratos" (aprovado e implementado localmente)
+
+[RF-103, RNF-47 e três cenários BDD](changes/CHG-39-carregar-meus-contratos-sob-demanda.md) · [Validação](../validation/chg39.md). Aprovado explicitamente antes do código. Clicar em **Empréstimos** consulta apenas `/modalidades-emprestimo` (e seus filhos HTTP reais); clicar em **Meus contratos** dispara `GET /api/v1/clientes/{id_cliente}/emprestimos` no Fluxo em tempo real e abre a tela com os contratos e parcelas. 37 testes aprovados localmente.
+
 ## CHG-38 — Listagem visual das modalidades de empréstimo (aprovado e implementado localmente)
 
 [RF-101, RF-102, RNF-46 e três cenários BDD](changes/CHG-38-listar-modalidades-emprestimo-por-perfil.md) · [Validação](../validation/chg38.md). Aprovado explicitamente antes do código. Ao abrir **Empréstimos**, exibe as 7 modalidades em linhas estilo Menu indicando habilitadas (incluindo condição diferenciada para `CLT_PUBLICO`) e desabilitadas (com motivo) conforme `dados_profissionais` e `fgts`/Caixa, somente para visualização e preservando **Meus contratos**. 37 testes aprovados localmente.
