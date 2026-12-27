@@ -24,7 +24,7 @@ def safe_body(body):
     result={}
     for key,value in body.items():
         if key not in allowed:result['campos_extras_omitidos']=True
-        elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
+        elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
         elif key=='valor':result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
         elif key.startswith('id_'):result[key]=value if type(value) is int and 0<value<=2147483647 else '[ID_INVALIDO]'
         else:result[key]=value if type(value) is bool else '[CONFIRMACAO_INVALIDA]'

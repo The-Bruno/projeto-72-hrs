@@ -88,7 +88,7 @@ class Database:
                        (account, client, kind, f'90000{account}-0', opening, opened))
             self.ledger(db, account, 'DEPOSITO', 'CREDITO', opening, opening, occurred=opened)
 
-        for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid')]:
+        for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid'),(3,4,'pedro.demo@example.invalid')]:
             db.execute("INSERT INTO chaves_pix VALUES(?,?,'EMAIL',?,1,?)",(i,account,email,stamp()))
         db.executemany("INSERT INTO cartoes_credito VALUES(?,?,?,'VISA',?,?,'ATIVO',?)",[(1,1,'1001',300000,300000,stamp()),(2,3,'3003',500000,500000,stamp())])
 
