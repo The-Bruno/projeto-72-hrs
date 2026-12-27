@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
+
+[RF-93, RNF-41 e quatro cenários BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Aprovado explicitamente antes do código. Refina `RF-85` para impedir Pix para o próprio titular: tela Pix oculta chaves do cliente logado no seletor de destinatário (mantendo **Minhas chaves Pix** intacta), e a API recusa com `HTTP 422` (`MESMO_TITULAR`) consultas e transferências cujo destino pertença ao mesmo `id_cliente`, mesmo entre contas diferentes do titular. 31 testes aprovados localmente.
+
 ## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
 
 [RF-91, RF-92, RNF-40 e cinco cenários BDD](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Aprovado explicitamente antes do código. Retiradas as ações de **Depositar** e **Sacar** do app (Home com 4 atalhos, Menu e sem tela/handlers de movimentação) e removidos os endpoints `POST /api/v1/contas/{id_conta}/depositos` e `POST /api/v1/contas/{id_conta}/saques`, o DTO `Movement` e `Operations.movement`. Substitui somente o trecho de `RF-84` referente a depósito/saque na API e na UI, preservando saldo/extrato, Pix com saldo, atomicidade/concorrência e o modelo de 10 tabelas `BASICO_1`. 29 testes aprovados localmente.

@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
+
+[Requisitos, impacto e quatro BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Aprovado explicitamente pelo usuário antes do código. Chaves Pix do cliente logado removidas do seletor da tela Pix e bloqueio `HTTP 422` (`MESMO_TITULAR`) aplicado em `POST /api/v1/pix/consultas` e `POST /api/v1/pix/transferencias` (inclusive entre contas distintas do próprio titular). 31 testes aprovados localmente; sem alteração de schema, Constituição ou contagem de 15 rotas.
+
 ## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
 
 [Requisitos, impacto e cinco BDD](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Aprovado explicitamente pelo usuário antes do código, incluindo ajuste pontual em `C-03`. Removidos **Depositar** e **Sacar** da interface (Home, Menu, tela e handlers JS/HTML/CSS) e do backend FastAPI (`POST /api/v1/contas/{id_conta}/depositos`, `POST /api/v1/contas/{id_conta}/saques`, `Movement` e `Operations.movement`), reduzindo o inventário para 15 rotas e preservando as 10 tabelas `BASICO_1`. 29 testes aprovados localmente na branch `feat/chg32-remover-saque-deposito`, sem publicação remota.

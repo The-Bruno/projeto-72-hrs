@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
+
+[Plano e quatro BDD](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · [Validação](../validation/chg33.md). Implementado na branch isolada: `Operations.lookup` recebe `client` e valida `id_cliente` distinto em `lookup` e na transação de `transfer` (`422 MESMO_TITULAR`); `app/static/js/app.js` filtra o `<select>` da tela Pix para excluir chaves do `state.client` atual. Preservados 10 tabelas, 15 rotas, Constituição e Fluxo HTTP causal; 31 testes aprovados localmente.
+
 ## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
 
 [Plano e cinco BDD](changes/CHG-32-remover-saque-e-deposito.md) · [Validação](../validation/chg32.md). Executado na branch isolada `feat/chg32-remover-saque-deposito` (preservando `main` em `11676ef` para reversão imediata): removidos do backend os handlers `deposit`/`withdrawal` (`app/main.py`), o modelo `Movement` (`app/models.py`) e o método `Operations.movement` (`app/operations.py`), e do frontend os atalhos/menu/tela/handlers de depósito e saque (`app/static/js/app.js`), confirmando limpeza em `index.html` e `style.css`. Mantidos DDL `BASICO_1` (10 tabelas) e compatibilidade com bancos existentes. Atualizados testes, `README.md`, notebook Colab via `tools/build_notebook.py` e ajuste pontual em `C-03`. 29 testes aprovados localmente.

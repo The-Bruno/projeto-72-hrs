@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-33 — Bloqueio de Pix para o mesmo titular (aprovado e implementado localmente)
+
+[Proposta, impacto e quatro critérios de aceite](changes/CHG-33-bloquear-pix-para-mesmo-titular.md) · RF-93 e RNF-41.
+
+- [x] T-286 · Inspecionar fluxo Pix (backend, frontend e testes); criar `CHG-33` e sincronizar documentos-base SDD.
+- [x] T-287 · Obter aprovação explícita do usuário para `CHG-33`.
+- [x] T-288 · Implementar bloqueio `MESMO_TITULAR` em `app/main.py` e `app/operations.py` (`lookup` e `transfer`).
+- [x] T-289 · Filtrar seletor da tela Pix em `app/static/js/app.js` para ocultar chaves do cliente logado.
+- [x] T-290 · Adicionar testes BDD, rodar `pytest` completo (31 aprovados), registrar `validation/chg33.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 31 testes locais](../validation/chg33.md).
+
 ## CHG-32 — Remoção de depósito e saque (aprovado e implementado localmente)
 
 [Proposta, impacto e cinco critérios de aceite](changes/CHG-32-remover-saque-e-deposito.md) · RF-91, RF-92 e RNF-40.
