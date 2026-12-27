@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado; em implementação local)
+## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 
-[Requisitos e três BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md). Proposta Spec-First aguardando aprovação explícita antes do código. Liga o banner **Painel de Dívidas** (Home e Menu) à capacidade do `CHG-45` em formato *self-service*: resumo Gold com alertas de 40%, botões sob demanda para conectar Open Finance e SCR (modal auditável), **Detalhamento com filtros** (instituição e modalidade) e **Gráficos de evolução** sob demanda (Chart.js inline). Sem mudanças de banco ou API.
+[Requisitos e três BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · [Validação](../validation/chg46.md). Aprovado explicitamente antes do código. Ligado o banner **Painel de Dívidas** (Home e Menu) à capacidade do `CHG-45` em formato *self-service*: resumo Gold com alertas de 40%, botões sob demanda para conectar Open Finance e SCR (modal auditável), **Detalhamento com filtros** (instituição e modalidade) e **Gráficos de evolução** sob demanda (Chart.js inline). 41 testes aprovados localmente.
 
 ## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 

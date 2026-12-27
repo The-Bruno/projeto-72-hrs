@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado; em implementação local)
+## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 
-[RF-126…RF-129, RNF-54 e três cenários BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md). Proposta Spec-First aguardando aprovação explícita antes do código. Entrega no smartphone o **Painel de Dívidas** completo em modo *self-service* (resumo Gold, alertas 40%, conexão sob demanda a Open Finance/SCR via modal auditável, detalhamento individual com filtros por instituição/modalidade e 2 gráficos Chart.js sob demanda).
+[RF-126…RF-129, RNF-54 e três cenários BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · [Validação](../validation/chg46.md). Aprovado explicitamente antes do código. Entregue no smartphone o **Painel de Dívidas** completo em modo *self-service* (resumo Gold, alertas 40%, conexão sob demanda a Open Finance/SCR via modal auditável, detalhamento individual com filtros por instituição/modalidade e 2 gráficos Chart.js sob demanda). 41 testes aprovados localmente.
 
 ## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 

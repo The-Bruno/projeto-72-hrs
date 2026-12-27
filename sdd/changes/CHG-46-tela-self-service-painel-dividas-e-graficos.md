@@ -1,6 +1,6 @@
 # CHG-46 — Tela self-service do Painel de Dívidas (Res. BCB nº 601), consentimento Open Finance/SCR e gráficos Chart.js
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (41 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -46,5 +46,7 @@ Conectar o banner **`Painel de Dívidas`** da Home (e o acesso via **Menu**) à 
 
 - [x] **T-350** — Especificar tela *self-service* do Painel de Dívidas, conexão Open Finance/SCR, detalhamento com filtros e gráficos Chart.js em `CHG-46`, sincronizando documentos-base SDD.
 - [x] **T-351** — Obter aprovação explícita do usuário para `CHG-46`.
-- [ ] **T-352** — Implementar telas `debtPanel`, `debtDetails`, `debtCharts` (Chart.js), consentimento contextual de `OPEN_FINANCE`/`SCR` e estilos em `app/static/js/app.js` e `app/static/css/style.css`.
-- [ ] **T-353** — Atualizar e adicionar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo, registrar `validation/chg46.md`, commitar localmente e reiniciar servidor.
+- [x] **T-352** — Implementar telas `debtPanel`, `debtDetails`, `debtCharts` (Chart.js), consentimento contextual de `OPEN_FINANCE`/`SCR` e estilos em `app/static/js/app.js` e `app/static/css/style.css`.
+- [x] **T-353** — Atualizar e adicionar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo (41 aprovados), registrar `validation/chg46.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-46](../../validation/chg46.md).

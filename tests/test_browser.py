@@ -56,7 +56,7 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
     page.locator('#home-menu').click()
-    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Preferências de Ofertas','Autorizações externas','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
+    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Preferências de Ofertas','Painel de Dívidas','Autorizações externas','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
     page.locator('.menu-row[data-action="pix"]').click()
     page.get_by_role('button',name='Conferir destinatário',exact=True).click()
     page.get_by_role('button',name='Sim, confirmar Pix',exact=True).click()
@@ -337,3 +337,53 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone.get_by_role('button', name='Pix', exact=True).click()
     phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
     expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)
+
+
+def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page):
+    phone = page.locator('#screen')
+    enter(page)
+
+    # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 bloco (CORE_BANESTES)
+    phone.locator('.debt-banner').click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Painel de Dívidas')
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    expect(phone.locator('[data-connect-source="OPEN_FINANCE"]')).to_be_visible()
+    expect(phone.locator('[data-connect-source="SCR"]')).to_be_visible()
+
+    # 2. Conectar Open Finance sob demanda -> card externo Open Finance · Bacen
+    phone.locator('[data-connect-source="OPEN_FINANCE"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
+    expect(phone.locator('#consent-modal')).to_have_count(0)
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Open Finance · Bacen')
+
+    # 3. Conectar SCR sob demanda -> 2 cards externos + 50,00% + alerta 40% + 1 duplicata removida
+    phone.locator('[data-connect-source="SCR"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text([
+        '↗ EXTERNO · Open Finance · Bacen',
+        '↗ EXTERNO · SCR · Bacen',
+    ])
+    expect(phone.locator('.phone-body')).to_contain_text('50,00%')
+    expect(phone.locator('.phone-body')).to_contain_text('1 duplicata removida')
+    expect(phone.locator('.phone-body')).to_contain_text('Res. BCB 601, Art. 7º, IV')
+
+    # 4. Detalhamento e filtros por Instituição e Modalidade
+    phone.locator('[data-action="debt-details"]').click()
+    expect(phone.locator('.contract-item')).to_have_count(5)
+    expect(phone.locator('.phone-body')).to_contain_text('Cheque especial')
+    expect(phone.locator('.phone-body')).to_contain_text('Deduplicado')
+    phone.locator('select[name="debt_filter_inst"]').select_option('SICOOB')
+    expect(phone.locator('.contract-item')).to_have_count(3)
+    phone.locator('select[name="debt_filter_mod"]').select_option('CHEQUE_ESPECIAL')
+    expect(phone.locator('.contract-item')).to_have_count(1)
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+
+    # 5. Gráficos de evolução sob demanda (1 bloco + 2 canvas Chart.js ativos)
+    phone.locator('[data-action="debt-charts"]').click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    assert '/evolucao' in page.locator('#flow-blocks').inner_text()
+    expect(phone.locator('#debt-total-chart')).to_be_visible()
+    expect(phone.locator('#debt-pct-chart')).to_be_visible()
+    assert page.evaluate('debtChartsInstances.length') == 2

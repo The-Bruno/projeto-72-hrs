@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado; em implementação local)
+## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 
-[Plano e três BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md). Proposta Spec-First aguardando aprovação explícita antes do código: telas `debtPanel`, `debtDetails` (filtros locais) e `debtCharts` (Chart.js inline sob demanda) em `app/static/js/app.js` e `app/static/css/style.css`, reaproveitando `#consent-modal` para `OPEN_FINANCE`/`SCR`, sem alterar backend, banco ou contratos.
+[Plano e três BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · [Validação](../validation/chg46.md). Implementado na branch `main`: telas `debtPanel`, `debtDetails` (filtros locais) e `debtCharts` (Chart.js inline sob demanda) em `app/static/js/app.js` e `app/static/css/style.css`, reaproveitando `#consent-modal` para `OPEN_FINANCE`/`SCR`, sem alterar backend, banco ou contratos. 41 testes aprovados localmente.
 
 ## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado e implementado localmente)
 
