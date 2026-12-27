@@ -1,4 +1,8 @@
-# Estado atual — CHG-30
+# Estado atual — CHG-31
+
+[Perfis demonstrativos no Google Colab](chg31.md) · 29 testes locais aprovados e três perfis conferidos no Colab. Permanecem as dez tabelas e as 17 operações REST do modelo BASICO_1.
+
+## Histórico — CHG-30
 
 [Validação local do núcleo bancário simples](chg30.md) · Dez tabelas, 17 rotas e 23 testes aprovados. Print em `artifacts/chg30/tela-final.png`. Dados exclusivamente fictícios. As funções BCB ficam para incrementos futuros.
 

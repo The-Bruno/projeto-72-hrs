@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-31 — Perfis demonstrativos publicados no Google Colab
+
+[Requisitos e critérios de aceite](changes/CHG-31-perfis-demonstrativos.md) · [Validação dos perfis](../validation/chg31.md). A demonstração usa a estrutura do CHG-30 com Carlos Devedor, Mariana Boa Pagadora e Pedro Poupador. Os dados iniciais foram atualizados sem mudar as tabelas ou rotas. As seções seguintes registram o histórico.
+
 ## CHG-30 — Base simples aprovada e entregue localmente
 
 [Escopo e 13 BDD](changes/CHG-30-nucleo-bancario-simples.md) · [DDL de dez tabelas](changes/CHG-30-modelo.sql) · [ajustes constitucionais propostos](changes/CHG-30-constituicao-proposta.md). O usuário pediu substituir banco/endpoints pelo novo modelo e evoluir uma função por vez. Este pacote implementa a primeira entrega: entrada/contas, saldo/extrato, depósito/saque/Pix com saldo e consulta de cartões/empréstimos existentes. Novas contratações e funções BCB ficam para próximos incrementos.

@@ -38,6 +38,8 @@ Criar os cenários na inicialização de banco novo e em **Resetar Demo**. Prese
 
 - [x] T-275 · Inspecionar a base e sincronizar a proposta SDD.
 - [x] T-276 · Obter aprovação explícita do incremento e do reset da sessão de demonstração.
-- [ ] T-277 · Preparar dados, extratos, estados dos contratos e telas de consulta.
-- [ ] T-278 · Executar os cinco cenários e as regressões de API, navegador, cliente sem conta e notebook.
-- [ ] T-279 · Publicar em main, validar os três perfis no Colab e sincronizar as páginas afetadas do Confluence com as evidências.
+- [x] T-277 · Preparar dados, extratos, estados dos contratos e telas de consulta.
+- [x] T-278 · Executar os cinco cenários e as regressões de API, navegador, cliente sem conta e notebook.
+- [x] T-279 · Publicar em main, validar os três perfis no Colab e sincronizar as páginas afetadas do Confluence com as evidências.
+
+[Relatório de validação do CHG-31](../../validation/chg31.md).

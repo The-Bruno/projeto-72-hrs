@@ -6,9 +6,11 @@
 
 - [x] T-275 · Inspecionar dados, APIs e telas e preparar o incremento.
 - [x] T-276 · Obter aceite da proposta e do reset da sessão de demonstração.
-- [ ] T-277 · Implementar perfis, extratos, contratos, parcelas e apresentação.
-- [ ] T-278 · Validar os cenários e as regressões em ambiente de testes.
-- [ ] T-279 · Publicar e verificar no Colab e atualizar a documentação no Confluence.
+- [x] T-277 · Implementar perfis, extratos, contratos, parcelas e apresentação.
+- [x] T-278 · Validar os cenários e as regressões em ambiente de testes.
+- [x] T-279 · Publicar e verificar no Colab e atualizar a documentação no Confluence.
+
+[Resultados dos 29 testes e da demonstração no Colab](../validation/chg31.md).
 
 ## CHG-30 — Base simples entregue localmente
 
