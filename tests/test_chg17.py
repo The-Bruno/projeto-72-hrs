@@ -180,7 +180,8 @@ class UpdatedHttp(unittest.TestCase):
         codes=[''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code']
         for code in codes:ast.parse(code)
         self.assertIn('sys.version_info < (3, 11)',codes[0])
-        self.assertIn("'pip', 'check'",codes[0])
+        self.assertIn("'tools/check_colab_dependencies.py'",codes[0])
+        self.assertIn("'pip', 'check'",(ROOT/'tools/check_colab_dependencies.py').read_text(encoding='utf-8'))
         with self.app.state.store.connect() as db:
             ddl=[dict(row) for row in db.execute('SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name')]
         self.assertEqual(ddl,__import__('tests.evolution',fromlist=['expected_ddl']).expected_ddl())
