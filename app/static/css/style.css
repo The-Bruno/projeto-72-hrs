@@ -192,3 +192,7 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .offer-notice header button{flex:none;width:44px;height:44px;color:var(--blue);font-size:25px;padding:0}
 .offer-notice p{margin:12px 0 18px}
 .offer-notice .primary,.offer-notice .secondary{margin-top:10px}
+.contract-item .loan-status{display:inline-block;margin-left:4px;padding:3px 7px;border-radius:12px;font-size:10px;font-weight:700;color:#435574;background:#edf2fa}
+.loan-status:is([data-status="INADIMPLENTE"],[data-status="ATRASADA"]){color:#9b2c24;background:#ffebe8}
+.loan-status:is([data-status="QUITADO"],[data-status="PAGA"]){color:#066544;background:#ddfaed}
+.contract-item:has(.loan-status) small{font-size:11px;line-height:1.4;color:#52637d}

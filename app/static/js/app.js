@@ -1,11 +1,21 @@
  'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],assets=window.DEMO_ASSETS;
-const state={session:crypto.randomUUID(),client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Demo'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null};
+const state={session:crypto.randomUUID(),client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n??0);
 const uuid=()=>crypto.randomUUID();
 const account=()=>state.accounts.find(a=>a.id_conta===state.account);
-const initials=()=>state.person.nome_completo.split(' ').slice(0,2).map(n=>n[0]).join('');
+const initials=(person=state.person)=>person.nome_completo.split(' ').slice(0,2).map(n=>n[0]).join('');
+const bankDate=iso=>esc(iso.slice(0,10).split('-').reverse().join('/'));
+function loanBadge(status){
+ const labels={INADIMPLENTE:'Em atraso',QUITADO:'Quitado',APROVADO:'Aprovado',SOLICITADO:'Solicitado',ATRASADA:'Atrasada',PAGA:'Paga',PENDENTE:'Pendente'};
+ return `<span class="loan-status" data-status="${esc(status)}">${esc(labels[status]||status)}</span>`;
+}
+function selectClient(person){
+ Object.assign(state,{client:person.id_cliente,person,account:null,accounts:[],stack:[],
+   loans:[],parcels:[],cards:[],keys:[],statement:null,query:null,result:null,hiddenBalance:false});
+ go('login',false);
+}
 const button=(action,text,css='primary',extra='')=>`<button class="${css}" data-action="${action}" ${extra}>${text}</button>`;
 const heading=title=>`<header class="phone-heading">${button('back','‹','','aria-label="Voltar"')}<h2>${esc(title)}</h2></header>`;
 const page=(title,html)=>heading(title)+`<div class="phone-body">${html}</div>`;
@@ -458,7 +468,7 @@ function render(){
 const screens={
  login(){return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"></div><div class="login-card"><div class="avatar">${esc(initials())}</div><div class="login-details"><strong>Olá, ${esc(state.person.nome_completo)}</strong><small>Cliente demonstrativo<br>Dados 100% fictícios</small></div><div class="login-actions">${button('enter','Entrar','')}${button('clients','Trocar','')}</div></div><div class="login-footer">${button('clients','⇄ Alterar cliente','')}</div></section>`;},
  desktop(){const now=new Date();return `<section class="desktop-screen" style="background-image:url('${assets.desktop}')"><div class="desktop-clock">${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div><div class="desktop-date">${esc(now.toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}</div><div class="desktop-apps"><button data-action="banestes"><img src="${assets.banestes}" alt="">Banestes</button></div></section>`;},
- clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${p.nome_completo.split(' ').map(n=>n[0]).join('')}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
+ clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${esc(initials(p))}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
  accounts(){return page('Minhas contas',state.accounts.length?state.accounts.map(a=>`<button class="account-option" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.'));},
  home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['deposit','↓','Depositar'],['withdraw','↑','Sacar'],['cards','▯','Cartões'],['loans','▥','Empréstimos']];return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="Ocultar ou exibir saldo">◉</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix','deposit','withdraw'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>${a?`<button class="debt-banner" data-action="statement"><small>SEU DIA A DIA</small><strong>Seu saldo, com clareza.</strong><span>Consulte as entradas e saídas da sua conta.</span><b aria-hidden="true">↗</b></button>`:callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.')}${button('accounts','Minhas contas','secondary')}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
  menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['deposit','Depósito'],['withdraw','Saque'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
@@ -467,8 +477,25 @@ const screens={
  pix(){return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key"><option value="mariana.demo@example.invalid">mariana.demo@example.invalid</option><option value="carlos.demo@example.invalid">carlos.demo@example.invalid</option></select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('keys','Minhas chaves Pix','secondary')}`);},
  recipient(){return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div>${hint('Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);},
  cards(){return page('Cartões e limites',state.cards.length?state.cards.map(c=>`<article class="contract-item"><strong>${esc(c.bandeira)} · final ${esc(c.ultimos_digitos)}</strong><small>Limite total: ${money(c.limite_total)}</small><p>Disponível: <strong>${money(c.limite_disponivel)}</strong></p><small>${esc(c.status_cartao)}</small></article>`).join(''):'<p>Nenhum cartão cadastrado.</p>');},
- loans(){return page('Empréstimos',state.loans.length?state.loans.map(l=>`<article class="contract-item"><strong>Empréstimo ${l.id_emprestimo}</strong><small>Valor liberado ${money(l.valor_liberado)}</small><small>${l.quantidade_parcelas} parcelas de ${money(l.valor_parcela)}</small><small>${l.id_conta_destino===null?'Sem conta de destino':'Conta de destino '+l.id_conta_destino}</small><button data-loan="${l.id_emprestimo}">Visualizar parcelas ›</button></article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>');},
- installments(){return page('Parcelas do empréstimo',state.parcels.map(p=>`<article class="contract-item"><strong>Parcela ${p.numero_parcela} · ${money(p.valor_total)}</strong><small>Vencimento ${esc(p.data_vencimento)} · ${esc(p.status_parcela)}</small><small>Principal ${money(p.valor_principal)} · Juros ${money(p.valor_juros)}</small></article>`).join(''));},
+ loans(){
+   return page('Empréstimos',state.loans.length?state.loans.map(l=>`
+     <article class="contract-item">
+       <strong>Empréstimo ${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong>
+       <small>Valor liberado ${money(l.valor_liberado)}</small>
+       <small>${l.quantidade_parcelas} parcelas de ${money(l.valor_parcela)}</small>
+       <small>${l.id_conta_destino===null?'Sem conta de destino':'Conta de destino '+l.id_conta_destino}</small>
+       <button data-loan="${l.id_emprestimo}">Visualizar parcelas ›</button>
+     </article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>');
+ },
+ installments(){
+   return page('Parcelas do empréstimo',state.parcels.map(p=>`
+     <article class="contract-item">
+       <strong>Parcela ${p.numero_parcela} · ${money(p.valor_total)} ${loanBadge(p.status_parcela)}</strong>
+       <small>Vencimento em ${bankDate(p.data_vencimento)}</small>
+       ${p.pago_em?`<small>Pago em ${bankDate(p.pago_em)} · ${money(p.valor_pago)}</small>`:''}
+       <small>Principal ${money(p.valor_principal)} · Juros ${money(p.valor_juros)}</small>
+     </article>`).join(''));
+ },
  keys(){return page('Minhas chaves Pix',state.keys.length?state.keys.map(k=>`<article class="contract-item"><strong>${esc(k.tipo_chave)}</strong><p>${esc(k.valor_chave)}</p><small>${k.ativa?'Ativa':'Inativa'}</small></article>`).join(''):'<p>Nenhuma chave cadastrada nesta conta.</p>');},
  success(){return page('Operação concluída',`<div class="result-icon">✓</div><h3>${esc(state.successTitle)}</h3>${callout(state.successText,'success')}${button('statement','Ver extrato','secondary')}${button('home','Voltar ao início')}`);}
 };
@@ -491,13 +518,22 @@ function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text)
 document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
- else if(target.dataset.client){state.client=Number(target.dataset.client);state.person=state.clients.find(p=>p.id_cliente===state.client);state.account=null;state.accounts=[];state.stack=[];go('login',false);}
+ else if(target.dataset.client)selectClient(state.clients.find(p=>p.id_cliente===Number(target.dataset.client)));
  else if(target.dataset.account){const r=await api(`api/v1/contas/${target.dataset.account}`);if(r.ok){state.account=r.data.id_conta;Object.assign(state.accounts.find(a=>a.id_conta===state.account),r.data);go('home');}}
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
  else if(target.dataset.history!==undefined)selectHistory(Number(target.dataset.history));
  else if(target.dataset.expandJson)openJSON(target.dataset.expandJson,target);
  else if(target.dataset.tool==='reset'){$('.tools').removeAttribute('open');$('#dialog-title').textContent='Resetar Demo';$('#dialog-content').innerHTML='<p>Restaurar os dados fictícios iniciais? O extrato atual será substituído.</p><button class="primary" data-reset>Confirmar reinício</button>';$('#tool-dialog').showModal();}
- else if(target.hasAttribute('data-reset')){const r=await api('api/v1/demo/reset','POST',{confirmar:true},null,true);if(r.ok){state.session=uuid();cancelFlowPolling();clearSessionHistory();clearXray();clearFlow();state.client=1;state.account=null;state.accounts=[];state.person=state.clients[0];state.stack=[];$('#tool-dialog').close();go('login',false);}}
+ else if(target.hasAttribute('data-reset')){
+   state.busy=true;
+   try{
+     const r=await api('api/v1/demo/reset','POST',{confirmar:true},null,true);
+     if(!r.ok)return;
+     state.session=uuid();cancelFlowPolling();clearSessionHistory();clearXray();clearFlow();
+     $('#tool-dialog').close();
+     await loadClients();
+   }finally{state.busy=false;}
+ }
  }catch(error){console.error(error);toast(error.message,true);}});
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
  if(form.dataset.form==='movement'){const r=await api(`api/v1/contas/${state.account}/${state.movement==='deposit'?'depositos':'saques'}`,'POST',{valor:amount(form.elements.amount)});if(r.ok){updateBalance(r.data.saldo_atual);state.successTitle=state.movement==='deposit'?'Depósito confirmado':'Saque confirmado';state.successText='Novo saldo: '+money(r.data.saldo_atual);go('success');}}
@@ -513,5 +549,11 @@ $('#flow-blocks').addEventListener('scroll',queueFlowConnections);
 window.addEventListener('resize',()=>{queueFlowConnections();queueJSONLayout();});
 const jsonResize=new ResizeObserver(queueJSONLayout);jsonResize.observe($('#json-panels'));document.fonts.ready.then(queueJSONLayout);
 setInterval(()=>{$('#phone-time').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});},1000);
-async function boot(){render();const r=await api('api/v1/clientes','GET',null,null,true);if(r.ok){state.clients=r.data.itens;state.person=state.clients[0];render();localFlow('Abertura do app');}}
-boot();
+async function loadClients(){
+ const r=await api('api/v1/clientes','GET',null,null,true);
+ if(!r.ok||!r.data.itens.length)throw new Error('Reabra a página para carregar os perfis.');
+ state.clients=r.data.itens;
+ selectClient(state.clients[0]);
+}
+render();
+loadClients().then(()=>localFlow('Abertura do app')).catch(error=>toast(error.message,true));
