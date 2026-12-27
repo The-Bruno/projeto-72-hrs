@@ -14,7 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==21
+    assert len(schema['paths'])==24
+    assert sum(len(methods) for methods in schema['paths'].values())==25
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -223,6 +224,9 @@ def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
         assert prof.status_code == 200
         assert prof.json()['dados']['tipo_vinculo'] == vinculo
         assert prof.json()['dados']['salario_mensal'] == salario
+        # Sem autorização prévia, /fgts retorna 403
+        assert demo.client.get(f'/api/v1/clientes/{cid}/fgts', headers=hdr).status_code == 403
+        assert demo.client.post(f'/api/v1/clientes/{cid}/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers=hdr).status_code == 201
         fgts = demo.client.get(f'/api/v1/clientes/{cid}/fgts', headers=hdr)
         assert fgts.status_code == 200
         assert fgts.json()['dados']['possui_fgts'] is has_fgts
@@ -233,7 +237,7 @@ def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
             assert fgts.json()['dados']['fgts'] is None
         detail = demo.client.get(f'/api/v1/clientes/{cid}', headers=hdr).json()['dados']
         assert detail['dados_profissionais']['tipo_vinculo'] == vinculo
-        assert (detail['saldo_fgts'] is not None) is has_fgts
+        assert 'saldo_fgts' not in detail and 'restituicao_ir' not in detail
     # Isolamento por titular
     assert demo.client.get('/api/v1/clientes/2/dados-profissionais', headers={'X-Cliente-ID': '1'}).status_code == 403
     assert demo.client.get('/api/v1/clientes/2/fgts', headers={'X-Cliente-ID': '1'}).status_code == 403
@@ -245,10 +249,11 @@ def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
             db.execute("UPDATE dados_profissionais SET salario_mensal=0 WHERE id_cliente=1")
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE saldos_fgts SET saldo_disponivel=saldo_total+1 WHERE id_cliente=1")
-    # CA98-02: compatibilidade com banco legado de 10 tabelas (cria as 2 novas sem apagar dados)
+    # CA98-02: compatibilidade com banco legado de 10 tabelas (cria as novas sem apagar dados)
     old_db = tmp_path / 'ten_tables.db'
     Database(old_db)
     with sqlite3.connect(old_db) as db:
+        db.execute('DROP TABLE autorizacoes_servicos_externos')
         db.execute('DROP TABLE saldos_fgts')
         db.execute('DROP TABLE dados_profissionais')
         db.execute("UPDATE clientes SET nome_completo='Carlos Preservado' WHERE id_cliente=1")
@@ -260,7 +265,14 @@ def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
 
 def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
     from app.http import origin_info
-    # CA99-01: encadeamento HTTP real interno -> externo Caixa (FGTS)
+    # Sem autorização prévia: 403 sem disparar Caixa
+    inter_blocked = str(uuid4())
+    blocked = demo.client.get('/api/v1/clientes/1/fgts', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_blocked})
+    assert blocked.status_code == 403 and blocked.json()['erro']['codigo'] == 'AUTORIZACAO_EXTERNA_NECESSARIA'
+    calls_blocked = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_blocked}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls_blocked] == ['/api/v1/clientes/1/fgts']
+    # Após autorizar: encadeamento HTTP real interno -> externo Caixa (FGTS)
+    assert demo.client.post('/api/v1/clientes/1/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers={'X-Cliente-ID': '1'}).status_code == 201
     interaction = str(uuid4())
     r = demo.client.get('/api/v1/clientes/1/fgts', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': interaction})
     assert r.status_code == 200
@@ -271,99 +283,99 @@ def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
     parent, child = calls
     assert child['parent_call_id'] == parent['call_id']
     assert child['origem_api'] == 'EXTERNA_CAIXA' and child['entidade_externa'] == 'Caixa'
-    assert child['response']['meta']['origem_api'] == 'EXTERNA_CAIXA'
-    assert child['response']['meta']['entidade_externa'] == 'Caixa'
-    # CA99-02: Pedro sem FGTS e isolamento de titular no endpoint externo
+    # CA99-02: Pedro sem FGTS (após autorizar) e isolamento de titular no endpoint externo
+    assert demo.client.post('/api/v1/clientes/3/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers={'X-Cliente-ID': '3'}).status_code == 201
     r_pedro = demo.client.get('/api/v1/clientes/3/fgts', headers={'X-Cliente-ID': '3'})
     assert r_pedro.status_code == 200 and r_pedro.json()['dados'] == {'possui_fgts': False, 'fgts': None}
     assert demo.client.get('/external/caixa/v1/fgts/2', headers={'X-Cliente-ID': '1'}).status_code == 403
     # CA100-03: classificador reutilizavel para futuras APIs externas (Bacen Open Finance / SCR)
     assert origin_info('/api/v1/clientes/1') == ('INTERNA', None)
     assert origin_info('/external/caixa/v1/fgts/1') == ('EXTERNA_CAIXA', 'Caixa')
+    assert origin_info('/external/receita/v1/irpf/1') == ('EXTERNA_RECEITA_FEDERAL', 'Receita Federal')
     assert origin_info('/external/open-finance/v1/clientes/1/obrigacoes') == ('EXTERNA_BACEN_OPEN_FINANCE', 'Bacen')
     assert origin_info('/external/scr/v1/clientes/1/carteira') == ('EXTERNA_BACEN_SCR', 'Bacen')
 
 
-def test_ca101_loan_modalities_by_profile_and_http_chain(demo):
-    def by_code(cid):
-        interaction = str(uuid4())
-        r = demo.client.get(f'/api/v1/clientes/{cid}/modalidades-emprestimo', headers={'X-Cliente-ID': str(cid), 'X-Interacao-ID': interaction})
-        assert r.status_code == 200
-        items = r.json()['dados']['itens']
-        assert len(items) == 7
-        return {m['codigo']: m for m in items}, interaction
+def test_ca107_ca108_ca110_consent_append_only_and_on_demand_eligibility(demo, tmp_path):
+    # Catálogo leve retorna 7 modalidades em uma única chamada
+    cat_inter = str(uuid4())
+    cat = demo.client.get('/api/v1/modalidades-emprestimo', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': cat_inter})
+    assert cat.status_code == 200 and len(cat.json()['dados']['itens']) == 7
+    assert len(demo.client.get(f'/api/v1/observabilidade/interacoes/{cat_inter}/chamadas').json()['dados']['itens']) == 1
 
-    # CA101-01: Carlos (CLT_PRIVADO + FGTS)
-    carlos, interaction = by_code(1)
-    assert carlos['CONSIGNADO']['elegivel'] is False and carlos['CONSIGNADO']['motivo_indisponibilidade']
-    assert carlos['EMPRESTIMO_CLT']['elegivel'] is True and carlos['EMPRESTIMO_CLT']['condicao_diferenciada'] is False
-    assert carlos['SAQUE_FGTS']['elegivel'] is True
-    assert carlos['CREDITO_PESSOAL']['elegivel'] is True
-    # CA101-02: encadeamento HTTP real incluindo Caixa (FGTS) e Receita Federal (IRPF)
-    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
-    assert [c['endpoint'] for c in calls] == [
-        '/api/v1/clientes/1/modalidades-emprestimo',
-        '/api/v1/clientes/1/dados-profissionais',
-        '/api/v1/clientes/1/fgts',
-        '/external/caixa/v1/fgts/1',
-        '/api/v1/clientes/1/restituicao-ir',
-        '/external/receita/v1/irpf/1',
+    # CA110-01: elegibilidade de modalidade interna (ex.: Consignado/CLT) não chama Caixa nem Receita
+    inter_clt = str(uuid4())
+    r_clt = demo.client.get('/api/v1/clientes/3/modalidades-emprestimo/EMPRESTIMO_CLT/elegibilidade', headers={'X-Cliente-ID': '3', 'X-Interacao-ID': inter_clt})
+    assert r_clt.status_code == 200 and r_clt.json()['dados']['elegivel'] is False
+    clt_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_clt}/chamadas', headers={'X-Cliente-ID': '3'}).json()['dados']['itens']
+    assert [c['endpoint'] for c in clt_calls] == ['/api/v1/clientes/3/modalidades-emprestimo/EMPRESTIMO_CLT/elegibilidade', '/api/v1/clientes/3/dados-profissionais']
+
+    r_consig_m = demo.client.get('/api/v1/clientes/2/modalidades-emprestimo/CONSIGNADO/elegibilidade', headers={'X-Cliente-ID': '2'})
+    assert r_consig_m.status_code == 200 and r_consig_m.json()['dados']['elegivel'] is True and r_consig_m.json()['dados']['condicao_diferenciada'] is True
+
+    # CA107-01: SAQUE_FGTS bloqueado sem autorização -> autorizar -> ok -> imutabilidade SQLite -> revogar -> bloqueado novamente
+    inter_fgts_no = str(uuid4())
+    no_auth = demo.client.get('/api/v1/clientes/1/modalidades-emprestimo/SAQUE_FGTS/elegibilidade', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_fgts_no})
+    assert no_auth.status_code == 403 and no_auth.json()['erro']['codigo'] == 'AUTORIZACAO_EXTERNA_NECESSARIA'
+    assert [c['endpoint'] for c in demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_fgts_no}/chamadas').json()['dados']['itens']] == ['/api/v1/clientes/1/modalidades-emprestimo/SAQUE_FGTS/elegibilidade']
+
+    granted = demo.client.post('/api/v1/clientes/1/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers={'X-Cliente-ID': '1'})
+    assert granted.status_code == 201
+    proof = granted.json()['dados']
+    assert proof['acao'] == 'CONCEDIDA' and len(proof['hash_sha256']) == 64 and proof['retencao_ate'] > proof['ocorrido_em'] and proof['correlation_id'] == granted.json()['meta']['correlation_id']
+
+    # Triggers append-only impedem UPDATE e DELETE na prova
+    with demo.database.connect() as db:
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE autorizacoes_servicos_externos SET acao='REVOGADA' WHERE id_autorizacao=?", (proof['id_autorizacao'],))
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM autorizacoes_servicos_externos WHERE id_autorizacao=?", (proof['id_autorizacao'],))
+
+    inter_fgts_ok = str(uuid4())
+    fgts_ok = demo.client.get('/api/v1/clientes/1/modalidades-emprestimo/SAQUE_FGTS/elegibilidade', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_fgts_ok})
+    assert fgts_ok.status_code == 200 and fgts_ok.json()['dados']['elegivel'] is True
+    assert fgts_ok.json()['dados']['dados_externos']['fgts']['fgts']['saldo_disponivel'] == '4500.00'
+    fgts_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_fgts_ok}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in fgts_calls] == ['/api/v1/clientes/1/modalidades-emprestimo/SAQUE_FGTS/elegibilidade', '/api/v1/clientes/1/fgts', '/external/caixa/v1/fgts/1']
+
+    # Revogação grava nova linha append-only (não altera a anterior) e volta a exigir autorização
+    revoked = demo.client.post('/api/v1/clientes/1/autorizacoes-externas/CAIXA_FGTS/revogar', headers={'X-Cliente-ID': '1'})
+    assert revoked.status_code == 200 and revoked.json()['dados']['acao'] == 'REVOGADA'
+    listed = demo.client.get('/api/v1/clientes/1/autorizacoes-externas', headers={'X-Cliente-ID': '1'}).json()['dados']
+    assert listed['ativas'] == [] and len(listed['historico']) == 2
+    assert demo.client.get('/api/v1/clientes/1/modalidades-emprestimo/SAQUE_FGTS/elegibilidade', headers={'X-Cliente-ID': '1'}).status_code == 403
+
+    # CA108-01: ANTECIPACAO_CREDITO + Receita Federal com autorização e revogação
+    assert demo.client.get('/api/v1/clientes/2/modalidades-emprestimo/ANTECIPACAO_CREDITO/elegibilidade', headers={'X-Cliente-ID': '2'}).status_code == 403
+    assert demo.client.post('/api/v1/clientes/2/autorizacoes-externas', json={'servico_externo': 'RECEITA_IRPF'}, headers={'X-Cliente-ID': '2'}).status_code == 201
+    inter_ir = str(uuid4())
+    ant_m = demo.client.get('/api/v1/clientes/2/modalidades-emprestimo/ANTECIPACAO_CREDITO/elegibilidade', headers={'X-Cliente-ID': '2', 'X-Interacao-ID': inter_ir})
+    assert ant_m.status_code == 200 and ant_m.json()['dados']['elegivel'] is True
+    assert ant_m.json()['dados']['detalhes']['decimo_terceiro']['elegivel'] is True
+    assert ant_m.json()['dados']['detalhes']['restituicao_ir']['elegivel'] is True
+    assert ant_m.json()['dados']['dados_externos']['restituicao_ir']['restituicao']['valor_restituicao'] == '2500.00'
+    ir_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_ir}/chamadas', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']
+    assert [c['endpoint'] for c in ir_calls] == [
+        '/api/v1/clientes/2/modalidades-emprestimo/ANTECIPACAO_CREDITO/elegibilidade',
+        '/api/v1/clientes/2/dados-profissionais',
+        '/api/v1/clientes/2/restituicao-ir',
+        '/external/receita/v1/irpf/2',
     ]
-    assert calls[3]['origem_api'] == 'EXTERNA_CAIXA' and calls[3]['parent_call_id'] == calls[2]['call_id']
-    assert calls[5]['origem_api'] == 'EXTERNA_RECEITA_FEDERAL' and calls[5]['entidade_externa'] == 'Receita Federal' and calls[5]['parent_call_id'] == calls[4]['call_id']
-    assert demo.client.get('/api/v1/clientes/2/modalidades-emprestimo', headers={'X-Cliente-ID': '1'}).status_code == 403
-    # Mariana (CLT_PUBLICO + FGTS): Consignado e CLT habilitados com condicao diferenciada
-    mariana, _ = by_code(2)
-    assert mariana['CONSIGNADO']['elegivel'] is True and mariana['CONSIGNADO']['condicao_diferenciada'] is True
-    assert mariana['EMPRESTIMO_CLT']['elegivel'] is True and mariana['EMPRESTIMO_CLT']['condicao_diferenciada'] is True
-    assert mariana['SAQUE_FGTS']['elegivel'] is True
-    # Pedro (SERVIDOR_ESTATUTARIO sem FGTS): Consignado habilitado; CLT e FGTS desabilitados
-    pedro, _ = by_code(3)
-    assert pedro['CONSIGNADO']['elegivel'] is True
-    assert pedro['EMPRESTIMO_CLT']['elegivel'] is False and pedro['EMPRESTIMO_CLT']['motivo_indisponibilidade']
-    assert pedro['SAQUE_FGTS']['elegivel'] is False and pedro['SAQUE_FGTS']['motivo_indisponibilidade']
+    assert ir_calls[3]['origem_api'] == 'EXTERNA_RECEITA_FEDERAL' and ir_calls[3]['entidade_externa'] == 'Receita Federal'
+    assert demo.client.post('/api/v1/clientes/2/autorizacoes-externas/RECEITA_IRPF/revogar', headers={'X-Cliente-ID': '2'}).status_code == 200
+    assert demo.client.get('/api/v1/clientes/2/modalidades-emprestimo/ANTECIPACAO_CREDITO/elegibilidade', headers={'X-Cliente-ID': '2'}).status_code == 403
 
-
-def test_ca104_ca105_ca106_anticipation_receita_and_migration(demo, tmp_path):
-    # CA104-01: encadeamento HTTP real para Receita Federal
-    interaction = str(uuid4())
-    r = demo.client.get('/api/v1/clientes/2/restituicao-ir', headers={'X-Cliente-ID': '2', 'X-Interacao-ID': interaction})
-    assert r.status_code == 200
-    assert r.json()['dados']['possui_restituicao'] is True
-    assert r.json()['dados']['restituicao']['valor_restituicao'] == '2500.00'
-    assert r.json()['dados']['restituicao']['banco_destino_restituicao'] == 'BANESTES'
-    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']
-    assert [c['endpoint'] for c in calls] == ['/api/v1/clientes/2/restituicao-ir', '/external/receita/v1/irpf/2']
-    assert calls[1]['origem_api'] == 'EXTERNA_RECEITA_FEDERAL' and calls[1]['entidade_externa'] == 'Receita Federal'
-    assert demo.client.get('/external/receita/v1/irpf/2', headers={'X-Cliente-ID': '1'}).status_code == 403
-
-    # CA105-01: critérios reais de 13º e IR nos 3 perfis
-    def ant(cid):
-        items = demo.client.get(f'/api/v1/clientes/{cid}/modalidades-emprestimo', headers={'X-Cliente-ID': str(cid)}).json()['dados']['itens']
-        return next(m for m in items if m['codigo'] == 'ANTECIPACAO_CREDITO')
-
-    c1, c2, c3 = ant(1), ant(2), ant(3)
-    assert c1['elegivel'] is True and c1['detalhes']['decimo_terceiro']['elegivel'] is True and c1['detalhes']['decimo_terceiro']['avos_13'] == 12
-    assert c1['detalhes']['restituicao_ir']['elegivel'] is False and 'SICOOB' in c1['detalhes']['restituicao_ir']['motivo_indisponibilidade']
-    assert c2['elegivel'] is True and c2['detalhes']['decimo_terceiro']['elegivel'] is True and c2['detalhes']['restituicao_ir']['elegivel'] is True
-    assert c3['elegivel'] is True and c3['detalhes']['decimo_terceiro']['elegivel'] is False and c3['detalhes']['restituicao_ir']['elegivel'] is True
-
-    # Caso de borda: AUTONOMO + IR em MALHA_FINA torna ANTECIPACAO_CREDITO inelegivel
-    with demo.database.transaction() as db:
-        db.execute("UPDATE dados_profissionais SET tipo_vinculo='AUTONOMO' WHERE id_cliente=1")
-        db.execute("UPDATE restituicoes_ir SET status_lote='MALHA_FINA' WHERE id_cliente=1")
-    blocked = ant(1)
-    assert blocked['elegivel'] is False and blocked['motivo_indisponibilidade']
-
-    # CA106-02: migração aditiva segura de banco anterior sem banco_recebimento_salario e sem restituicoes_ir
-    legacy_path = tmp_path / 'pre_chg40.db'
+    # Migração aditiva segura de banco anterior sem banco_recebimento_salario, sem restituicoes_ir e sem autorizacoes
+    legacy_path = tmp_path / 'pre_chg41.db'
     Database(legacy_path)
     with sqlite3.connect(legacy_path) as db:
+        db.execute('DROP TABLE autorizacoes_servicos_externos')
         db.execute('DROP TABLE restituicoes_ir')
         db.execute('ALTER TABLE dados_profissionais DROP COLUMN banco_recebimento_salario')
         db.execute("UPDATE clientes SET nome_completo='Carlos Migrado' WHERE id_cliente=1")
     reopened = Database(legacy_path)
     with reopened.connect() as db:
-        assert 'restituicoes_ir' in {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert {'restituicoes_ir', 'autorizacoes_servicos_externos'}.issubset(tables)
         assert 'banco_recebimento_salario' in {r[1] for r in db.execute('PRAGMA table_info(dados_profissionais)')}
         assert db.execute('SELECT nome_completo FROM clientes WHERE id_cliente=1').fetchone()[0] == 'Carlos Migrado'

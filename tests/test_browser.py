@@ -41,7 +41,7 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
     page.locator('#home-menu').click()
-    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
+    expect(page.locator('.menu-row span')).to_have_text(['Início','Meu perfil','Autorizações externas','Minhas contas','Extrato','Pix','Cartões e limites','Empréstimos e parcelas'])
     page.locator('.menu-row[data-action="pix"]').click()
     page.get_by_role('button',name='Conferir destinatário',exact=True).click()
     page.get_by_role('button',name='Sim, confirmar Pix',exact=True).click()
@@ -161,14 +161,14 @@ def test_ca93_01_pix_hides_logged_in_client_keys(page):
         phone.get_by_role('button', name='Sair', exact=True).click()
 
 
-def test_ca98_01_profile_shows_employment_and_fgts(page):
+def test_ca98_01_profile_shows_only_employment_data(page):
     phone = page.locator('#screen')
     cases = [
-        ('Carlos Devedor', 'Empregado CLT (Privado)', '4.000,00', '4.500,00', 'BANESTES', '1.200,00'),
-        ('Mariana Boa Pagadora', 'Empregado Público (CLT)', '6.000,00', '18.000,00', 'BANESTES', '2.500,00'),
-        ('Pedro Poupador', 'Servidor Público Estatutário', '8.000,00', 'Sem conta FGTS vinculada', 'OUTRO_BANCO', '3.800,00'),
+        ('Carlos Devedor', 'Empregado CLT (Privado)', '4.000,00', 'BANESTES'),
+        ('Mariana Boa Pagadora', 'Empregado Público (CLT)', '6.000,00', 'BANESTES'),
+        ('Pedro Poupador', 'Servidor Público Estatutário', '8.000,00', 'OUTRO_BANCO'),
     ]
-    for name, vinculo, salario, fgts_text, sal_bank, ir_val in cases:
+    for name, vinculo, salario, sal_bank in cases:
         page.get_by_role('button', name='Trocar', exact=True).click()
         phone.get_by_text(name, exact=True).click()
         enter(page)
@@ -177,55 +177,75 @@ def test_ca98_01_profile_shows_employment_and_fgts(page):
         expect(phone.locator('.phone-body')).to_contain_text(vinculo)
         expect(phone.locator('.phone-body')).to_contain_text(salario)
         expect(phone.locator('.phone-body')).to_contain_text(sal_bank)
-        expect(phone.locator('.phone-body')).to_contain_text(fgts_text)
-        expect(phone.locator('.phone-body')).to_contain_text(ir_val)
-        expect(page.locator('#flow-blocks .flow-block')).to_have_count(5)
-        ext_cards = page.locator('#flow-blocks .flow-block.is-external')
-        expect(ext_cards).to_have_count(2)
-        expect(ext_cards.locator('.flow-external-tag')).to_have_text(['↗ EXTERNO · Caixa', '↗ EXTERNO · Receita Federal'])
-        expect(page.locator('#flow-blocks .flow-connections g')).to_have_count(2)
-        ext_cards.last.click()
-        expect(page.locator('#origin')).to_have_text('API EXTERNA · RECEITA FEDERAL')
-        expect(page.locator('#origin')).to_have_class('origin external')
-        page.locator('.tools summary').click()
-        page.locator('#open-history').click()
-        expect(page.locator('#history-list')).to_contain_text('↗ EXTERNA')
-        page.locator('#close-history').click()
-        phone.get_by_role('button', name='Voltar', exact=True).click()
-        phone.get_by_role('button', name='Voltar', exact=True).click()
-        phone.get_by_role('button', name='Sair', exact=True).click()
-
-
-def test_ca102_01_loans_lists_modalities_menu_style_by_profile(page):
-    phone = page.locator('#screen')
-    cases = [
-        ('Carlos Devedor', ['CONSIGNADO'], ['EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], False, '13º Salário disponível'),
-        ('Mariana Boa Pagadora', [], ['CONSIGNADO', 'EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], True, '13º Salário e Restituição IR disponíveis'),
-        ('Pedro Poupador', ['EMPRESTIMO_CLT', 'SAQUE_FGTS'], ['CONSIGNADO', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], False, 'Restituição IR disponível'),
-    ]
-    for name, disabled_codes, enabled_codes, has_diff, ant_summary in cases:
-        page.get_by_role('button', name='Trocar', exact=True).click()
-        phone.get_by_text(name, exact=True).click()
-        enter(page)
-        phone.get_by_role('button', name='Empréstimos', exact=True).click()
-        expect(phone.locator('.modality-row')).to_have_count(7)
-        for code in disabled_codes:
-            expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_disabled()
-        for code in enabled_codes:
-            expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_enabled()
-        expect(phone.locator('.modality-row[data-modality="ANTECIPACAO_CREDITO"]')).to_contain_text(ant_summary)
-        expect(phone.locator('.modality-row .badge-new')).to_have_count(2 if has_diff else 0)
-        # CA103-01 + CA106-01: abrir Empréstimos chama somente modalidades (6 blocos, incluindo Caixa + Receita), sem /emprestimos
-        expect(page.locator('#flow-blocks .flow-block')).to_have_count(6)
-        assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
-        expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text(['↗ EXTERNO · Caixa', '↗ EXTERNO · Receita Federal'])
-        # Clicar em modalidade habilitada não abre simulação nem apaga a tela
-        phone.locator('.modality-row[data-modality="CREDITO_PESSOAL"]').click()
-        expect(phone.locator('.modality-row')).to_have_count(7)
-        # CA103-02: clicar em Meus contratos dispara /emprestimos no Fluxo em tempo real
-        phone.locator('[data-action="contracts"]').click()
+        assert 'Saldo disponível:' not in phone.locator('.phone-body').inner_text()
+        assert 'Exercício 2026' not in phone.locator('.phone-body').inner_text()
         expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
-        assert '/emprestimos' in page.locator('#flow-blocks').inner_text()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
+
+
+def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
+    phone = page.locator('#screen')
+    # 1. Carlos abre Empréstimos: apenas 1 chamada (/modalidades-emprestimo), 7 modalidades habilitadas, sem /emprestimos
+    enter(page)
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    expect(phone.locator('.modality-row')).to_have_count(7)
+    for idx in range(7):
+        expect(phone.locator('.modality-row').nth(idx)).to_be_enabled()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
+
+    # 2. Clicar em Saque FGTS sem autorização abre modal sem chamar Caixa
+    phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    expect(phone.locator('#consent-title')).to_contain_text('Caixa')
+    assert '/external/caixa' not in page.locator('#flow-blocks').inner_text()
+
+    # 3. Autorizar consulta -> exibe saldo FGTS e card externo ↗ EXTERNO · Caixa no Fluxo
+    phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
+    expect(phone.locator('#consent-modal')).to_have_count(0)
+    expect(phone.locator('.phone-body')).to_contain_text('4.500,00')
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+    page.locator('#flow-blocks .flow-block.is-external').click()
+    expect(page.locator('#origin')).to_have_text('API EXTERNA · CAIXA')
+
+    # 4. Voltar para Empréstimos -> Meus contratos sob demanda -> voltar para Home
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.locator('[data-action="contracts"]').click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    assert '/emprestimos' in page.locator('#flow-blocks').inner_text()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+
+    # 5. Menu -> Autorizações externas -> Revogar Caixa -> Saque FGTS volta a pedir autorização
+    page.locator('#home-menu').click()
+    phone.locator('.menu-row[data-action="authorizations"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Consulta de Saldo FGTS')
+    phone.locator('[data-revoke="CAIXA_FGTS"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Nenhuma autorização externa ativa')
+    expect(phone.locator('.phone-body')).to_contain_text('Revogada')
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    phone.get_by_role('button', name='Agora não', exact=True).click()
+    expect(phone.locator('#consent-modal')).to_have_count(0)
+
+    # 6. Trocar para Pedro: Empréstimo CLT (interna, sem chamadas externas) mostra inelegível; Antecipação pede Receita Federal
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Sair', exact=True).click()
+    page.get_by_role('button', name='Trocar', exact=True).click()
+    phone.get_by_text('Pedro Poupador', exact=True).click()
+    enter(page)
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-open-modality="EMPRESTIMO_CLT"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Disponível apenas para vínculo CLT')
+    expect(page.locator('#flow-blocks .flow-block.is-external')).to_have_count(0)
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.locator('[data-open-modality="ANTECIPACAO_CREDITO"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('3.800,00')
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Receita Federal')
