@@ -60,10 +60,10 @@ def test_ca83_01_client_without_account_and_two_accounts(demo, without_account):
 def test_ca83_02_entry_uses_only_client_and_accounts(demo):
     interaction=str(uuid4())
     r=demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':1},headers={'X-Interacao-ID':interaction})
-    assert r.status_code==200 and r.json()['dados']['id_conta_selecionada']==1
+    assert r.status_code==200 and r.json()['dados']['id_conta_selecionada']==1 and r.json()['dados']['conta_selecionada']['saldo_atual']=='1000.00'
     calls=demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
-    assert [c['endpoint'] for c in calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1','/api/v1/clientes/1/contas','/api/v1/clientes/1/preferencias-ofertas']
-    assert [c['servico_destino'] for c in calls]==['entrada','clientes','contas','preferencias']
+    assert [c['endpoint'] for c in calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1','/api/v1/clientes/1/preferencias-ofertas']
+    assert [c['servico_destino'] for c in calls]==['entrada','clientes','preferencias']
     root=calls[0]['call_id'];assert all(c['parent_call_id']==root for c in calls[1:])
     assert all(c['status_http']==200 for c in calls)
     assert demo.client.post('/api/v1/sessao/entrar',json={'id_cliente':99}).status_code==404

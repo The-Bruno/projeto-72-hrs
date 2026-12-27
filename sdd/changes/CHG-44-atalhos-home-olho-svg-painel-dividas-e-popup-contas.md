@@ -1,6 +1,6 @@
 # CHG-44 — Atalhos da Home, ícone olho SVG, banner Painel de Dívidas e popup sob demanda de Minhas Contas
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (39 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -42,6 +42,8 @@ Refinar a **Home** do aplicativo Banestes para aproximar a navegação do produt
 
 - [x] **T-340** — Especificar atalhos da Home, banner `Painel de Dívidas`, olho SVG e popup sob demanda de `Minhas contas` em `CHG-44` e sincronizar documentos-base SDD.
 - [x] **T-341** — Obter aprovação explícita do usuário para `CHG-44`.
-- [ ] **T-342** — Atualizar `POST /api/v1/sessao/entrar` (`app/main.py`) e helper `default_account` (`app/operations.py`) para retornar `conta_selecionada` sem pré-carregar `/clientes/{id}/contas`.
-- [ ] **T-343** — Atualizar Home (6 atalhos, banner `Painel de Dívidas`, SVG olho aberto/fechado, popup `#accounts-modal`) em `app/static/js/app.js`, `app/templates/index.html` e `app/static/css/style.css`.
-- [ ] **T-344** — Atualizar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo, registrar `validation/chg44.md`, commitar localmente e reiniciar servidor.
+- [x] **T-342** — Atualizar `POST /api/v1/sessao/entrar` (`app/main.py`) e helper `default_account` (`app/operations.py`) para retornar `conta_selecionada` sem pré-carregar `/clientes/{id}/contas`.
+- [x] **T-343** — Atualizar Home (6 atalhos, banner `Painel de Dívidas`, SVG olho aberto/fechado, popup `#accounts-modal`) em `app/static/js/app.js`, `app/templates/index.html` e `app/static/css/style.css`.
+- [x] **T-344** — Atualizar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo (39 aprovados), registrar `validation/chg44.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-44](../../validation/chg44.md).

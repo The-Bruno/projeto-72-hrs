@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado; em implementação local)
+## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 
-[Plano e três BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md). Proposta Spec-First aguardando aprovação explícita antes do código: `POST /api/v1/sessao/entrar` passa a retornar `conta_selecionada` sem chamar `/clientes/{id}/contas`; clique em **Minhas contas** dispara `/clientes/{id}/contas` e abre `#accounts-modal`; Home ganha 6 atalhos, banner **Painel de Dívidas** e ícone SVG olho aberto/fechado. Sem mudança de banco (16 tabelas) ou contagem de rotas (25/27).
+[Plano e três BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · [Validação](../validation/chg44.md). Implementado na branch `main`: `POST /api/v1/sessao/entrar` retorna `conta_selecionada` sem chamar `/clientes/{id}/contas`; clique em **Minhas contas** dispara `/clientes/{id}/contas` e abre `#accounts-modal`; Home ganhou 6 atalhos, banner **Painel de Dívidas** e ícone SVG olho aberto/fechado. Sem mudança de banco (16 tabelas) ou contagem de rotas (25/27). 39 testes aprovados localmente.
 
 ## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 

@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado; em implementação local)
+## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 
 [Proposta e três critérios de aceite](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · RF-118…RF-121 e RNF-52.
 
 - [x] T-340 · Especificar atalhos da Home, banner `Painel de Dívidas`, olho SVG e popup sob demanda de `Minhas contas` em `CHG-44` e sincronizar documentos-base SDD.
 - [x] T-341 · Obter aprovação explícita do usuário para `CHG-44`.
-- [ ] T-342 · Atualizar `POST /api/v1/sessao/entrar` (`app/main.py`) e `default_account` (`app/operations.py`) para retornar `conta_selecionada` sem pré-carregar `/clientes/{id}/contas`.
-- [ ] T-343 · Atualizar Home (6 atalhos, banner `Painel de Dívidas`, SVG olho aberto/fechado, popup `#accounts-modal`) em `app/static/js/app.js`, `app/templates/index.html` e `app/static/css/style.css`.
-- [ ] T-344 · Atualizar testes BDD e Playwright, rodar `pytest` completo, registrar `validation/chg44.md`, commitar localmente e reiniciar servidor.
+- [x] T-342 · Atualizar `POST /api/v1/sessao/entrar` (`app/main.py`) e `default_account` (`app/operations.py`) para retornar `conta_selecionada` sem pré-carregar `/clientes/{id}/contas`.
+- [x] T-343 · Atualizar Home (6 atalhos, banner `Painel de Dívidas`, SVG olho aberto/fechado, popup `#accounts-modal`) em `app/static/js/app.js`, `app/templates/index.html` e `app/static/css/style.css`.
+- [x] T-344 · Atualizar testes BDD e Playwright, rodar `pytest` completo (39 aprovados), registrar `validation/chg44.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 39 testes locais](../validation/chg44.md).
 
 ## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 

@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-44 — `GET /clientes/{id}/contas` sob demanda no popup de Minhas Contas (aprovado; em implementação local)
+## CHG-44 — `GET /clientes/{id}/contas` sob demanda no popup de Minhas Contas (aprovado e implementado localmente)
 
-[Escopo e critérios de aceite](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva **25 caminhos / 27 operações** OpenAPI 3.0.3 e 16 tabelas; `POST /api/v1/sessao/entrar` deixa de pré-carregar `GET /api/v1/clientes/{id}/contas`, retornando `conta_selecionada` (`nullable`), e o app chama `GET /api/v1/clientes/{id}/contas` sob demanda ao abrir o popup **Minhas contas**.
+[Escopo e critérios de aceite](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · [Validação](../validation/chg44.md). Preservados **25 caminhos / 27 operações** OpenAPI 3.0.3 e 16 tabelas; `POST /api/v1/sessao/entrar` deixou de pré-carregar `GET /api/v1/clientes/{id}/contas`, retornando `conta_selecionada` (`nullable`), e o app chama `GET /api/v1/clientes/{id}/contas` sob demanda ao abrir o popup **Minhas contas**.
 
 ## CHG-43 — Encadeamento HTTP de `/sessao/entrar` para `/preferencias-ofertas` e vigência no JSON (aprovado e implementado localmente)
 

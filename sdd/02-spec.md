@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado; em implementação local)
+## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 
-[RF-118…RF-121, RNF-52 e três cenários BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md). Proposta Spec-First aguardando aprovação explícita antes do código. Reorganiza a Home com 6 atalhos (incluindo **Preferências** abaixo de **Extrato** e **Minhas contas** como ícone abrindo popup sob demanda), banner **Painel de Dívidas** (ainda não implementado), ícone SVG de olho aberto/fechado no saldo e remoção do pré-carregamento de `/clientes/{id}/contas` na entrada.
+[RF-118…RF-121, RNF-52 e três cenários BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · [Validação](../validation/chg44.md). Aprovado explicitamente antes do código. Home reorganizada com 6 atalhos (incluindo **Preferências** abaixo de **Extrato** e **Minhas contas** como ícone abrindo popup sob demanda), banner **Painel de Dívidas** (ainda não implementado), ícone SVG de olho aberto/fechado no saldo e remoção do pré-carregamento de `/clientes/{id}/contas` na entrada. 39 testes aprovados localmente.
 
 ## CHG-43 — Título "Preferência de Ofertas" e chamada HTTP causal na entrada (aprovado e implementado localmente)
 

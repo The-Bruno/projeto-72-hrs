@@ -33,16 +33,24 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     assert page.locator('#phone-date').inner_text()=='01/07/2027'
     assert page.locator('#flow-blocks .flow-block').count()==0
     enter(page, dismiss_offers=False)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
     assert '/api/v1/sessao/entrar' in page.locator('#flow-blocks').inner_text()
-    assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
+    assert '/api/v1/clientes/1/contas' not in page.locator('#flow-blocks').inner_text()
     assert '/api/v1/clientes/1/preferencias-ofertas' in page.locator('#flow-blocks').inner_text()
     expect(page.locator('#offer-consent-modal')).to_be_visible()
     expect(page.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
     page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
     assert page.get_by_role('button',name='Depositar',exact=True).count()==0
     assert page.get_by_role('button',name='Sacar',exact=True).count()==0
-    expect(page.locator('.quick-actions button')).to_have_count(4)
+    expect(page.locator('.quick-actions button')).to_have_count(6)
+    expect(page.locator('.quick-actions button span')).to_have_text(['Extrato','Pix','Cartões','Empréstimos','Preferências','Minhas contas'])
+    expect(page.locator('.debt-banner')).to_contain_text('Painel de Dívidas')
+    expect(page.locator('.home-screen > button.secondary')).to_have_count(0)
+    expect(page.locator('.balance button use')).to_have_attribute('href','#icon-eye')
+    page.locator('.balance button').click()
+    expect(page.locator('.balance strong')).to_have_text('R$ •••••')
+    expect(page.locator('.balance button use')).to_have_attribute('href','#icon-eye-off')
+    page.locator('.balance button').click()
     assert '1000.00' in page.locator('#response-json').inner_text()
 
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
@@ -72,8 +80,11 @@ def test_ca83_ca86_without_account_can_read_cards_and_loans(page, without_accoun
 
 def test_ca83_multiple_accounts_and_local_android(page):
     enter(page)
-    page.get_by_role('button',name='Minhas contas',exact=True).click()
-    page.locator('[data-account="2"]').click()
+    page.locator('.quick-actions [data-action="accounts"]').click()
+    expect(page.locator('#accounts-modal')).to_be_visible()
+    assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
+    page.locator('#accounts-modal [data-account="2"]').click()
+    expect(page.locator('#accounts-modal')).to_have_count(0)
     expect(page.locator('.balance')).to_contain_text('500,00')
     page.get_by_role('button',name='Home — Área de Trabalho',exact=True).click()
     assert page.locator('.desktop-apps button').count()==1
@@ -82,7 +93,7 @@ def test_ca83_multiple_accounts_and_local_android(page):
 
 def test_ca87_history_inspection_and_reset(page):
     enter(page)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
     page.locator('.tools summary').click();page.locator('#open-history').click()
     before=page.locator('#flow-blocks').inner_text()
     page.locator('[data-history]').last.click()
@@ -120,7 +131,7 @@ def test_ca89_01_switch_profiles_and_inspect_loans(page):
         expect(phone.locator('.identity')).to_contain_text(name)
         expect(phone.locator('.balance strong')).to_contain_text(balance)
         expect(page.locator('#flow-blocks .flow-block strong')).to_have_text(
-            ['Entrada', 'Entrada → Clientes', 'Entrada → Contas', 'Entrada → Preferências de Ofertas'])
+            ['Entrada', 'Entrada → Clientes', 'Entrada → Preferências de Ofertas'])
         phone.get_by_role('button', name='Empréstimos', exact=True).click()
         phone.locator('[data-action="contracts"]').click()
         if status:
@@ -262,13 +273,13 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone = page.locator('#screen')
     expect(page.locator('#phone-date')).to_have_text('01/07/2027')
 
-    # 1. Primeiro acesso abre popup seletivo com título "Preferência de Ofertas", 8 opções desmarcadas e 4º bloco causal no Fluxo
+    # 1. Primeiro acesso abre popup seletivo com título "Preferência de Ofertas", 8 opções desmarcadas e 3º bloco causal no Fluxo
     enter(page, dismiss_offers=False)
     modal = phone.locator('#offer-consent-modal')
     expect(modal).to_be_visible()
     expect(modal.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
-    page.locator('#flow-blocks .flow-block').nth(3).click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
+    page.locator('#flow-blocks .flow-block').nth(2).click()
     expect(page.locator('#response-json')).to_contain_text('2027-07-01')
     expect(page.locator('#response-json')).to_contain_text('"pendente_configuracao_inicial": true')
     boxes = modal.locator('input[name="offer"]')
@@ -296,13 +307,11 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Voltar', exact=True).click()
 
-    # 4. Menu -> Preferências de Ofertas -> autorizar CREDITO_NO_PIX -> salvar
-    page.locator('#home-menu').click()
-    phone.locator('.menu-row[data-action="preferences"]').click()
+    # 4. Atalho Preferências na Home (linha abaixo de Extrato) -> autorizar CREDITO_NO_PIX -> salvar
+    phone.locator('.quick-actions [data-action="preferences"]').click()
     phone.locator('input[name="offer"][value="CREDITO_NO_PIX"]').check()
     phone.get_by_role('button', name='Salvar alterações', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('Carência 24h')
-    phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Voltar', exact=True).click()
 
     # 5. Pix com CREDITO_NO_PIX autorizado exibe Cartão de crédito e debita do limite
