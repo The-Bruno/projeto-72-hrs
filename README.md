@@ -1,6 +1,6 @@
 # Banestes • Núcleo bancário simples
 
-Base **BASICO_1**, conforme os CHG-30/31/32 aprovados: dez tabelas, dados fictícios e 15 operações REST. O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
+Base do **Simulador Banestes**, conforme os CHG-30 a CHG-35 aprovados: schema SQLite extensível (10 tabelas-base), dados fictícios e 15 operações REST. O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
 
 ## Executar localmente
 
@@ -37,11 +37,11 @@ Sem regras BCB, ofertas, consentimentos, SCR/Open Finance, Sicoob, Data Lake, mo
 
 ## Google Colab
 
-[Abrir o simulador no Google Colab](https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb). Confira se a introdução mostra **BASICO_1**. Se uma versão anterior estiver aberta, reabra o link e reinicie a sessão antes de executar.
+[Abrir o simulador no Google Colab](https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb). Se uma versão anterior estiver aberta, reabra o link e reinicie a sessão antes de executar.
 
 Selecione **Ambiente de execução → Executar tudo** e abra o link da célula 4. Mantenha a sessão conectada enquanto usar o simulador. A primeira célula mostra o commit baixado da branch `main`. A execução padrão dispensa Drive e túnel público.
 
-São quatro células principais: preparar, configurar banco, iniciar/verificar servidor e abrir app. Use um runtime reiniciado ao trocar de versão. O banco Colab novo usa `/content/banestes-basico1/simulador.db`; Drive opcional usa `MyDrive/BanestesBasico1/`. Somente backups com o schema básico são restaurados. Bancos e backups legados não são apagados/importados automaticamente.
+São quatro células principais: preparar, configurar banco, iniciar/verificar servidor e abrir app. Use um runtime reiniciado ao trocar de versão. O banco Colab usa `/content/simulador.db`; Drive opcional usa `MyDrive/SimuladorBanestes/simulador.db`. Somente backups compatíveis são restaurados. Bancos e backups incompatíveis não são apagados nem importados automaticamente.
 
 ## Testes e print local
 

@@ -24,7 +24,7 @@ Para atualizar: **Ambiente de execução → Reiniciar sessão**, depois **Execu
 
 **Perfis em Trocar** · Carlos Devedor tem uma parcela em atraso. Mariana Boa Pagadora quitou o empréstimo. Pedro Poupador tem R$ 50.000,00 na poupança e nenhum empréstimo. Se aparecerem os clientes da versão anterior, use **Opções → Resetar Demo** para carregar os novos perfis. A confirmação substitui o extrato fictício da sessão e atualiza o backup se o Drive estiver habilitado.
 
-Modelo **BASICO_1**: contas, saldo/extrato, Pix com saldo e consulta de cartões/empréstimos. Funções BCB serão adicionadas em incrementos futuros. O banco legado não é importado; Drive usa uma pasta nova e valida o schema antes de restaurar.
+**Simulador Banestes**: contas, saldo/extrato, Pix com saldo e consulta de cartões/empréstimos, preparado para evoluir com novos módulos (como Res. BCB 601/602/603). Bancos incompatíveis não são apagados nem importados automaticamente.
 ''')
 add('code','''
 # CÉLULA 1 — Baixar o projeto e instalar as dependências
@@ -52,7 +52,7 @@ add('code','''
 # CÉLULA 2 — Configurar o banco, sem apagar os dados existentes
 from tools.colab_runtime import configurar_banco
 PERSISTIR_NO_DRIVE = False #@param {type:"boolean"}
-LOCAL_DB = Path('/content/banestes-basico1/simulador.db')
+LOCAL_DB = Path('/content/simulador.db')
 BACKUP_DB = configurar_banco(LOCAL_DB, persistir_no_drive=PERSISTIR_NO_DRIVE)
 print('SQLite local:', LOCAL_DB, '· Drive:', bool(BACKUP_DB))
 ''')
