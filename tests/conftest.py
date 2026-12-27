@@ -34,6 +34,7 @@ def demo(server):
 def without_account(demo):
     """Cenário isolado do CHG-30, fora dos três perfis publicados."""
     with demo.database.transaction() as db:
+        db.execute("DELETE FROM chaves_pix WHERE id_conta=4")
         db.execute("DELETE FROM transacoes WHERE id_conta=4")
         db.execute("DELETE FROM contas WHERE id_conta=4")
         db.execute("UPDATE emprestimos SET id_cliente=3, id_conta_destino=NULL WHERE id_emprestimo=2")

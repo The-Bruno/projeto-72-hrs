@@ -140,6 +140,28 @@ def test_ca93_pix_blocks_self_transfer_and_self_lookup(demo):
     assert ok.status_code==201 and ok.json()['dados']['saldo_origem']=='1990.00'
     assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual']=='1010.00'
 
+def test_ca94_all_three_users_can_pix_each_other(demo):
+    # CA94-03: bloqueio MESMO_TITULAR também para Pedro
+    r_self=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':'pedro.demo@example.invalid'},headers={'X-Cliente-ID':'3'})
+    assert r_self.status_code==422 and r_self.json()['erro']['codigo']=='MESMO_TITULAR'
+    r_tx=demo.client.post('/api/v1/pix/transferencias',json={'id_conta_origem':4,'chave_pix_destino':'pedro.demo@example.invalid','id_conta_destino_confirmada':4,'valor':'10.00','confirmo_destinatario':True},headers={'X-Cliente-ID':'3'})
+    assert r_tx.status_code==422 and r_tx.json()['erro']['codigo']=='MESMO_TITULAR'
+    # CA94-02: todas as 6 combinações ordenadas (3 clientes x 2 destinatários)
+    users=[(1,1,'carlos.demo@example.invalid','Carlos Devedor'),(2,3,'mariana.demo@example.invalid','Mariana Boa Pagadora'),(3,4,'pedro.demo@example.invalid','Pedro Poupador')]
+    for src_client,src_acc,_,_ in users:
+        for dst_client,dst_acc,dst_key,dst_name in users:
+            if src_client==dst_client:continue
+            interaction=str(uuid4())
+            lookup=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':dst_key},headers={'X-Cliente-ID':str(src_client),'X-Interacao-ID':interaction})
+            assert lookup.status_code==200 and lookup.json()['dados']['id_conta_destino']==dst_acc and lookup.json()['dados']['destinatario']['nome_completo']==dst_name
+            trace=demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas',headers={'X-Cliente-ID':str(src_client)}).text
+            assert dst_key in trace and 'CHAVE_NAO_CADASTRADA' not in trace
+            tx=demo.client.post('/api/v1/pix/transferencias',json={'id_conta_origem':src_acc,'chave_pix_destino':dst_key,'id_conta_destino_confirmada':dst_acc,'valor':'5.00','confirmo_destinatario':True},headers={'X-Cliente-ID':str(src_client)})
+            assert tx.status_code==201
+    # Cada usuário enviou 2x5 e recebeu 2x5: saldos líquidos voltam ao valor inicial
+    for client_id,acc_id,expected in [(1,1,'1000.00'),(2,3,'2000.00'),(3,4,'50000.00')]:
+        assert demo.client.get(f'/api/v1/contas/{acc_id}',headers={'X-Cliente-ID':str(client_id)}).json()['dados']['saldo_atual']==expected
+
 def test_ca86_01_products_readonly_and_isolated(demo):
     assert demo.client.get('/api/v1/clientes/3/cartoes',headers={'X-Cliente-ID':'1'}).status_code==403
     cards=demo.client.get('/api/v1/clientes/3/cartoes',headers={'X-Cliente-ID':'3'}).json()['dados']['itens']

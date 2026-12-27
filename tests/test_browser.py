@@ -141,9 +141,9 @@ def test_reset_reloads_previous_demo_names(page, demo):
 def test_ca93_01_pix_hides_logged_in_client_keys(page):
     phone = page.locator('#screen')
     expected = [
-        ('Carlos Devedor', ['mariana.demo@example.invalid'], 'carlos.demo@example.invalid'),
-        ('Mariana Boa Pagadora', ['carlos.demo@example.invalid'], 'mariana.demo@example.invalid'),
-        ('Pedro Poupador', ['mariana.demo@example.invalid', 'carlos.demo@example.invalid'], None),
+        ('Carlos Devedor', ['mariana.demo@example.invalid', 'pedro.demo@example.invalid'], 'carlos.demo@example.invalid'),
+        ('Mariana Boa Pagadora', ['carlos.demo@example.invalid', 'pedro.demo@example.invalid'], 'mariana.demo@example.invalid'),
+        ('Pedro Poupador', ['carlos.demo@example.invalid', 'mariana.demo@example.invalid'], 'pedro.demo@example.invalid'),
     ]
     for name, options, own_key in expected:
         page.get_by_role('button', name='Trocar', exact=True).click()
@@ -151,9 +151,8 @@ def test_ca93_01_pix_hides_logged_in_client_keys(page):
         enter(page)
         phone.get_by_role('button', name='Pix', exact=True).click()
         expect(phone.locator('select[name="key"] option')).to_have_text(options)
-        if own_key:
-            phone.get_by_role('button', name='Minhas chaves Pix', exact=True).click()
-            expect(phone.locator('.phone-body')).to_contain_text(own_key)
-            phone.get_by_role('button', name='Voltar', exact=True).click()
+        phone.get_by_role('button', name='Minhas chaves Pix', exact=True).click()
+        expect(phone.locator('.phone-body')).to_contain_text(own_key)
+        phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
