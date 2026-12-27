@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado; em implementação local)
+
+[Plano, DDL e quatro BDD](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md). Proposta Spec-First aguardando aprovação explícita antes do código: 6 tabelas aditivas (`obrigacoes_open_finance`, `carteira_scr`, `datalake_bronze_raw`, `datalake_silver_dividas`, `semantic_painel_dividas`, `evidencias_painel_dividas` *append-only* — total 22 tabelas), seed coerente nos 3 perfis (Carlos 50%, Mariana 10%, Pedro 4%), rotas externas Open Finance/SCR e capacidade reutilizável `/api/v1/capacidades/painel-dividas/{id}` + `/evolucao`.
+
 ## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 
 [Plano e três BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · [Validação](../validation/chg44.md). Implementado na branch `main`: `POST /api/v1/sessao/entrar` retorna `conta_selecionada` sem chamar `/clientes/{id}/contas`; clique em **Minhas contas** dispara `/clientes/{id}/contas` e abre `#accounts-modal`; Home ganhou 6 atalhos, banner **Painel de Dívidas** e ícone SVG olho aberto/fechado. Sem mudança de banco (16 tabelas) ou contagem de rotas (25/27). 39 testes aprovados localmente.

@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-45 — Capacidade reutilizável do Painel de Dívidas: Open Finance, SCR e Medallion (aprovado; em implementação local)
+
+[RF-122…RF-125, RNF-53 e quatro cenários BDD](changes/CHG-45-painel-dividas-open-finance-scr-medallion.md). Proposta Spec-First aguardando aprovação explícita antes do código. Implementa fontes externas **Open Finance** (posição hoje) e **SCR** (último dia do mês anterior) condicionadas ao consentimento `autorizacoes_servicos_externos`, pipeline Medallion (**Bronze → Silver deduplicada → Gold**), alertas automáticos (incluindo 40% — Art. 7º, IV), filtros por instituição/modalidade, série de evolução sob demanda e guarda imutável de 5 anos.
+
 ## CHG-44 — Atalhos da Home, olho SVG, banner Painel de Dívidas e popup de Minhas Contas (aprovado e implementado localmente)
 
 [RF-118…RF-121, RNF-52 e três cenários BDD](changes/CHG-44-atalhos-home-olho-svg-painel-dividas-e-popup-contas.md) · [Validação](../validation/chg44.md). Aprovado explicitamente antes do código. Home reorganizada com 6 atalhos (incluindo **Preferências** abaixo de **Extrato** e **Minhas contas** como ícone abrindo popup sob demanda), banner **Painel de Dívidas** (ainda não implementado), ícone SVG de olho aberto/fechado no saldo e remoção do pré-carregamento de `/clientes/{id}/contas` na entrada. 39 testes aprovados localmente.
