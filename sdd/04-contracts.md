@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-35 — Simplificação do retorno de `/api/v1/saude` (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Mantém as **15 operações** e o envelope padrão; `GET /api/v1/saude` retorna `dados: {"status": "ok", "versao": "1.0"}` em substituição ao campo `modelo: "BASICO_1"`.
+
 ## CHG-34 — Catálogo de chaves Pix dos três usuários (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Preserva as **15 operações** e os envelopes padrão. Reconhece `pedro.demo@example.invalid` (conta 4, Pedro Poupador) nas consultas/transferências Pix e na captura não mascarada de `safe_body`, viabilizando envio entre quaisquer dois dos três clientes fictícios.

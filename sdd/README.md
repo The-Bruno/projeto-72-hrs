@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
+
+[Requisitos, impacto e quatro BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Aprovado explicitamente antes do código. Removido o rótulo artificial `BASICO_1`, DDL idempotente (`IF NOT EXISTS`), `check_schema` extensível (`TABLES.issubset(tables)`), `/api/v1/saude` simplificado para `{"status": "ok", "versao": "1.0"}` e caminhos limpos no Colab/Drive (`/content/simulador.db` e `MyDrive/SimuladorBanestes/simulador.db`). 32 testes aprovados localmente; Constituição e 15 rotas preservadas.
+
 ## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
 
 [Requisitos, impacto e quatro BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Aprovado explicitamente pelo usuário antes do código. Chave `pedro.demo@example.invalid` cadastrada na conta 4 (Pedro Poupador) no seed, reconhecida na sanitização HTTP e incluída no catálogo da tela Pix para que cada um dos 3 clientes possa enviar Pix para os outros dois (mantendo bloqueio `MESMO_TITULAR`). 32 testes aprovados localmente; sem alteração de schema, Constituição ou contagem de 15 rotas.

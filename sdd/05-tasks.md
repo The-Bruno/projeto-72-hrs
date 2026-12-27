@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
+
+[Proposta, impacto e quatro critérios de aceite](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · RF-95 e RNF-43.
+
+- [x] T-296 · Inspecionar todas as ocorrências de `BASICO_1` e `check_schema`; criar `CHG-35` e sincronizar documentos-base SDD.
+- [x] T-297 · Obter aprovação explícita do usuário para `CHG-35`.
+- [x] T-298 · Atualizar `app/schema.sql`, `app/database.py` e `app/main.py` (DDL idempotente, `check_schema` extensível e `/api/v1/saude` simplificado).
+- [x] T-299 · Atualizar `tools/colab_runtime.py`, `tools/build_notebook.py`, `colab/simulador_banestes.ipynb` e `README.md`.
+- [x] T-300 · Atualizar/adicionar testes, rodar `pytest` completo (32 aprovados), registrar `validation/chg35.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 32 testes locais](../validation/chg35.md).
+
 ## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
 
 [Proposta, impacto e quatro critérios de aceite](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · RF-94 e RNF-42.

@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
+
+[RF-95, RNF-43 e quatro cenários BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Aprovado explicitamente antes do código. `check_schema` extensível (`TABLES.issubset(tables)`) com DDL idempotente (`IF NOT EXISTS`), rótulo `BASICO_1` removido, `/api/v1/saude` retornando `{"status": "ok", "versao": "1.0"}` e caminhos limpos `/content/simulador.db` e `MyDrive/SimuladorBanestes/simulador.db` no Colab/Drive, mantendo proteção contra bancos incompatíveis. 32 testes aprovados localmente.
+
 ## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
 
 [RF-94, RNF-42 e quatro cenários BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Aprovado explicitamente antes do código. Incluída `pedro.demo@example.invalid` na conta 4 de Pedro Poupador, garantindo que cada um dos três usuários (Carlos, Mariana e Pedro) possa consultar e enviar Pix para qualquer um dos outros dois, mantendo bloqueio `MESMO_TITULAR` e **Minhas chaves Pix** para os três perfis. 32 testes aprovados localmente.

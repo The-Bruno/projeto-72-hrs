@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
+
+[Plano e quatro BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Implementado na branch isolada: `app/schema.sql` com `IF NOT EXISTS`, `check_schema` em `app/database.py` usando `TABLES.issubset(tables)` com reaplicação idempotente, `/api/v1/saude` em `app/main.py` retornando `versao: "1.0"` e caminhos/textos atualizados em `tools/colab_runtime.py`, `tools/build_notebook.py`, `colab/simulador_banestes.ipynb` e `README.md`. 32 testes aprovados localmente.
+
 ## CHG-34 — Chave Pix para os três usuários (aprovado e implementado localmente)
 
 [Plano e quatro BDD](changes/CHG-34-chave-pix-para-os-tres-usuarios.md) · [Validação](../validation/chg34.md). Adicionada `(3, 4, 'pedro.demo@example.invalid')` no seed de `app/database.py`, incluída na lista permitida de `safe_body` em `app/http.py` e no `pixCatalog` de `app/static/js/app.js`; ajustada a limpeza de `chaves_pix` na fixture `without_account` (`tests/conftest.py`). Sem mudança de schema (10 tabelas), rotas (15) ou Constituição; 32 testes aprovados localmente.
