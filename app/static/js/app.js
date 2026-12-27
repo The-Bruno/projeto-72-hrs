@@ -13,9 +13,14 @@ function loanBadge(status){
  return `<span class="loan-status" data-status="${esc(status)}">${esc(labels[status]||status)}</span>`;
 }
 const vinculoLabels={CLT_PRIVADO:'Empregado CLT (Privado)',CLT_PUBLICO:'Empregado Público (CLT)',SERVIDOR_ESTATUTARIO:'Servidor Público Estatutário',APOSENTADO_INSS:'Aposentado / Pensionista INSS',AUTONOMO:'Autônomo / Profissional Liberal'};
+const externalTerms={
+ CAIXA_FGTS:{entidade:'Caixa',titulo:'Autorizar consulta à Caixa (FGTS)',versao:'TERMO_CAIXA_FGTS_V1',finalidade:'Autorizo o Banestes a consultar meu saldo disponível do FGTS e adesão ao Saque-Aniversário junto à Caixa para avaliar elegibilidade ao Saque FGTS.'},
+ RECEITA_IRPF:{entidade:'Receita Federal',titulo:'Autorizar consulta à Receita Federal',versao:'TERMO_RECEITA_IRPF_V1',finalidade:'Autorizo o Banestes a consultar a situação e o valor da minha restituição de Imposto de Renda junto à Receita Federal para avaliar elegibilidade à Antecipação de Crédito.'}
+};
+const modalityExternalService={SAQUE_FGTS:'CAIXA_FGTS',ANTECIPACAO_CREDITO:'RECEITA_IRPF'};
 function selectClient(person){
  Object.assign(state,{client:person.id_cliente,person,account:null,accounts:[],stack:[],
-   loans:[],modalities:[],parcels:[],cards:[],keys:[],statement:null,profile:null,fgts:null,ir:null,query:null,result:null,hiddenBalance:false});
+   loans:[],modalities:[],modalityDetail:null,authorizations:null,pendingConsent:null,parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
 const button=(action,text,css='primary',extra='')=>`<button class="${css}" data-action="${action}" ${extra}>${text}</button>`;
@@ -374,7 +379,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance',externa_scr:'SCR'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -461,17 +466,22 @@ async function api(path,method='GET',body=null,key=null,technical=false){
  try{const response=await fetch(new URL(path.replace(/^\//,''),new URL('.',location.href)),{method,headers,body:body===null?undefined:JSON.stringify(body)});
  const document=await response.json();if(session!==state.session)return {ok:false,status:409};
  if(!technical){const presence={hasRequestBody:body!==null,hasResponseBody:true};showHTTP('/'+path.replace(/^\//,''),method,body,document,response.status,performance.now()-started,presence);remember({callId:document.meta.call_id,path:'/'+path.replace(/^\//,''),method,request:body,response:document,status:response.status,elapsed:performance.now()-started,...presence});if(flowCurrent(generation,correlation)){await readEvents(correlation,generation);paintFlow(document);}}
- if(!response.ok&&!technical)toast(document.erro?.mensagem||'A operação não foi concluída.',true);
+ if(!response.ok&&!technical&&document.erro?.codigo!=='AUTORIZACAO_EXTERNA_NECESSARIA')toast(document.erro?.mensagem||'A operação não foi concluída.',true);
  return {ok:response.ok,status:response.status,data:document.dados,body:document};
  }catch(error){toast('Servidor indisponível. Confira o extrato antes de repetir uma operação.',true);throw error;}finally{clearInterval(timer);flowPollTimers.delete(timer);}
 }
 function go(screen,push=true){if(push&&screen!==state.screen)state.stack.push(state.screen);state.screen=screen;render();}
 function back(){if(state.screen==='login')go('desktop',false);else go(state.stack.pop()||'home',false);}
+function consentModalHTML(){
+ if(!state.pendingConsent)return '';
+ const term=externalTerms[state.pendingConsent.servico];if(!term)return '';
+ return `<div id="consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="consent-title"><section><header><h2 id="consent-title">${esc(term.titulo)}</h2><button type="button" data-action="cancel-consent" aria-label="Fechar">×</button></header><p>${esc(term.finalidade)}</p><p class="hint">Órgão externo: ${esc(term.entidade)} · Termo ${esc(term.versao)}. Registro auditável com data/hora UTC e retenção de 5 anos. Você pode revogar em Menu → Autorizações externas.</p><button type="button" class="primary" data-action="confirm-consent">Autorizar consulta</button><button type="button" class="secondary" data-action="cancel-consent">Agora não</button></section></div>`;
+}
 function render(){
  if(state.screen!=='desktop')state.lastBanestes=state.screen;
  $('#phone').classList.toggle('dark',['login','desktop'].includes(state.screen));
- $('#screen').innerHTML=screens[state.screen]();$('#screen').scrollTop=0;
- $('#home-menu').hidden=state.screen!=='home';queueJSONLayout();
+ $('#screen').innerHTML=screens[state.screen]()+consentModalHTML();$('#screen').scrollTop=0;
+ $('#home-menu').hidden=state.screen!=='home'||!!state.pendingConsent;queueJSONLayout();
 }
 const screens={
  login(){return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"></div><div class="login-card"><div class="avatar">${esc(initials())}</div><div class="login-details"><strong>Olá, ${esc(state.person.nome_completo)}</strong><small>Cliente demonstrativo<br>Dados 100% fictícios</small></div><div class="login-actions">${button('enter','Entrar','')}${button('clients','Trocar','')}</div></div><div class="login-footer">${button('clients','⇄ Alterar cliente','')}</div></section>`;},
@@ -479,10 +489,9 @@ const screens={
  clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${esc(initials(p))}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
  accounts(){return page('Minhas contas',state.accounts.length?state.accounts.map(a=>`<button class="account-option" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.'));},
  home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos']];return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="Ocultar ou exibir saldo">◉</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>${a?`<button class="debt-banner" data-action="statement"><small>SEU DIA A DIA</small><strong>Seu saldo, com clareza.</strong><span>Consulte as entradas e saídas da sua conta.</span><b aria-hidden="true">↗</b></button>`:callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.')}${button('accounts','Minhas contas','secondary')}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
- menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
+ menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
  profile(){
-   const p=state.profile,f=state.fgts,ir=state.ir;
-   const statusIR={A_RECEBER:'A receber',PAGA:'Paga',MALHA_FINA:'Malha fina'};
+   const p=state.profile;
    return page('Meu perfil',`
      <h3>Dados profissionais</h3>
      ${p?`<article class="contract-item">
@@ -493,20 +502,25 @@ const screens={
        <small>Banco de recebimento do salário: ${esc(p.banco_recebimento_salario)}</small>
        ${p.data_admissao?`<small>Admissão em ${bankDate(p.data_admissao)}</small>`:''}
      </article>`:'<p>Dados profissionais não cadastrados.</p>'}
-     <h3>Saldo FGTS</h3>
-     ${f?.possui_fgts&&f.fgts?`<article class="contract-item">
-       <strong>Saldo disponível: ${money(f.fgts.saldo_disponivel)}</strong>
-       <small>Saldo total: ${money(f.fgts.saldo_total)}</small>
-       <small>Saque-Aniversário: ${f.fgts.saque_aniversario_ativo?'Ativo':'Inativo'}</small>
-     </article>`:callout('Sem conta FGTS vinculada a este perfil.')}
-     <h3>Restituição IR (Receita Federal)</h3>
-     ${ir?.possui_restituicao&&ir.restituicao?`<article class="contract-item">
-       <strong>${money(ir.restituicao.valor_restituicao)} · Exercício ${esc(ir.restituicao.ano_exercicio)}</strong>
-       <small>Banco de destino: ${esc(ir.restituicao.banco_destino_restituicao)}</small>
-       <small>Situação do lote: ${esc(statusIR[ir.restituicao.status_lote]||ir.restituicao.status_lote)}</small>
-       ${ir.restituicao.previsao_credito?`<small>Previsão de crédito em ${bankDate(ir.restituicao.previsao_credito)}</small>`:''}
-     </article>`:callout('Sem restituição de IR cadastrada para este perfil.')}
-     ${hint('Informações cadastrais fictícias usadas apenas para demonstração.')}`);
+     ${hint('Dados de serviços externos (Caixa FGTS e Receita Federal) são consultados somente quando necessários e com sua autorização.')}`);
+ },
+ authorizations(){
+   const data=state.authorizations||{ativas:[],historico:[]};
+   const activeHTML=data.ativas.length?data.ativas.map(a=>`
+     <article class="contract-item">
+       <strong>${esc(a.titulo)}</strong>
+       <small>Órgão externo: ${esc(a.entidade)} · Termo ${esc(a.versao_termo)}</small>
+       <small>Autorizado em ${new Date(a.ocorrido_em).toLocaleString('pt-BR')}</small>
+       <small>IP: ${esc(a.ip_origem)} · Protocolo ${esc(a.evidencia_id.slice(0,8))}</small>
+       <button type="button" class="danger-button" data-revoke="${esc(a.servico_externo)}">Revogar autorização</button>
+     </article>`).join(''):callout('Nenhuma autorização externa ativa no momento.');
+   const histHTML=data.historico.length?data.historico.map(h=>`
+     <article class="contract-item">
+       <strong>${esc(h.entidade)} · ${h.acao==='CONCEDIDA'?'Autorizada':'Revogada'}</strong>
+       <small>${new Date(h.ocorrido_em).toLocaleString('pt-BR')} · Retenção até ${bankDate(h.retencao_ate)}</small>
+       <small>Protocolo ${esc(h.evidencia_id.slice(0,8))} · SHA-256 ${esc(h.hash_sha256.slice(0,12))}…</small>
+     </article>`).join(''):'<p>Nenhum registro de auditoria nesta sessão.</p>';
+   return page('Autorizações externas',`<h3>Autorizações ativas</h3>${activeHTML}<hr class="divider"><h3>Histórico auditável (5 anos)</h3>${histHTML}`);
  },
  statement(){return page('Extrato',`<h3>${money(state.statement.saldo_atual)}</h3>${hint('Saldo atual · conta '+account().numero_conta)}${state.statement.itens.map(t=>`<article class="contract-item"><strong>${t.natureza==='CREDITO'?'+':'−'} ${money(t.valor)}</strong><small>${esc(t.descricao)}</small><small>${new Date(t.ocorrida_em).toLocaleString('pt-BR')} · Saldo ${money(t.saldo_apos_operacao)}</small></article>`).join('')}`);},
  pix(){const targets=pixCatalog.filter(k=>k.client!==state.client);return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key">${targets.map(k=>`<option value="${esc(k.key)}">${esc(k.key)}</option>`).join('')}</select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('keys','Minhas chaves Pix','secondary')}`);},
@@ -514,14 +528,26 @@ const screens={
  cards(){return page('Cartões e limites',state.cards.length?state.cards.map(c=>`<article class="contract-item"><strong>${esc(c.bandeira)} · final ${esc(c.ultimos_digitos)}</strong><small>Limite total: ${money(c.limite_total)}</small><p>Disponível: <strong>${money(c.limite_disponivel)}</strong></p><small>${esc(c.status_cartao)}</small></article>`).join(''):'<p>Nenhum cartão cadastrado.</p>');},
  loans(){
    const modalities=(state.modalities||[]).map(m=>`
-     <button type="button" class="menu-row modality-row${m.elegivel?'':' is-disabled'}" data-modality="${esc(m.codigo)}" ${m.elegivel?'':'disabled'}>
+     <button type="button" class="menu-row modality-row" data-open-modality="${esc(m.codigo)}">
        <span class="modality-info">
-         <span class="modality-title">${esc(m.nome)}${m.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</span>
-         ${m.motivo_indisponibilidade?`<small class="modality-reason">${esc(m.motivo_indisponibilidade)}</small>`:m.detalhes?.resumo?`<small class="modality-reason">${esc(m.detalhes.resumo)}</small>`:''}
+         <span class="modality-title">${esc(m.nome)}</span>
        </span>
-       <b>${m.elegivel?'›':''}</b>
+       <b>›</b>
      </button>`).join('');
    return page('Empréstimos',`<h3>Modalidades de crédito</h3><div class="modality-list">${modalities}</div><div class="modality-list"><button class="menu-row" data-action="contracts"><span>Meus contratos</span><b>›</b></button></div>`);
+ },
+ modality(){
+   const d=state.modalityDetail;if(!d)return page('Modalidade','<p>Selecione uma modalidade.</p>');
+   const statusIR={A_RECEBER:'A receber',PAGA:'Paga',MALHA_FINA:'Malha fina'};
+   let extra='';
+   if(d.codigo==='SAQUE_FGTS'){
+     const f=d.dados_externos?.fgts;
+     extra=`<h3>Saldo FGTS (Caixa)</h3>${f?.possui_fgts&&f.fgts?`<article class="contract-item"><strong>Saldo disponível: ${money(f.fgts.saldo_disponivel)}</strong><small>Saldo total: ${money(f.fgts.saldo_total)}</small><small>Saque-Aniversário: ${f.fgts.saque_aniversario_ativo?'Ativo':'Inativo'}</small></article>`:callout('Sem conta FGTS vinculada a este perfil.')}`;
+   }else if(d.codigo==='ANTECIPACAO_CREDITO'){
+     const dec=d.detalhes?.decimo_terceiro,irDet=d.detalhes?.restituicao_ir,ir=d.dados_externos?.restituicao_ir;
+     extra=`<h3>Antecipação do 13º Salário</h3><article class="contract-item"><strong>${dec?.elegivel?'Elegível':'Indisponível'}</strong>${dec?.elegivel?`<small>Direito estimado: ${dec.avos_13}/12 avos · Teto estimado (70%): ${money(dec.teto_estimado)}</small>`:`<small>${esc(dec?.motivo_indisponibilidade||'')}</small>`}</article><h3>Restituição IR (Receita Federal)</h3>${ir?.possui_restituicao&&ir.restituicao?`<article class="contract-item"><strong>${money(ir.restituicao.valor_restituicao)} · Exercício ${esc(ir.restituicao.ano_exercicio)}</strong><small>Banco de destino: ${esc(ir.restituicao.banco_destino_restituicao)} · Lote: ${esc(statusIR[ir.restituicao.status_lote]||ir.restituicao.status_lote)}</small><small>${irDet?.elegivel?'Elegível · Teto estimado (70%): '+money(irDet.teto_estimado):esc(irDet?.motivo_indisponibilidade||'')}</small></article>`:callout('Sem restituição de IR cadastrada.')}`;
+   }
+   return page(d.nome,`<h3>${esc(d.nome)} ${d.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</h3><p>${esc(d.descricao)}</p>${d.elegivel?callout('Modalidade elegível para o seu perfil.','success'):callout('Indisponível para o seu perfil: '+(d.motivo_indisponibilidade||'critério não atendido.'),'error')}${extra}${hint('Simulação e contratação desta modalidade serão definidas na etapa específica.')}`);
  },
  contracts(){
    return page('Meus contratos',state.loans.length?state.loans.map(l=>`
@@ -553,19 +579,31 @@ const actions={
  home:()=>{state.stack=[];go('home',false);},eye:()=>{state.hiddenBalance=!state.hiddenBalance;render();},
  banestes:()=>go(state.lastBanestes||'login',false),logout:()=>{state.stack=[];go('login',false);},
  enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.accounts=r.data.contas;state.account=r.data.id_conta_selecionada;state.stack=[];go('home',false);}},
- profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);const f=await api(`api/v1/clientes/${state.client}/fgts`);const ir=await api(`api/v1/clientes/${state.client}/restituicao-ir`);state.profile=p.ok?p.data:null;state.fgts=f.ok?f.data:null;state.ir=ir.ok?ir.data:null;go('profile');},
+ profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);state.profile=p.ok?p.data:null;go('profile');},
+ authorizations:async()=>{const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`);if(r.ok){state.authorizations=r.data;go('authorizations');}},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
  pix:()=>{if(hasAccount())go('pix');},cards:()=>listProducts('cards'),
- loans:async()=>{const m=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo`);if(m.ok){state.modalities=m.data.itens;go('loans');}},
+ loans:async()=>{const m=await api('api/v1/modalidades-emprestimo');if(m.ok){state.modalities=m.data.itens;go('loans');}},
  contracts:async()=>{const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.loans=r.data.itens;go('contracts');}},
+ 'cancel-consent':()=>{state.pendingConsent=null;render();},
+ 'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;await openModality(pending.codigo);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const r=await api('api/v1/pix/transferencias','POST',{id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true});if(r.ok){updateBalance(r.data.saldo_origem);state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
+async function openModality(codigo){
+ const r=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo/${codigo}/elegibilidade`);
+ if(r.ok){state.pendingConsent=null;state.modalityDetail=r.data;go('modality');}
+ else if(r.status===403&&r.body?.erro?.codigo==='AUTORIZACAO_EXTERNA_NECESSARIA'&&modalityExternalService[codigo]){
+   state.pendingConsent={servico:modalityExternalService[codigo],codigo};render();
+ }
+}
 function renderBusy(value){$$('#screen button[type=submit],#screen [data-action=transfer]').forEach(b=>b.disabled=value);}
 function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text))throw new Error('Informe até duas casas decimais.');const [a,b='']=text.split('.');return a+'.'+b.padEnd(2,'0');}
-document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!target.classList.contains('modality-row')&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
+document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
+ else if(target.dataset.openModality)await openModality(target.dataset.openModality);
+ else if(target.dataset.revoke){const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas/${target.dataset.revoke}/revogar`,'POST');if(r.ok){const list=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'GET',null,null,true);if(list.ok){state.authorizations=list.data;render();}}}
  else if(target.dataset.client)selectClient(state.clients.find(p=>p.id_cliente===Number(target.dataset.client)));
  else if(target.dataset.account){const r=await api(`api/v1/contas/${target.dataset.account}`);if(r.ok){state.account=r.data.id_conta;Object.assign(state.accounts.find(a=>a.id_conta===state.account),r.data);go('home');}}
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
