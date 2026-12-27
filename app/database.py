@@ -7,7 +7,7 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
-ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir'}
+ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir','autorizacoes_servicos_externos'}
 MODALITIES = [
     (1, 'CONSIGNADO', 'Consignado', 'Desconto em folha ou benefício previdenciário', 1, 1),
     (2, 'EMPRESTIMO_CLT', 'Empréstimo CLT', 'Crédito consignado para trabalhadores CLT', 2, 1),
@@ -175,9 +175,12 @@ class Database:
         return one(db,'SELECT * FROM transacoes WHERE id_transacao=?',(cursor.lastrowid,))
 
     def reset(self):
+        schema = Path(__file__).with_name('schema.sql').read_text(encoding='utf-8')
         with self.transaction() as db:
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            db.execute('DROP TRIGGER IF EXISTS trg_autorizacoes_no_delete')
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
+            db.executescript(schema)
             self.seed(db)
 
     def backup(self):

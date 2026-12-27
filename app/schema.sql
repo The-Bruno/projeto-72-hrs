@@ -145,6 +145,26 @@ CREATE TABLE IF NOT EXISTS restituicoes_ir (
   previsao_credito TEXT,
   atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE IF NOT EXISTS autorizacoes_servicos_externos (
+  id_autorizacao INTEGER PRIMARY KEY CHECK (id_autorizacao > 0),
+  evidencia_id TEXT NOT NULL UNIQUE,
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  servico_externo TEXT NOT NULL CHECK (servico_externo IN ('CAIXA_FGTS','RECEITA_IRPF','OPEN_FINANCE','SCR')),
+  acao TEXT NOT NULL CHECK (acao IN ('CONCEDIDA','REVOGADA')),
+  versao_termo TEXT NOT NULL,
+  finalidade TEXT NOT NULL,
+  canal TEXT NOT NULL,
+  metodo_autenticacao TEXT NOT NULL,
+  ip_origem TEXT NOT NULL,
+  user_agent TEXT NOT NULL,
+  ocorrido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  retencao_ate TEXT NOT NULL,
+  hash_sha256 TEXT NOT NULL CHECK (length(hash_sha256) = 64)
+);
+CREATE INDEX IF NOT EXISTS idx_autorizacoes_cliente_servico ON autorizacoes_servicos_externos(id_cliente,servico_externo,id_autorizacao DESC);
+CREATE TRIGGER IF NOT EXISTS trg_autorizacoes_no_update BEFORE UPDATE ON autorizacoes_servicos_externos BEGIN SELECT RAISE(ABORT,'Registro de autorizacao e imutavel (append-only).'); END;
+CREATE TRIGGER IF NOT EXISTS trg_autorizacoes_no_delete BEFORE DELETE ON autorizacoes_servicos_externos BEGIN SELECT RAISE(ABORT,'Registro de autorizacao e imutavel (append-only).'); END;
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);
