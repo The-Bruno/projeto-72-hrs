@@ -1,0 +1,51 @@
+"""Backup opcional e prontidão do servidor usados pelas células do Colab."""
+import os
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+import time
+from urllib.request import urlopen
+
+
+def configurar_banco(local_db, persistir_no_drive=False, drive_root='/content/drive'):
+    local_db = Path(local_db)
+    local_db.parent.mkdir(parents=True, exist_ok=True)
+    backup_db = None
+    if persistir_no_drive:
+        from google.colab import drive
+        drive.mount(str(drive_root))
+        backup_db = Path(drive_root) / 'MyDrive/BanestesDemo/simulador.db'
+        # O banco local em uso tem prioridade sobre o backup do Drive.
+        if backup_db.exists() and not local_db.exists():
+            temporary = local_db.with_suffix('.restore.tmp')
+            try:
+                with closing(sqlite3.connect(backup_db)) as source, closing(sqlite3.connect(temporary)) as target:
+                    source.backup(target)
+                temporary.replace(local_db)
+            finally:
+                temporary.unlink(missing_ok=True)
+    os.environ['BANESTES_DB_PATH'] = str(local_db)
+    if backup_db:
+        os.environ['BANESTES_BACKUP_PATH'] = str(backup_db)
+    else:
+        os.environ.pop('BANESTES_BACKUP_PATH', None)
+    return backup_db
+
+
+def aguardar_servidor(servidor, thread, timeout=15):
+    """Confirma o bind/startup desta instância antes de consultar sua saúde."""
+    deadline = time.monotonic() + timeout
+    url = f'http://127.0.0.1:{servidor.config.port}/api/v1/saude'
+    while time.monotonic() < deadline:
+        if not thread.is_alive():
+            raise RuntimeError('O servidor não iniciou ou encerrou. Verifique o erro acima e a porta 8000.')
+        if servidor.started and not servidor.should_exit:
+            try:
+                with urlopen(url, timeout=min(1, max(.01, deadline - time.monotonic()))) as response:
+                    if response.status == 200 and thread.is_alive() and not servidor.should_exit:
+                        return
+            except OSError:
+                pass  # A porta pode estar vinculada antes de a aplicação responder.
+        time.sleep(.1)
+    servidor.should_exit = True
+    raise RuntimeError('O servidor não ficou pronto no prazo. Verifique a saída da célula 3.')

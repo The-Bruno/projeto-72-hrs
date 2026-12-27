@@ -15,82 +15,71 @@ add('markdown','''
 # Banestes • Simulador de App e Raio-X da API
 Dados 100% fictícios. Use **Ambiente de execução → Executar tudo**. Quatro células principais; Drive, túnel e testes são opcionais. Mantenha o runtime ativo.
 
-Para atualizar uma sessão já usada: **Ambiente de execução → Reiniciar sessão** (não excluir arquivos), depois **Executar tudo**. Isso recarrega módulos/servidor com o commit novo; SQLite existente é migrado sem reset. Ative Drive para persistir além da vida do runtime. Evidências regulatórias só são geradas para procedimentos com fundamento identificado; acessos e leituras comuns não recebem guarda automática de cinco anos.
+1. **Baixar e preparar** o projeto.
+2. **Configurar o banco** (Drive opcional).
+3. **Iniciar e verificar** o servidor.
+4. **Abrir o simulador**.
+
+Para atualizar: **Ambiente de execução → Reiniciar sessão**, depois **Executar tudo**. Não exclua arquivos: o banco existente é preservado. Com Drive desligado, ele dura somente enquanto os arquivos do runtime existirem.
 
 Modo demonstrativo: carência de crédito no Pix abreviada de 24h para 0h. Limiares de risco são política demonstrativa. Evidências das áreas ainda pendentes.
 ''')
 add('code','''
+# CÉLULA 1 — Baixar o projeto e instalar as dependências
 from pathlib import Path
 import subprocess, sys, os
-if any(name == 'app' or name.startswith('app.') for name in sys.modules):
-    raise RuntimeError('Para atualizar com segurança, use Ambiente de execução → Reiniciar sessão, depois Executar tudo. Não é necessário excluir os arquivos; o SQLite existente será preservado e migrado.')
+if any(name == 'app' or name.startswith('app.') or name == 'tools.colab_runtime' for name in sys.modules):
+    raise RuntimeError('Use Ambiente de execução → Reiniciar sessão, depois Executar tudo. O banco será preservado.')
 if sys.version_info < (3, 11):
-    raise RuntimeError('Esta versão do simulador requer Python 3.11 ou superior. Selecione um runtime compatível.')
+    raise RuntimeError('Use um runtime com Python 3.11 ou superior.')
+def executar(*comando):
+    subprocess.run(comando, check=True)
 REPO = 'https://github.com/jorgyan-lab/desafio-72-hrs-v2.git'
 PROJECT = Path('/content/desafio-72-hrs-v2')
 if not (PROJECT / '.git').exists():
-    subprocess.run(['git', 'clone', '--branch', 'main', REPO, str(PROJECT)], check=True)
+    executar('git', 'clone', '--branch', 'main', REPO, str(PROJECT))
 else:
-    subprocess.run(['git', '-C', str(PROJECT), 'pull', '--ff-only'], check=True)
+    executar('git', '-C', str(PROJECT), 'pull', '--ff-only')
 os.chdir(PROJECT)
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'], check=True)
-subprocess.run([sys.executable, 'tools/check_colab_dependencies.py'], check=True)
-from importlib.metadata import version
-print('Stack:', {name: version(name) for name in ('fastapi', 'starlette', 'httpx2', 'pydantic')})
-subprocess.run([sys.executable, 'tools/fetch_vendor.py'], check=True)
-print('Repositório:', REPO)
+executar(sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt')
+executar(sys.executable, 'tools/check_colab_dependencies.py')
+executar(sys.executable, 'tools/fetch_vendor.py')
 print('Commit:', subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
 ''')
 add('code','''
-import sqlite3
+# CÉLULA 2 — Configurar o banco, sem apagar os dados existentes
+from tools.colab_runtime import configurar_banco
 PERSISTIR_NO_DRIVE = False #@param {type:"boolean"}
 MODE = 'DEMONSTRACAO' #@param ["DEMONSTRACAO", "REFERENCIA"]
 LOCAL_DB = Path('/content/banestes-runtime/simulador.db')
-LOCAL_DB.parent.mkdir(parents=True, exist_ok=True)
-BACKUP_DB = None
-if PERSISTIR_NO_DRIVE:
-    from google.colab import drive
-    drive.mount('/content/drive')
-    BACKUP_DB = Path('/content/drive/MyDrive/BanestesDemo/simulador.db')
-    if BACKUP_DB.exists() and not LOCAL_DB.exists():
-        with sqlite3.connect(BACKUP_DB) as source, sqlite3.connect(LOCAL_DB) as target:
-            source.backup(target)
-os.environ['BANESTES_DB_PATH'] = str(LOCAL_DB)
-if BACKUP_DB: os.environ['BANESTES_BACKUP_PATH'] = str(BACKUP_DB)
-else: os.environ.pop('BANESTES_BACKUP_PATH', None)
+BACKUP_DB = configurar_banco(LOCAL_DB, persistir_no_drive=PERSISTIR_NO_DRIVE)
 print('SQLite local:', LOCAL_DB, '· Drive:', bool(BACKUP_DB))
 ''')
 add('code','''
-import threading, time, urllib.request
-import uvicorn
+# CÉLULA 3 — Criar a aplicação, iniciar o servidor e verificar se está pronto
+import threading, uvicorn
 from app.main import create_app
+from tools.colab_runtime import aguardar_servidor
 if not globals().get('banestes_thread') or not banestes_thread.is_alive():
-    # A comunicação entre serviços usa a mesma porta, pelo loopback do kernel.
     banestes_app = create_app(str(LOCAL_DB), mode=MODE, backup_path=str(BACKUP_DB) if BACKUP_DB else None, internal_base_url='http://127.0.0.1:8000')
     banestes_server = uvicorn.Server(uvicorn.Config(banestes_app, host='0.0.0.0', port=8000, log_level='warning'))
     banestes_thread = threading.Thread(target=banestes_server.run, daemon=True)
     banestes_thread.start()
-for attempt in range(60):
-    try:
-        with urllib.request.urlopen('http://127.0.0.1:8000/api/v1/saude', timeout=1) as response:
-            assert response.status == 200
-        break
-    except Exception:
-        time.sleep(0.25)
-else:
-    raise RuntimeError('O servidor não iniciou. Verifique a saída da célula.')
-print('FastAPI pronto na porta 8000; APIs entre serviços via TCP loopback; recursos inline/base64.')
+aguardar_servidor(banestes_server, banestes_thread)
+print('Servidor pronto na porta 8000. Execute a célula 4.')
 ''')
 add('code','''
+# CÉLULA 4 — Abrir o simulador em uma nova janela
 from google.colab import output
 output.serve_kernel_port_as_window(8000)
 print('Se a janela não abrir automaticamente, clique no link acima. Mantenha o runtime ativo.')
 ''')
 add('markdown','''
 ## Opcionais
-As células abaixo só executam quando habilitadas. O túnel não é necessário para o fluxo padrão.
+As células abaixo ficam desligadas por padrão. Para compartilhar com amigos, habilite **TUNEL_PUBLICO** e mantenha o runtime ativo. Para verificar os critérios de aceite, habilite **EXECUTAR_TESTES**. Drive é habilitado na célula 2; o auxiliar restaura o backup somente quando ainda não existe banco local e configura os próximos backups.
 ''')
 add('code','''
+# OPCIONAL — Criar um link público temporário
 TUNEL_PUBLICO = False #@param {type:"boolean"}
 if TUNEL_PUBLICO:
     import urllib.request
@@ -102,6 +91,7 @@ if TUNEL_PUBLICO:
     print('URL do túnel na saída do processo; somente dados fictícios.')
 ''')
 add('code','''
+# OPCIONAL — Instalar e executar a suíte de testes
 EXECUTAR_TESTES = False #@param {type:"boolean"}
 if EXECUTAR_TESTES:
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements-test.txt'], check=True)
