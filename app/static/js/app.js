@@ -15,7 +15,7 @@ function loanBadge(status){
 const vinculoLabels={CLT_PRIVADO:'Empregado CLT (Privado)',CLT_PUBLICO:'Empregado Público (CLT)',SERVIDOR_ESTATUTARIO:'Servidor Público Estatutário',APOSENTADO_INSS:'Aposentado / Pensionista INSS',AUTONOMO:'Autônomo / Profissional Liberal'};
 function selectClient(person){
  Object.assign(state,{client:person.id_cliente,person,account:null,accounts:[],stack:[],
-   loans:[],parcels:[],cards:[],keys:[],statement:null,profile:null,fgts:null,query:null,result:null,hiddenBalance:false});
+   loans:[],modalities:[],parcels:[],cards:[],keys:[],statement:null,profile:null,fgts:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
 const button=(action,text,css='primary',extra='')=>`<button class="${css}" data-action="${action}" ${extra}>${text}</button>`;
@@ -504,14 +504,23 @@ const screens={
  recipient(){return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div>${hint('Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);},
  cards(){return page('Cartões e limites',state.cards.length?state.cards.map(c=>`<article class="contract-item"><strong>${esc(c.bandeira)} · final ${esc(c.ultimos_digitos)}</strong><small>Limite total: ${money(c.limite_total)}</small><p>Disponível: <strong>${money(c.limite_disponivel)}</strong></p><small>${esc(c.status_cartao)}</small></article>`).join(''):'<p>Nenhum cartão cadastrado.</p>');},
  loans(){
-   return page('Empréstimos',state.loans.length?state.loans.map(l=>`
+   const modalities=(state.modalities||[]).map(m=>`
+     <button type="button" class="menu-row modality-row${m.elegivel?'':' is-disabled'}" data-modality="${esc(m.codigo)}" ${m.elegivel?'':'disabled'}>
+       <span class="modality-info">
+         <span class="modality-title">${esc(m.nome)}${m.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</span>
+         ${m.motivo_indisponibilidade?`<small class="modality-reason">${esc(m.motivo_indisponibilidade)}</small>`:''}
+       </span>
+       <b>${m.elegivel?'›':''}</b>
+     </button>`).join('');
+   const contracts=state.loans.length?state.loans.map(l=>`
      <article class="contract-item">
        <strong>Empréstimo ${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong>
        <small>Valor liberado ${money(l.valor_liberado)}</small>
        <small>${l.quantidade_parcelas} parcelas de ${money(l.valor_parcela)}</small>
        <small>${l.id_conta_destino===null?'Sem conta de destino':'Conta de destino '+l.id_conta_destino}</small>
        <button data-loan="${l.id_emprestimo}">Visualizar parcelas ›</button>
-     </article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>');
+     </article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>';
+   return page('Empréstimos',`<h3>Modalidades de crédito</h3><div class="modality-list">${modalities}</div><hr class="divider"><h3>Meus contratos</h3>${contracts}`);
  },
  installments(){
    return page('Parcelas do empréstimo',state.parcels.map(p=>`
@@ -535,13 +544,14 @@ const actions={
  enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.accounts=r.data.contas;state.account=r.data.id_conta_selecionada;state.stack=[];go('home',false);}},
  profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);const f=await api(`api/v1/clientes/${state.client}/fgts`);state.profile=p.ok?p.data:null;state.fgts=f.ok?f.data:null;go('profile');},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
- pix:()=>{if(hasAccount())go('pix');},cards:()=>listProducts('cards'),loans:()=>listProducts('loans'),
+ pix:()=>{if(hasAccount())go('pix');},cards:()=>listProducts('cards'),
+ loans:async()=>{const m=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo`);const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.modalities=m.ok?m.data.itens:[];state.loans=r.data.itens;go('loans');}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const r=await api('api/v1/pix/transferencias','POST',{id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true});if(r.ok){updateBalance(r.data.saldo_origem);state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
 function renderBusy(value){$$('#screen button[type=submit],#screen [data-action=transfer]').forEach(b=>b.disabled=value);}
 function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text))throw new Error('Informe até duas casas decimais.');const [a,b='']=text.split('.');return a+'.'+b.padEnd(2,'0');}
-document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
+document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!target.classList.contains('modality-row')&&!state.busy)localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
  else if(target.dataset.client)selectClient(state.clients.find(p=>p.id_cliente===Number(target.dataset.client)));

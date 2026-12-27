@@ -202,3 +202,10 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .flow-block.is-external .flow-label{color:#005a46}
 .flow-external-tag{display:inline-flex;align-items:center;gap:4px;margin-bottom:5px;padding:3px 8px;border-radius:6px;background:#006850;color:#fff;font-size:11px;line-height:1.25;font-weight:900;letter-spacing:.2px}
 .flow-block.is-external.blocked .flow-external-tag{background:#a22c20}
+/* CHG-38: lista de modalidades de crédito no mesmo padrão visual do Menu. */
+.modality-list{margin:4px -17px 8px;border-top:1px solid #edf0f5}
+.modality-row{min-height:52px;padding:10px 17px}
+.modality-row .modality-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.modality-row .modality-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-weight:500}
+.modality-row .modality-reason{font-size:10px;color:#728398;line-height:1.35}
+.modality-row.is-disabled{opacity:.5;cursor:not-allowed;color:#6b7c93}
