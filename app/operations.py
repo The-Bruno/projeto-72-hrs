@@ -1,0 +1,119 @@
+"""Operações do modelo básico; sem motor ou estruturas regulatórias antecipadas."""
+from uuid import uuid4
+from decimal import Decimal
+from app.database import one, many
+from app.models import cents, reais, MAX_MONEY
+
+
+class BusinessError(Exception):
+    def __init__(self,status,code,message):
+        self.status,self.code,self.message = status,code,message
+
+
+def require(condition,status,code,message):
+    if not condition:raise BusinessError(status,code,message)
+
+
+def dto(record):
+    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago'}
+    return {key:reais(value) if key in fields else format(Decimal(value)/10000,'.4f') if key=='taxa_juros_mensal' else value for key,value in record.items()}
+
+
+class Operations:
+    def __init__(self, database):
+        self.db = database
+
+    def client(self, db, client):
+        value = one(db,'SELECT * FROM clientes WHERE id_cliente=?',(client,))
+        require(value,404,'CLIENTE_AUSENTE','Cliente fictício não encontrado.')
+        return value
+
+    def account(self, db, account, client, active=False):
+        value = one(db,'SELECT c.*,a.numero_agencia,t.codigo AS tipo_conta FROM contas c JOIN agencias a USING(id_agencia) JOIN tipos_contas t USING(id_tipo_conta) WHERE id_conta=?',(account,))
+        require(value,404,'CONTA_AUSENTE','Conta fictícia não encontrada.')
+        require(value['id_cliente']==client,403,'TITULAR_DIVERGENTE','A conta não pertence ao cliente selecionado.')
+        if active:
+            require(self.client(db,client)['status_cadastro']=='ATIVO',409,'CLIENTE_INATIVO','O cadastro não está ativo.')
+            require(value['status_conta']=='ATIVA',409,'CONTA_INATIVA','A conta não está ativa.')
+        return value
+
+    def clients(self):
+        with self.db.connect() as db:return {'itens':many(db,'SELECT id_cliente,nome_completo,status_cadastro FROM clientes ORDER BY id_cliente')}
+
+    def client_details(self,client):
+        with self.db.connect() as db:
+            value=self.client(db,client)
+            value['endereco']=one(db,'SELECT * FROM enderecos WHERE id_endereco=?',(value['id_endereco'],))
+            return value
+
+    def accounts(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            ids=many(db,'SELECT id_conta FROM contas WHERE id_cliente=? ORDER BY id_conta',(client,))
+            return {'itens':[dto(self.account(db,r['id_conta'],client)) for r in ids]}
+
+    def account_details(self,account,client):
+        with self.db.connect() as db:return dto(self.account(db,account,client))
+
+    def statement(self,account,client,limit):
+        with self.db.connect() as db:
+            value=self.account(db,account,client)
+            return {'id_conta':account,'saldo_atual':reais(value['saldo_atual']),'itens':[dto(r) for r in many(db,'SELECT * FROM transacoes WHERE id_conta=? ORDER BY ocorrida_em DESC,id_transacao DESC LIMIT ?',(account,limit))]}
+
+    def movement(self,account,client,value,nature):
+        value=cents(value)
+        require(0<value<=MAX_MONEY,422,'VALOR_INVALIDO','Informe valor positivo, dentro do limite permitido.')
+        with self.db.transaction() as db:
+            current=self.account(db,account,client,True)
+            balance=current['saldo_atual']+(value if nature=='CREDITO' else -value)
+            require(balance>=0,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum lançamento foi feito.')
+            require(balance<=MAX_MONEY,422,'LIMITE_MONETARIO','O saldo ultrapassaria o limite do modelo.')
+            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(balance,account))
+            transaction=self.db.ledger(db,account,'DEPOSITO' if nature=='CREDITO' else 'SAQUE',nature,value,balance)
+        return {'transacao':dto(transaction),'saldo_atual':reais(balance)}
+
+    def keys(self,account,client):
+        with self.db.connect() as db:
+            self.account(db,account,client)
+            return {'itens':many(db,'SELECT * FROM chaves_pix WHERE id_conta=? ORDER BY id_chave_pix',(account,))}
+
+    def lookup(self,key):
+        with self.db.connect() as db:
+            record=one(db,'SELECT p.*,c.id_cliente,c.status_conta,l.nome_completo,l.status_cadastro FROM chaves_pix p JOIN contas c USING(id_conta) JOIN clientes l USING(id_cliente) WHERE p.valor_chave=? AND p.ativa=1',(key,))
+            require(record,404,'CHAVE_AUSENTE','Chave fictícia inexistente ou inativa.')
+            require(record['status_conta']=='ATIVA' and record['status_cadastro']=='ATIVO',409,'DESTINO_INATIVO','O destino não está ativo.')
+            return {'id_chave_pix':record['id_chave_pix'],'id_conta_destino':record['id_conta'],'destinatario':{'id_cliente':record['id_cliente'],'nome_completo':record['nome_completo']},'ativa':True}
+
+    def transfer(self,client,body,identified):
+        value=cents(body.valor)
+        require(0<value<=MAX_MONEY,422,'VALOR_INVALIDO','Informe valor positivo, dentro do limite permitido.')
+        require(identified['id_conta_destino']==body.id_conta_destino_confirmada,409,'DESTINO_ALTERADO','Confira novamente o destinatário.')
+        require(body.id_conta_origem!=body.id_conta_destino_confirmada,422,'MESMA_CONTA','Escolha uma conta de destino diferente.')
+        with self.db.transaction() as db:
+            # Releitura dentro da transação evita troca de chave/estado após a consulta HTTP.
+            key=one(db,'SELECT * FROM chaves_pix WHERE id_chave_pix=? AND ativa=1',(identified['id_chave_pix'],))
+            require(key and key['id_conta']==body.id_conta_destino_confirmada and key['valor_chave']==body.chave_pix_destino,409,'DESTINO_ALTERADO','Confira novamente o destinatário.')
+            source=self.account(db,body.id_conta_origem,client,True)
+            destination=self.account(db,key['id_conta'],identified['destinatario']['id_cliente'],True)
+            require(source['saldo_atual']>=value,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum Pix foi feito.')
+            require(destination['saldo_atual']+value<=MAX_MONEY,422,'LIMITE_MONETARIO','O saldo de destino ultrapassaria o limite do modelo.')
+            e2e=str(uuid4());source_balance=source['saldo_atual']-value;destination_balance=destination['saldo_atual']+value
+            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(source_balance,source['id_conta']))
+            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(destination_balance,destination['id_conta']))
+            debit=self.db.ledger(db,source['id_conta'],'PIX_ENVIADO','DEBITO',value,source_balance,e2e,body.chave_pix_destino)
+            own_key=one(db,'SELECT valor_chave FROM chaves_pix WHERE id_conta=? AND ativa=1 ORDER BY id_chave_pix LIMIT 1',(source['id_conta'],))
+            credit=self.db.ledger(db,destination['id_conta'],'PIX_RECEBIDO','CREDITO',value,destination_balance,e2e,own_key['valor_chave'] if own_key else None)
+        return {'codigo_e2e_pix':e2e,'debito':dto(debit),'credito':dto(credit),'saldo_origem':reais(source_balance)}
+
+    def products(self,client,kind):
+        with self.db.connect() as db:
+            self.client(db,client)
+            table,order=('cartoes_credito','id_cartao') if kind=='cartoes' else ('emprestimos','id_emprestimo')
+            return {'itens':[dto(r) for r in many(db,f'SELECT * FROM {table} WHERE id_cliente=? ORDER BY {order}',(client,))]}
+
+    def installments(self,loan,client):
+        with self.db.connect() as db:
+            value=one(db,'SELECT * FROM emprestimos WHERE id_emprestimo=?',(loan,))
+            require(value,404,'EMPRESTIMO_AUSENTE','Empréstimo fictício não encontrado.')
+            require(value['id_cliente']==client,403,'TITULAR_DIVERGENTE','O empréstimo não pertence ao cliente selecionado.')
+            return {'id_emprestimo':loan,'itens':[dto(r) for r in many(db,'SELECT * FROM parcelas_emprestimo WHERE id_emprestimo=? ORDER BY numero_parcela',(loan,))]}

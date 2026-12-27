@@ -1,44 +1,137 @@
-"""Uma aplicação/porta/SQLite; dependências de negócio trafegam por HTTP/TCP."""
-import asyncio
+"""BASICO_1: quatorze operações bancárias e três técnicas, em uma porta."""
 import os
+import sqlite3
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from app.api.exceptions import install_exception_handlers
-from app.api.openapi import configure_openapi
-from app.api.routers import web
-from app.infrastructure.demo import router as demo
-from app.infrastructure.audit import router as auditoria
-from app.infrastructure.tracing import router as observabilidade
-from app.modules.operacoes_bancarias import router as contas, internal_router
-from app.modules.consentimentos import router as consentimentos
-from app.modules.emprestimos import router as emprestimos
-from app.modules.painel_dividas import router as capacidades
-from app.modules.motor_credito import router as motor
-from app.modules.ofertas import router as ofertas
-from app.modules.pix import router as pix
-from app.modules.cartoes import router as cartoes
-from app.modules.fontes_externas import router as externas
-from app.modules.documentacao import router as documentacao
-from app.bootstrap import ApplicationServices
-from app.infrastructure.http.runtime import Transporte,ContextoHTTP
-from app.infrastructure.persistence.database import Store
+from typing import Annotated
+from fastapi import FastAPI, Request, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.openapi.utils import get_openapi
+from starlette.exceptions import HTTPException
+from app import models as m
+from app.database import Database
+from app.operations import Operations, BusinessError, require
+from app.http import LocalHTTP, Trace, install_capture, response
+from app.web.rendering import render_page
 
-def create_app(db_path=None,mode='DEMONSTRACAO',clock=None,backup_path=None,internal_base_url=None):
-    arguments=dict(mode=mode,backup_path=backup_path or os.getenv('BANESTES_BACKUP_PATH'))
-    if clock:arguments['clock']=clock
-    store=Store(db_path or os.getenv('BANESTES_DB_PATH','runtime/simulador.db'),**arguments)
-    transport=Transporte(store,internal_base_url or os.getenv('BANESTES_INTERNAL_BASE_URL','http://127.0.0.1:8000'))
+def create_app(db_path=None,backup_path=None,internal_base_url=None):
+    database=Database(db_path or os.getenv('BANESTES_DB_PATH','runtime/simulador.db'),backup_path or os.getenv('BANESTES_BACKUP_PATH'))
+    operations=Operations(database)
+    transport=LocalHTTP(internal_base_url or os.getenv('BANESTES_INTERNAL_BASE_URL','http://127.0.0.1:8000'))
     @asynccontextmanager
     async def lifespan(app):
-        await transport.abrir()
+        await transport.open()
         try:yield
-        finally:await transport.fechar()
-    app=FastAPI(title='Banestes Demo • BCB 601, 602 e 603',version='1.0.0',docs_url=None,redoc_url=None,lifespan=lifespan)
-    app.state.store=store;app.state.transport=transport;app.state.gate=asyncio.Lock()
-    app.state.services=ApplicationServices(store,transport)
-    app.add_middleware(ContextoHTTP)
-    install_exception_handlers(app)
-    for routes in (web,demo,contas,consentimentos,capacidades,motor,emprestimos,ofertas,pix,cartoes,externas,auditoria,observabilidade,internal_router,documentacao):
-        app.include_router(routes.router)
-    configure_openapi(app)
+        finally:await transport.close()
+    errors={status:{'model':m.Envelope,'description':'Erro do núcleo bancário simples'} for status in (403,404,405,409,422,500,503)}
+    app=FastAPI(title='Banestes • Núcleo bancário simples',version='2.0.0',docs_url=None,redoc_url=None,lifespan=lifespan,responses=errors)
+    app.state.database=database;app.state.operations=operations;app.state.trace=Trace();app.state.transport=transport
+    install_capture(app)
+
+    def client(request,target=None):
+        raw=request.headers.get('X-Cliente-ID')
+        require(raw and raw.isdigit() and 0<int(raw)<=2147483647,403,'CONTEXTO_AUSENTE','Selecione um cliente demonstrativo.')
+        value=int(raw);require(target is None or target==value,403,'TITULAR_DIVERGENTE','O recurso não pertence ao cliente selecionado.')
+        request.state.client=value
+        return value
+
+    def changed(request,data):
+        try:database.backup()
+        except (OSError,sqlite3.Error):request.app.state.backup_status='FALHOU'
+        return response(request,data,201)
+
+    @app.exception_handler(BusinessError)
+    async def domain_error(request,exc):return response(request,status=exc.status,error={'codigo':exc.code,'mensagem':exc.message})
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request,exc):return response(request,status=422,error={'codigo':'VALIDACAO','mensagem':'Revise tipos, campos obrigatórios e valores. Use reais com duas casas decimais.'})
+    @app.exception_handler(HTTPException)
+    async def http_error(request,exc):return response(request,status=exc.status_code,error={'codigo':'HTTP','mensagem':'Recurso ausente ou método não disponível nesta base.'})
+    @app.exception_handler(sqlite3.Error)
+    async def persistence_error(request,exc):return response(request,status=503,error={'codigo':'PERSISTENCIA_INDISPONIVEL','mensagem':'Falha de persistência; nenhuma movimentação parcial foi confirmada.'})
+
+    @app.get('/',include_in_schema=False)
+    async def index():return render_page()
+    @app.get('/docs',include_in_schema=False)
+    async def docs():return get_swagger_ui_html(openapi_url='openapi.json',title=app.title)
+
+    @app.get('/api/v1/clientes',response_model=m.Envelope,tags=['Clientes'])
+    async def clients(request:Request):return response(request,operations.clients())
+    @app.get('/api/v1/clientes/{id_cliente}',response_model=m.Envelope,tags=['Clientes'])
+    async def client_details(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.client_details(id_cliente))
+    @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
+    async def accounts(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.accounts(id_cliente))
+    @app.post('/api/v1/sessao/entrar',response_model=m.Envelope,tags=['Entrada'])
+    async def enter(request:Request,body:m.Enter):
+        request.state.client=body.id_cliente
+        person=await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}')
+        require(person['status_cadastro']=='ATIVO',409,'CLIENTE_INATIVO','O cadastro não está ativo.')
+        accounts=(await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}/contas'))['itens']
+        selected=next((a for a in accounts if a['id_conta']==body.id_conta),None) if body.id_conta else next((a for a in accounts if a['status_conta']=='ATIVA'),None)
+        require(body.id_conta is None or selected is not None,403,'TITULAR_DIVERGENTE','Escolha uma conta do cliente selecionado.')
+        return response(request,{'cliente':person,'contas':accounts,'id_conta_selecionada':selected['id_conta'] if selected else None})
+    @app.get('/api/v1/contas/{id_conta}',response_model=m.Envelope,tags=['Contas'])
+    async def account_details(request:Request,id_conta:m.Id):return response(request,operations.account_details(id_conta,client(request)))
+    @app.get('/api/v1/contas/{id_conta}/extrato',response_model=m.Envelope,tags=['Contas'])
+    async def statement(request:Request,id_conta:m.Id,limite:Annotated[int,Query(ge=1,le=100)]=50):return response(request,operations.statement(id_conta,client(request),limite))
+    @app.post('/api/v1/contas/{id_conta}/depositos',response_model=m.Envelope,status_code=201,tags=['Contas'])
+    async def deposit(request:Request,id_conta:m.Id,body:m.Movement):return changed(request,operations.movement(id_conta,client(request),body.valor,'CREDITO'))
+    @app.post('/api/v1/contas/{id_conta}/saques',response_model=m.Envelope,status_code=201,tags=['Contas'])
+    async def withdrawal(request:Request,id_conta:m.Id,body:m.Movement):return changed(request,operations.movement(id_conta,client(request),body.valor,'DEBITO'))
+    @app.get('/api/v1/contas/{id_conta}/chaves-pix',response_model=m.Envelope,tags=['Pix'])
+    async def keys(request:Request,id_conta:m.Id):return response(request,operations.keys(id_conta,client(request)))
+    @app.post('/api/v1/pix/consultas',response_model=m.Envelope,tags=['Pix'])
+    async def lookup(request:Request,body:m.PixLookup):
+        client(request)
+        return response(request,operations.lookup(body.chave_pix))
+    @app.post('/api/v1/pix/transferencias',response_model=m.Envelope,status_code=201,tags=['Pix'])
+    async def pix(request:Request,body:m.PixTransfer):
+        who=client(request)
+        identified=await transport.call(request,'POST','/api/v1/pix/consultas',{'chave_pix':body.chave_pix_destino})
+        return changed(request,operations.transfer(who,body,identified))
+    @app.get('/api/v1/clientes/{id_cliente}/cartoes',response_model=m.Envelope,tags=['Cartões'])
+    async def cards(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.products(id_cliente,'cartoes'))
+    @app.get('/api/v1/clientes/{id_cliente}/emprestimos',response_model=m.Envelope,tags=['Empréstimos'])
+    async def loans(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.products(id_cliente,'emprestimos'))
+    @app.get('/api/v1/emprestimos/{id_emprestimo}/parcelas',response_model=m.Envelope,tags=['Empréstimos'])
+    async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
+    @app.get('/api/v1/saude',response_model=m.Envelope,tags=['Demo'])
+    async def health(request:Request):return response(request,{'status':'ok','modelo':'BASICO_1'})
+    @app.post('/api/v1/demo/reset',response_model=m.Envelope,tags=['Demo'])
+    async def reset(request:Request,body:m.Reset):
+        require(body.confirmar,422,'CONFIRMACAO_NECESSARIA','Confirme o reinício da demonstração.')
+        database.reset();app.state.trace.clear()
+        try:database.backup()
+        except (OSError,sqlite3.Error):app.state.backup_status='FALHOU'
+        return response(request,{'reiniciado':True})
+    @app.get('/api/v1/observabilidade/interacoes/{interacao_id}/chamadas',response_model=m.Envelope,tags=['Observabilidade'])
+    async def trace(request:Request,interacao_id:str,apos_cursor:Annotated[int,Query(ge=0)]=0):return response(request,app.state.trace.read(interacao_id,apos_cursor))
+
+    def openapi():
+        if app.openapi_schema:return app.openapi_schema
+        schema=get_openapi(title=app.title,version=app.version,openapi_version='3.0.3',routes=app.routes)
+        def convert(value):
+            if isinstance(value,list):return [convert(v) for v in value]
+            if not isinstance(value,dict):return value
+            value={k:convert(v) for k,v in value.items()}
+            for boundary,base in [('exclusiveMinimum','minimum'),('exclusiveMaximum','maximum')]:
+                if boundary in value and type(value[boundary]) is not bool:value[base]=value[boundary];value[boundary]=True
+            if 'const' in value:value['enum']=[value.pop('const')]
+            if 'anyOf' in value:
+                alternatives=[v for v in value['anyOf'] if v.get('type')!='null']
+                if len(alternatives)!=len(value['anyOf']):
+                    value.pop('anyOf');value['nullable']=True
+                    if len(alternatives)==1:value.update(alternatives[0])
+                    else:value['anyOf']=alternatives
+            return value
+        app.openapi_schema=convert(schema)
+        return app.openapi_schema
+    app.openapi=openapi
     return app

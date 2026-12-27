@@ -1,0 +1,108 @@
+"""Cliente loopback e captura temporária das chamadas HTTP realmente iniciadas."""
+import json
+import re
+from collections import OrderedDict
+from time import perf_counter
+from uuid import UUID, uuid4
+import httpx2 as httpx
+from starlette.responses import JSONResponse, Response
+from app.operations import BusinessError
+
+def identifier(value=None):
+    try:return str(UUID(value))
+    except (ValueError,TypeError,AttributeError):return str(uuid4())
+
+def service(path):
+    if path.endswith('/contas'):return 'contas'
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+        if fragment in path:return name
+    return 'demo'
+
+def safe_body(body):
+    if not isinstance(body,dict):return None
+    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino_confirmada','valor','chave_pix','chave_pix_destino','confirmo_destinatario','confirmar'}
+    result={}
+    for key,value in body.items():
+        if key not in allowed:result['campos_extras_omitidos']=True
+        elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
+        elif key=='valor':result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
+        elif key.startswith('id_'):result[key]=value if type(value) is int and 0<value<=2147483647 else '[ID_INVALIDO]'
+        else:result[key]=value if type(value) is bool else '[CONFIRMACAO_INVALIDA]'
+    return result
+
+class Trace:
+    def __init__(self):
+        self.interactions=OrderedDict();self.sequence=0
+    def begin(self,request,body,path):
+        interaction=request.state.interaction
+        if interaction not in self.interactions:
+            self.interactions[interaction]=[]
+            if len(self.interactions)>200:self.interactions.popitem(last=False)
+        self.sequence+=1
+        event={'formato':'HTTP_CALL_V1','interacao_id':interaction,'call_id':request.state.call,
+               'correlation_id':request.state.correlation,'parent_call_id':request.state.parent,
+               'servico_origem':request.headers.get('X-Servico-Origem','app'),
+               'servico_destino':service(path),'ordem_inicio':self.sequence,'cursor':self.sequence,
+               'metodo':request.method,'endpoint':path,'estado':'INICIADO','status_http':None,
+               'duracao_ms':None,'request':body,'response':None}
+        self.interactions[interaction].append(event)
+        return event
+    def finish(self,event,status,payload,duration):
+        self.sequence+=1
+        event.update(estado='CONCLUIDO' if status<400 else 'FALHOU',status_http=status,response=payload,duracao_ms=round(duration),cursor=self.sequence)
+    def read(self,interaction,cursor):
+        if interaction not in self.interactions:raise BusinessError(404,'TRACE_AUSENTE','Histórico temporário inexistente ou expirado.')
+        events=self.interactions[interaction]
+        return {'itens':[e for e in events if e['cursor']>cursor],'proximo_cursor':max((e['cursor'] for e in events),default=cursor),'finalizada':all(e['estado']!='INICIADO' for e in events)}
+    def clear(self):self.interactions.clear()
+
+def response(request,data=None,status=200,error=None):
+    document={'dados':data,'erro':error,'meta':{'correlation_id':request.state.correlation,'call_id':request.state.call,'parent_call_id':request.state.parent,'duracao_ms':round((perf_counter()-request.state.started)*1000)}}
+    return JSONResponse(document,status_code=status,headers={'Cache-Control':'no-store','X-Call-ID':request.state.call,'X-Correlation-ID':request.state.correlation})
+
+def install_capture(app):
+    @app.middleware('http')
+    async def capture(request,call_next):
+        request.state.started=perf_counter();request.state.call=str(uuid4())
+        request.state.correlation=identifier(request.headers.get('X-Correlation-ID'))
+        request.state.interaction=identifier(request.headers.get('X-Interacao-ID'))
+        parent=request.headers.get('X-Parent-Call-ID');request.state.parent=identifier(parent) if parent else None
+        path=request.url.path.removeprefix(request.scope.get('root_path',''))
+        technical=path in ('/api/v1/saude','/api/v1/demo/reset') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
+        event=None
+        if path.startswith('/api/v1/') and not technical:
+            known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[0-9]{1,10}',route.path),path) for route in app.routes if hasattr(route,'path'))
+            raw=await request.body()
+            try:body=safe_body(json.loads(raw)) if raw else None
+            except (ValueError,UnicodeDecodeError):body={'conteudo_omitido':True}
+            event=app.state.trace.begin(request,body,path if known else '[ROTA_NAO_CADASTRADA]')
+        try:result=await call_next(request)
+        except Exception:result=response(request,status=500,error={'codigo':'ERRO_INTERNO','mensagem':'Falha inesperada na demonstração.'})
+        if event:
+            raw=b''.join([chunk async for chunk in result.body_iterator]) if hasattr(result,'body_iterator') else result.body
+            try:payload=json.loads(raw)
+            except (ValueError,UnicodeDecodeError):payload=None
+            app.state.trace.finish(event,result.status_code,payload,(perf_counter()-request.state.started)*1000)
+            result=Response(raw,status_code=result.status_code,headers=dict(result.headers),media_type=result.media_type)
+        return result
+
+class LocalHTTP:
+    def __init__(self,base_url):
+        from urllib.parse import urlsplit
+        address=urlsplit(base_url)
+        if address.scheme!='http' or address.hostname not in ('127.0.0.1','localhost','::1') or not address.port or address.path not in ('','/') or address.query or address.fragment or address.username:
+            raise ValueError('HTTP interno deve usar loopback e porta explícita.')
+        self.base_url=base_url;self.client=None
+    async def open(self):self.client=httpx.AsyncClient(base_url=self.base_url,timeout=5,trust_env=False)
+    async def close(self):
+        if self.client:await self.client.aclose()
+    async def call(self,request,method,path,body=None):
+        headers={'X-Correlation-ID':request.state.correlation,'X-Interacao-ID':request.state.interaction,'X-Parent-Call-ID':request.state.call,'X-Servico-Origem':service(request.url.path),'X-Cliente-ID':str(getattr(request.state,'client',request.headers.get('X-Cliente-ID','')))}
+        try:
+            result=await self.client.request(method,path,headers=headers,json=body);payload=result.json()
+        except (httpx.HTTPError,ValueError,AttributeError) as exc:
+            raise BusinessError(503,'DEPENDENCIA_INDISPONIVEL','A dependência local não respondeu. Confira o extrato antes de repetir uma operação.') from exc
+        if result.status_code>=400:
+            error=payload.get('erro') or {}
+            raise BusinessError(result.status_code,error.get('codigo','DEPENDENCIA_RECUSOU'),error.get('mensagem','A dependência recusou a operação.'))
+        return payload['dados']
