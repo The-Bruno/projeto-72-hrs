@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
+
+[Requisitos, DDL e cinco BDD](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Aprovado explicitamente antes do código. Adicionadas `dados_profissionais` (`CLT_PRIVADO`, `CLT_PUBLICO`, `SERVIDOR_ESTATUTARIO`, `APOSENTADO_INSS`, `AUTONOMO` e salário mensal em centavos) e `saldos_fgts` (opcional por cliente), duas rotas REST de consulta (`15` → `17` rotas) e a tela somente leitura **Meu perfil**. 34 testes aprovados localmente; Constituição preservada e sem antecipação de modalidades de crédito.
+
 ## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
 
 [Requisitos, impacto e quatro BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Aprovado explicitamente antes do código. Removido o rótulo artificial `BASICO_1`, DDL idempotente (`IF NOT EXISTS`), `check_schema` extensível (`TABLES.issubset(tables)`), `/api/v1/saude` simplificado para `{"status": "ok", "versao": "1.0"}` e caminhos limpos no Colab/Drive (`/content/simulador.db` e `MyDrive/SimuladorBanestes/simulador.db`). 32 testes aprovados localmente; Constituição e 15 rotas preservadas.

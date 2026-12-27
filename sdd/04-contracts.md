@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-36 — Consultas de dados profissionais e saldo FGTS (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Acrescentadas `GET /api/v1/clientes/{id_cliente}/dados-profissionais` e `GET /api/v1/clientes/{id_cliente}/fgts` (**17 operações**: 14 de negócio + 3 técnicas) e incluídos `dados_profissionais` e `saldo_fgts` (`nullable`) em `GET /api/v1/clientes/{id_cliente}`. Valores monetários em string decimal de reais com duas casas; isolamento por `X-Cliente-ID` (`403`).
+
 ## CHG-35 — Simplificação do retorno de `/api/v1/saude` (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Mantém as **15 operações** e o envelope padrão; `GET /api/v1/saude` retorna `dados: {"status": "ok", "versao": "1.0"}` em substituição ao campo `modelo: "BASICO_1"`.

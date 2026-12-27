@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
+
+[RF-96, RF-97, RF-98, RNF-44 e cinco cenários BDD](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Aprovado explicitamente antes do código. Cadastrados vínculo profissional (`CLT_PRIVADO`, `CLT_PUBLICO`, `SERVIDOR_ESTATUTARIO`, `APOSENTADO_INSS`, `AUTONOMO`), salário mensal e saldo FGTS opcional por cliente, expondo consultas somente leitura na API e a tela **Meu perfil** no Menu, sem antecipar regras ou modalidades de crédito. 34 testes aprovados localmente.
+
 ## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
 
 [RF-95, RNF-43 e quatro cenários BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Aprovado explicitamente antes do código. `check_schema` extensível (`TABLES.issubset(tables)`) com DDL idempotente (`IF NOT EXISTS`), rótulo `BASICO_1` removido, `/api/v1/saude` retornando `{"status": "ok", "versao": "1.0"}` e caminhos limpos `/content/simulador.db` e `MyDrive/SimuladorBanestes/simulador.db` no Colab/Drive, mantendo proteção contra bancos incompatíveis. 32 testes aprovados localmente.

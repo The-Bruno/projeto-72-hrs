@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
+
+[Plano, DDL e cinco BDD](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · [Validação](../validation/chg36.md). Implementado na branch isolada: `dados_profissionais` e `saldos_fgts` em `app/schema.sql` (`IF NOT EXISTS`), seed/reset em `app/database.py`, rotas `GET /api/v1/clientes/{id_cliente}/dados-profissionais` e `GET /api/v1/clientes/{id_cliente}/fgts` (além de enriquecimento de `GET /api/v1/clientes/{id_cliente}`) e tela **Meu perfil** em `app/static/js/app.js`. 34 testes aprovados localmente.
+
 ## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
 
 [Plano e quatro BDD](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · [Validação](../validation/chg35.md). Implementado na branch isolada: `app/schema.sql` com `IF NOT EXISTS`, `check_schema` em `app/database.py` usando `TABLES.issubset(tables)` com reaplicação idempotente, `/api/v1/saude` em `app/main.py` retornando `versao: "1.0"` e caminhos/textos atualizados em `tools/colab_runtime.py`, `tools/build_notebook.py`, `colab/simulador_banestes.ipynb` e `README.md`. 32 testes aprovados localmente.

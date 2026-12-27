@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-36 — Dados profissionais e saldo FGTS (aprovado e implementado localmente)
+
+[Proposta, DDL e cinco critérios de aceite](changes/CHG-36-dados-profissionais-e-saldo-fgts.md) · RF-96, RF-97, RF-98 e RNF-44.
+
+- [x] T-301 · Definir modelo relacional de `dados_profissionais` e `saldos_fgts`; criar `CHG-36` e sincronizar documentos-base SDD.
+- [x] T-302 · Obter aprovação explícita do usuário para `CHG-36` (Pedro como `SERVIDOR_ESTATUTARIO`).
+- [x] T-303 · Adicionar tabelas em `app/schema.sql`, seed/reset em `app/database.py` e consultas REST em `app/operations.py` e `app/main.py`.
+- [x] T-304 · Adicionar item e tela somente leitura **Meu perfil** em `app/static/js/app.js` e atualizar `README.md`/`app/README.md`.
+- [x] T-305 · Adicionar testes BDD, rodar `pytest` completo (34 aprovados), registrar `validation/chg36.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 34 testes locais](../validation/chg36.md).
+
 ## CHG-35 — Simplificação do versionamento e schema extensível (aprovado e implementado localmente)
 
 [Proposta, impacto e quatro critérios de aceite](changes/CHG-35-simplificar-versionamento-e-schema-extensivel.md) · RF-95 e RNF-43.
