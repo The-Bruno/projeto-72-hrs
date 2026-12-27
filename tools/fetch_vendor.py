@@ -6,9 +6,10 @@ URL='https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js'
 
 
 def install():
-    destination=Path(__file__).resolve().parents[1]/'app/static/chart.umd.js'
+    destination=Path(__file__).resolve().parents[1]/'app/static/vendor/chartjs/chart.umd.js'
     if destination.exists():
         return
+    destination.parent.mkdir(parents=True,exist_ok=True)
     with urlopen(URL,timeout=60) as response:
         data=response.read()
     if len(data)<100000 or b'Chart.js' not in data[:2000]:
