@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
+
+[Plano, DDL e quatro BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Implementado na branch isolada: tabela `autorizacoes_servicos_externos` *append-only* com triggers SQLite (15 tabelas), rotas de concessão/listagem/revogação, catálogo leve `GET /api/v1/modalidades-emprestimo` e elegibilidade sob demanda `/modalidades-emprestimo/{codigo}/elegibilidade`, bloqueio `403` sem autorização, modal de consentimento, tela de modalidade e **Menu → Autorizações externas**. 37 testes aprovados localmente.
+
 ## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
 
 [Plano e quatro BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Implementado na branch isolada: migração aditiva segura de `banco_recebimento_salario`, criação de `restituicoes_ir`, rotas `/restituicao-ir` → `/external/receita/v1/irpf/{id_cliente}` (`EXTERNA_RECEITA_FEDERAL` / `"Receita Federal"`), cálculo real de 13º/IR em `loan_modalities` e atualização de **Meu perfil** e **Empréstimos** em `app.js`. 38 testes aprovados localmente.

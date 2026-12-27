@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-41 — Autorizações externas e elegibilidade sob demanda por modalidade (aprovado e implementado localmente)
+
+[Escopo e critérios de aceite](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Substituída `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo` por `GET /api/v1/modalidades-emprestimo` e `GET /api/v1/clientes/{id_cliente}/modalidades-emprestimo/{codigo}/elegibilidade`, e adicionadas `GET/POST /api/v1/clientes/{id_cliente}/autorizacoes-externas` e `POST /api/v1/clientes/{id_cliente}/autorizacoes-externas/{servico_externo}/revogar` (**24 caminhos / 25 operações** OpenAPI 3.0.3). `/fgts` e `/restituicao-ir` retornam `HTTP 403` (`AUTORIZACAO_EXTERNA_NECESSARIA`) sem autorização ativa.
+
 ## CHG-40 — Consulta de Restituição IR (Receita Federal) e critérios de Antecipação (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Acrescentadas `GET /api/v1/clientes/{id_cliente}/restituicao-ir` (interna) e `GET /external/receita/v1/irpf/{id_cliente}` (externa simulada, `origem_api: "EXTERNA_RECEITA_FEDERAL"`, `entidade_externa: "Receita Federal"`), totalizando **21 operações** OpenAPI 3.0.3, com detalhamento de elegibilidade de 13º e IR na modalidade `ANTECIPACAO_CREDITO`.

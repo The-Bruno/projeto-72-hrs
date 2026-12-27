@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
+
+[RF-107…RF-110, RNF-49 e quatro cenários BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Aprovado explicitamente antes do código. Consentimento prévio *append-only* (com prova auditável de 5 anos e revogação em **Menu → Autorizações externas**) exigido antes de Caixa (FGTS) e Receita Federal (IRPF); saldo FGTS restrito a **Saque FGTS** e restituição IR restrita a **Antecipação de Crédito** (removidos de **Meu perfil**); **Empréstimos** lista as 7 modalidades habilitadas via catálogo leve e valida elegibilidade sob demanda no clique. 37 testes aprovados localmente.
+
 ## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
 
 [RF-104, RF-105, RF-106, RNF-48 e quatro cenários BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Aprovado explicitamente antes do código. Incluídos `banco_recebimento_salario` em `dados_profissionais`, tabela `restituicoes_ir`, endpoint externo simulado da Receita Federal (`↗ EXTERNO · Receita Federal`) e avaliação real de elegibilidade para 13º Salário e Restituição do IR em `/modalidades-emprestimo`, exibida em **Meu perfil** e **Empréstimos** (sem contratação ainda). 38 testes aprovados localmente.

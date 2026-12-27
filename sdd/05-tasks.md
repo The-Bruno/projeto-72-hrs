@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
+
+[Proposta, DDL e quatro critérios de aceite](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · RF-107…RF-110 e RNF-49.
+
+- [x] T-326 · Modelar `autorizacoes_servicos_externos` (*append-only* auditável), rotas de consentimento e elegibilidade sob demanda; criar `CHG-41` e sincronizar documentos-base SDD.
+- [x] T-327 · Obter aprovação explícita do usuário para `CHG-41`.
+- [x] T-328 · Implementar `autorizacoes_servicos_externos`, bloqueio `403` sem consentimento e elegibilidade sob demanda no backend.
+- [x] T-329 · Atualizar **Meu perfil**, **Empréstimos**, tela de modalidade, modal de autorização e **Menu → Autorizações externas** em `app.js`.
+- [x] T-330 · Atualizar/adicionar testes BDD, rodar `pytest` completo (37 aprovados), registrar `validation/chg41.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 37 testes locais](../validation/chg41.md).
+
 ## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
 
 [Proposta, regras e quatro critérios de aceite](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · RF-104, RF-105, RF-106 e RNF-48.

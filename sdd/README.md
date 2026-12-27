@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-41 — Autorização explícita de serviços externos e elegibilidade sob demanda (aprovado e implementado localmente)
+
+[Requisitos, DDL e quatro BDD](changes/CHG-41-autorizacao-servicos-externos-e-elegibilidade-sob-demanda.md) · [Validação](../validation/chg41.md). Aprovado explicitamente antes do código. Criada `autorizacoes_servicos_externos` (*append-only* com `evidencia_id`, `correlation_id`, IP, `user_agent`, termo/finalidade, retenção de 5 anos, `hash_sha256` e triggers), exigida autorização antes de Caixa (FGTS) e Receita Federal (IRPF), adicionada **Menu → Autorizações externas** com revogação, removidos FGTS/IR de **Meu perfil** e tornada sob demanda a elegibilidade das 7 modalidades em **Empréstimos** (24 caminhos / 25 operações). 37 testes aprovados localmente.
+
 ## CHG-40 — Base de Antecipação de Crédito: 13º Salário e Restituição IR (aprovado e implementado localmente)
 
 [Requisitos, regras e quatro BDD](changes/CHG-40-antecipacao-credito-salario-e-receita-ir.md) · [Validação](../validation/chg40.md). Aprovado explicitamente antes do código. Adicionados `banco_recebimento_salario` em `dados_profissionais`, tabela `restituicoes_ir` e endpoint externo simulado `GET /external/receita/v1/irpf/{id_cliente}` (`↗ EXTERNO · Receita Federal`, `19` → `21` rotas), aplicando critérios reais de elegibilidade para 13º (vínculo, domicílio salarial, admissão/avos) e IR (`banco_destino_restituicao == 'BANESTES'` e `A_RECEBER`). 38 testes aprovados localmente.
