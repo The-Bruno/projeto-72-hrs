@@ -284,6 +284,16 @@ class Operations:
             ids=many(db,'SELECT id_conta FROM contas WHERE id_cliente=? ORDER BY id_conta',(client,))
             return {'itens':[dto(self.account(db,r['id_conta'],client)) for r in ids]}
 
+    def default_account(self,client,preferred_id=None):
+        with self.db.connect() as db:
+            self.client(db,client)
+            if preferred_id is not None:
+                row=one(db,'SELECT id_conta FROM contas WHERE id_conta=? AND id_cliente=?',(preferred_id,client))
+                require(row,403,'TITULAR_DIVERGENTE','Escolha uma conta do cliente selecionado.')
+                return dto(self.account(db,row['id_conta'],client))
+            row=one(db,"SELECT id_conta FROM contas WHERE id_cliente=? AND status_conta='ATIVA' ORDER BY id_conta LIMIT 1",(client,))
+            return dto(self.account(db,row['id_conta'],client)) if row else None
+
     def account_details(self,account,client):
         with self.db.connect() as db:return dto(self.account(db,account,client))
 
