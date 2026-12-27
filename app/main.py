@@ -1,4 +1,4 @@
-"""Simulador Banestes: vinte operações internas, duas externas simuladas e três técnicas, em uma porta."""
+"""Simulador Banestes: vinte e duas operações internas, duas externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -69,6 +69,14 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def professional_data(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.professional_data(id_cliente))
+    @app.get('/api/v1/clientes/{id_cliente}/preferencias-ofertas',response_model=m.Envelope,tags=['Preferências de Ofertas'])
+    async def get_offer_preferences(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.get_offer_preferences(id_cliente))
+    @app.post('/api/v1/clientes/{id_cliente}/preferencias-ofertas',response_model=m.Envelope,tags=['Preferências de Ofertas'])
+    async def save_offer_preferences(request:Request,id_cliente:m.Id,body:m.OfferPreferencesInput):
+        client(request,id_cliente)
+        return changed(request,operations.record_offer_preferences(id_cliente,body.escolhas,request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),200)
     @app.get('/api/v1/clientes/{id_cliente}/autorizacoes-externas',response_model=m.Envelope,tags=['Autorizações Externas'])
     async def list_authorizations(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
@@ -111,7 +119,8 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         accounts=(await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}/contas'))['itens']
         selected=next((a for a in accounts if a['id_conta']==body.id_conta),None) if body.id_conta else next((a for a in accounts if a['status_conta']=='ATIVA'),None)
         require(body.id_conta is None or selected is not None,403,'TITULAR_DIVERGENTE','Escolha uma conta do cliente selecionado.')
-        return response(request,{'cliente':person,'contas':accounts,'id_conta_selecionada':selected['id_conta'] if selected else None})
+        flags=operations.offer_preferences_flags(body.id_cliente)
+        return response(request,{'cliente':person,'contas':accounts,'id_conta_selecionada':selected['id_conta'] if selected else None,**flags})
     @app.get('/api/v1/contas/{id_conta}',response_model=m.Envelope,tags=['Contas'])
     async def account_details(request:Request,id_conta:m.Id):return response(request,operations.account_details(id_conta,client(request)))
     @app.get('/api/v1/contas/{id_conta}/extrato',response_model=m.Envelope,tags=['Contas'])

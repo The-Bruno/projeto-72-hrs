@@ -1,7 +1,7 @@
 """Operações do modelo básico; sem motor ou estruturas regulatórias antecipadas."""
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 from decimal import Decimal
 from app.database import one, many, stamp
@@ -35,6 +35,22 @@ EXTERNAL_TERMS = {
 }
 
 
+OFFER_CATALOG = (
+    ('CONSIGNADO', 'Consignado', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Empréstimo Consignado (Res. BCB nº 602).'),
+    ('EMPRESTIMO_CLT', 'Empréstimo CLT', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Empréstimo CLT (Res. BCB nº 602).'),
+    ('CREDITO_PESSOAL', 'Crédito Pessoal', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Crédito Pessoal (Res. BCB nº 602).'),
+    ('ANTECIPACAO_CREDITO', 'Antecipação de Crédito', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Antecipação de Crédito (13º / IR) (Res. BCB nº 602).'),
+    ('CREDITO_IMOBILIARIO', 'Crédito Imobiliário', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Crédito Imobiliário (Res. BCB nº 602).'),
+    ('FINANCIAMENTO_VEICULOS_BENS', 'Financiamento de Veículos/Bens', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Financiamento de Veículos/Bens (Res. BCB nº 602).'),
+    ('SAQUE_FGTS', 'Saque FGTS', 'BCB_602', 'TERMO_OFERTAS_602_V1', 'Manifestação individual sobre o recebimento de ofertas de Saque FGTS (Res. BCB nº 602).'),
+    ('CREDITO_NO_PIX', 'Ofertas de crédito no Pix (Cartão de crédito)', 'BCB_603', 'TERMO_OFERTAS_603_PIX_V1', 'Manifestação específica e individual sobre ofertas de crédito na iniciação do Pix (Res. BCB nº 603).'),
+)
+OFFER_BY_CODE = {
+    code: {'tipo_oferta': code, 'nome': name, 'norma_referencia': norm, 'versao_termo': term, 'finalidade': purpose}
+    for code, name, norm, term, purpose in OFFER_CATALOG
+}
+
+
 def five_years_later(iso_utc):
     dt = datetime.fromisoformat(iso_utc.replace('Z', '+00:00'))
     try:
@@ -42,6 +58,11 @@ def five_years_later(iso_utc):
     except ValueError:
         future = dt.replace(year=dt.year + 5, day=28)
     return future.isoformat().replace('+00:00', 'Z')
+
+
+def twenty_four_hours_later(iso_utc):
+    dt = datetime.fromisoformat(iso_utc.replace('Z', '+00:00'))
+    return (dt + timedelta(hours=24)).isoformat().replace('+00:00', 'Z')
 
 
 def authorization_hash(payload):
@@ -102,6 +123,94 @@ class Operations:
     def has_active_authorization(self,db,client,servico):
         latest=one(db,'SELECT acao FROM autorizacoes_servicos_externos WHERE id_cliente=? AND servico_externo=? ORDER BY id_autorizacao DESC LIMIT 1',(client,servico))
         return bool(latest and latest['acao']=='CONCEDIDA')
+
+    def _offer_consent_state(self,db,client):
+        rows=many(db,'SELECT * FROM consentimentos_ofertas WHERE id_cliente=? ORDER BY id_consentimento DESC',(client,))
+        latest={}
+        for row in rows:
+            if row['tipo_oferta'] not in latest:
+                latest[row['tipo_oferta']]=row
+        return rows,latest
+
+    def has_offer_authorization(self,db,client,tipo_oferta):
+        latest=one(db,'SELECT acao FROM consentimentos_ofertas WHERE id_cliente=? AND tipo_oferta=? ORDER BY id_consentimento DESC LIMIT 1',(client,tipo_oferta))
+        return bool(latest and latest['acao']=='AUTORIZADA')
+
+    def offer_preferences_flags(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            rows,latest=self._offer_consent_state(db,client)
+            pix_row=latest.get('CREDITO_NO_PIX')
+            return {
+                'preferencias_ofertas_pendentes':len(rows)==0,
+                'credito_no_pix_autorizado':bool(pix_row and pix_row['acao']=='AUTORIZADA'),
+            }
+
+    def get_offer_preferences(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            rows,latest=self._offer_consent_state(db,client)
+        itens=[]
+        for code,name,norm,term,purpose in OFFER_CATALOG:
+            row=latest.get(code)
+            status=row['acao'] if row else 'NAO_CONFIGURADA'
+            itens.append({
+                'tipo_oferta':code,'nome':name,'norma_referencia':norm,'versao_termo':term,'finalidade':purpose,
+                'status_atual':status,'autorizada':status=='AUTORIZADA',
+                'atualizado_em':row['ocorrido_em'] if row else None,
+                'carencia_ate':row['carencia_ate'] if row and status=='AUTORIZADA' else None,
+                'evidencia_id':row['evidencia_id'] if row else None,
+            })
+        historico=[{**row,'nome':OFFER_BY_CODE[row['tipo_oferta']]['nome']} for row in rows]
+        pix_ok=bool(latest.get('CREDITO_NO_PIX') and latest['CREDITO_NO_PIX']['acao']=='AUTORIZADA')
+        return {
+            'pendente_configuracao_inicial':len(rows)==0,
+            'credito_no_pix_autorizado':pix_ok,
+            'caminho_alteracao':'Menu → Preferências de Ofertas',
+            'itens':itens,
+            'historico':historico,
+        }
+
+    def record_offer_preferences(self,client,escolhas,correlation_id,ip_origem,user_agent):
+        ip=(ip_origem or '127.0.0.1')[:64];ua=(user_agent or 'desconhecido')[:180]
+        canal='APP_BANESTES';metodo='SESSAO_APP_DEMO'
+        recorded=[]
+        with self.db.transaction() as db:
+            self.client(db,client)
+            _,latest=self._offer_consent_state(db,client)
+            for item in escolhas:
+                code=item.tipo_oferta;meta=OFFER_BY_CODE.get(code)
+                require(meta,422,'TIPO_OFERTA_INVALIDO','Modalidade de oferta inválida.')
+                prev=latest.get(code)
+                prev_action=prev['acao'] if prev else None
+                if prev_action is None:
+                    acao='AUTORIZADA' if item.autorizada else 'RECUSADA'
+                elif prev_action=='AUTORIZADA' and not item.autorizada:
+                    acao='REVOGADA'
+                elif prev_action!='AUTORIZADA' and item.autorizada:
+                    acao='AUTORIZADA'
+                else:
+                    continue
+                evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
+                carencia_ate=twenty_four_hours_later(ocorrido_em) if code=='CREDITO_NO_PIX' and acao=='AUTORIZADA' else None
+                digest=authorization_hash({
+                    'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
+                    'tipo_oferta':code,'norma_referencia':meta['norma_referencia'],'acao':acao,
+                    'carencia_ate':carencia_ate,'versao_termo':meta['versao_termo'],'finalidade':meta['finalidade'],
+                    'canal':canal,'metodo_autenticacao':metodo,'ip_origem':ip,'user_agent':ua,
+                    'ocorrido_em':ocorrido_em,'retencao_ate':retencao_ate,
+                })
+                cursor=db.execute(
+                    """INSERT INTO consentimentos_ofertas
+                       (evidencia_id,correlation_id,id_cliente,tipo_oferta,norma_referencia,acao,carencia_ate,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,retencao_ate,hash_sha256)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (evidencia_id,correlation_id,client,code,meta['norma_referencia'],acao,carencia_ate,meta['versao_termo'],meta['finalidade'],canal,metodo,ip,ua,ocorrido_em,retencao_ate,digest),
+                )
+                saved=one(db,'SELECT * FROM consentimentos_ofertas WHERE id_consentimento=?',(cursor.lastrowid,))
+                recorded.append({**saved,'nome':meta['nome']})
+        state_data=self.get_offer_preferences(client)
+        state_data['eventos_registrados']=recorded
+        return state_data
 
     def require_external_authorization(self,client,servico):
         term=EXTERNAL_TERMS.get(servico)
@@ -192,7 +301,16 @@ class Operations:
             require(record,404,'CHAVE_AUSENTE','Chave fictícia inexistente ou inativa.')
             require(record['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
             require(record['status_conta']=='ATIVA' and record['status_cadastro']=='ATIVO',409,'DESTINO_INATIVO','O destino não está ativo.')
-            return {'id_chave_pix':record['id_chave_pix'],'id_conta_destino':record['id_conta'],'destinatario':{'id_cliente':record['id_cliente'],'nome_completo':record['nome_completo']},'ativa':True}
+            pix_credit_ok=self.has_offer_authorization(db,client,'CREDITO_NO_PIX')
+            card=one(db,"SELECT * FROM cartoes_credito WHERE id_cliente=? AND status_cartao='ATIVO' ORDER BY id_cartao LIMIT 1",(client,)) if pix_credit_ok else None
+            return {
+                'id_chave_pix':record['id_chave_pix'],
+                'id_conta_destino':record['id_conta'],
+                'destinatario':{'id_cliente':record['id_cliente'],'nome_completo':record['nome_completo']},
+                'ativa':True,
+                'credito_no_pix_autorizado':pix_credit_ok,
+                'cartao_credito_disponivel':dto(card) if card else None,
+            }
 
     def transfer(self,client,body,identified):
         value=cents(body.valor)
@@ -207,15 +325,33 @@ class Operations:
             source=self.account(db,body.id_conta_origem,client,True)
             destination=self.account(db,key['id_conta'],identified['destinatario']['id_cliente'],True)
             require(destination['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
-            require(source['saldo_atual']>=value,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum Pix foi feito.')
             require(destination['saldo_atual']+value<=MAX_MONEY,422,'LIMITE_MONETARIO','O saldo de destino ultrapassaria o limite do modelo.')
-            e2e=str(uuid4());source_balance=source['saldo_atual']-value;destination_balance=destination['saldo_atual']+value
+            e2e=str(uuid4());destination_balance=destination['saldo_atual']+value
+            own_key=one(db,'SELECT valor_chave FROM chaves_pix WHERE id_conta=? AND ativa=1 ORDER BY id_chave_pix LIMIT 1',(source['id_conta'],))
+            if body.forma_pagamento=='CARTAO_CREDITO':
+                require(self.has_offer_authorization(db,client,'CREDITO_NO_PIX'),403,'CREDITO_NO_PIX_NAO_AUTORIZADO','Autorize ofertas de crédito no Pix (Res. BCB nº 603) em Preferências de Ofertas para usar o cartão no Pix.')
+                if body.id_cartao is not None:
+                    card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(body.id_cartao,))
+                    require(card,404,'CARTAO_AUSENTE','Cartão de crédito não encontrado.')
+                    require(card['id_cliente']==client,403,'TITULAR_DIVERGENTE','O cartão não pertence ao cliente selecionado.')
+                else:
+                    card=one(db,"SELECT * FROM cartoes_credito WHERE id_cliente=? AND status_cartao='ATIVO' ORDER BY id_cartao LIMIT 1",(client,))
+                    require(card,404,'CARTAO_AUSENTE','Nenhum cartão de crédito ativo encontrado para este cliente.')
+                require(card['status_cartao']=='ATIVO',409,'CARTAO_INATIVO','O cartão de crédito não está ativo.')
+                require(card['limite_disponivel']>=value,422,'LIMITE_CARTAO_INSUFICIENTE','Limite disponível no cartão insuficiente; nenhum Pix foi feito.')
+                new_limit=card['limite_disponivel']-value
+                db.execute('UPDATE cartoes_credito SET limite_disponivel=? WHERE id_cartao=?',(new_limit,card['id_cartao']))
+                db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(destination_balance,destination['id_conta']))
+                credit=self.db.ledger(db,destination['id_conta'],'PIX_RECEBIDO','CREDITO',value,destination_balance,e2e,own_key['valor_chave'] if own_key else None)
+                updated_card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(card['id_cartao'],))
+                return {'codigo_e2e_pix':e2e,'forma_pagamento':'CARTAO_CREDITO','debito':None,'credito':dto(credit),'saldo_origem':reais(source['saldo_atual']),'cartao':dto(updated_card)}
+            require(source['saldo_atual']>=value,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum Pix foi feito.')
+            source_balance=source['saldo_atual']-value
             db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(source_balance,source['id_conta']))
             db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(destination_balance,destination['id_conta']))
             debit=self.db.ledger(db,source['id_conta'],'PIX_ENVIADO','DEBITO',value,source_balance,e2e,body.chave_pix_destino)
-            own_key=one(db,'SELECT valor_chave FROM chaves_pix WHERE id_conta=? AND ativa=1 ORDER BY id_chave_pix LIMIT 1',(source['id_conta'],))
             credit=self.db.ledger(db,destination['id_conta'],'PIX_RECEBIDO','CREDITO',value,destination_balance,e2e,own_key['valor_chave'] if own_key else None)
-        return {'codigo_e2e_pix':e2e,'debito':dto(debit),'credito':dto(credit),'saldo_origem':reais(source_balance)}
+        return {'codigo_e2e_pix':e2e,'forma_pagamento':'SALDO_CONTA','debito':dto(debit),'credito':dto(credit),'saldo_origem':reais(source_balance)}
 
     def products(self,client,kind):
         with self.db.connect() as db:

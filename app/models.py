@@ -28,10 +28,40 @@ class PixTransfer(Input):
     id_conta_destino_confirmada: StrictId
     valor: Money
     confirmo_destinatario: StrictBool
+    forma_pagamento: Literal['SALDO_CONTA', 'CARTAO_CREDITO'] = 'SALDO_CONTA'
+    id_cartao: StrictId | None = None
 
     @model_validator(mode='after')
     def confirmed(self):
         if not self.confirmo_destinatario:raise ValueError('Confirme o destinatário.')
+        return self
+
+
+OfferType = Literal[
+    'CONSIGNADO',
+    'EMPRESTIMO_CLT',
+    'CREDITO_PESSOAL',
+    'ANTECIPACAO_CREDITO',
+    'CREDITO_IMOBILIARIO',
+    'FINANCIAMENTO_VEICULOS_BENS',
+    'SAQUE_FGTS',
+    'CREDITO_NO_PIX',
+]
+
+
+class OfferChoice(Input):
+    tipo_oferta: OfferType
+    autorizada: StrictBool
+
+
+class OfferPreferencesInput(Input):
+    escolhas: Annotated[list[OfferChoice], Field(min_length=1, max_length=8)]
+
+    @model_validator(mode='after')
+    def unique_types(self):
+        codes = [item.tipo_oferta for item in self.escolhas]
+        if len(codes) != len(set(codes)):
+            raise ValueError('Não repita a mesma modalidade de oferta na requisição.')
         return self
 
 
