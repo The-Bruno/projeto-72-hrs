@@ -164,11 +164,11 @@ def test_ca93_01_pix_hides_logged_in_client_keys(page):
 def test_ca98_01_profile_shows_employment_and_fgts(page):
     phone = page.locator('#screen')
     cases = [
-        ('Carlos Devedor', 'Empregado CLT (Privado)', '4.000,00', '4.500,00'),
-        ('Mariana Boa Pagadora', 'Empregado Público (CLT)', '6.000,00', '18.000,00'),
-        ('Pedro Poupador', 'Servidor Público Estatutário', '8.000,00', 'Sem conta FGTS vinculada'),
+        ('Carlos Devedor', 'Empregado CLT (Privado)', '4.000,00', '4.500,00', 'BANESTES', '1.200,00'),
+        ('Mariana Boa Pagadora', 'Empregado Público (CLT)', '6.000,00', '18.000,00', 'BANESTES', '2.500,00'),
+        ('Pedro Poupador', 'Servidor Público Estatutário', '8.000,00', 'Sem conta FGTS vinculada', 'OUTRO_BANCO', '3.800,00'),
     ]
-    for name, vinculo, salario, fgts_text in cases:
+    for name, vinculo, salario, fgts_text, sal_bank, ir_val in cases:
         page.get_by_role('button', name='Trocar', exact=True).click()
         phone.get_by_text(name, exact=True).click()
         enter(page)
@@ -176,14 +176,16 @@ def test_ca98_01_profile_shows_employment_and_fgts(page):
         phone.locator('.menu-row[data-action="profile"]').click()
         expect(phone.locator('.phone-body')).to_contain_text(vinculo)
         expect(phone.locator('.phone-body')).to_contain_text(salario)
+        expect(phone.locator('.phone-body')).to_contain_text(sal_bank)
         expect(phone.locator('.phone-body')).to_contain_text(fgts_text)
-        expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
-        ext_card = page.locator('#flow-blocks .flow-block.is-external')
-        expect(ext_card).to_have_count(1)
-        expect(ext_card.locator('.flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
-        expect(page.locator('#flow-blocks .flow-connections g')).to_have_count(1)
-        ext_card.click()
-        expect(page.locator('#origin')).to_have_text('API EXTERNA · CAIXA')
+        expect(phone.locator('.phone-body')).to_contain_text(ir_val)
+        expect(page.locator('#flow-blocks .flow-block')).to_have_count(5)
+        ext_cards = page.locator('#flow-blocks .flow-block.is-external')
+        expect(ext_cards).to_have_count(2)
+        expect(ext_cards.locator('.flow-external-tag')).to_have_text(['↗ EXTERNO · Caixa', '↗ EXTERNO · Receita Federal'])
+        expect(page.locator('#flow-blocks .flow-connections g')).to_have_count(2)
+        ext_cards.last.click()
+        expect(page.locator('#origin')).to_have_text('API EXTERNA · RECEITA FEDERAL')
         expect(page.locator('#origin')).to_have_class('origin external')
         page.locator('.tools summary').click()
         page.locator('#open-history').click()
@@ -197,11 +199,11 @@ def test_ca98_01_profile_shows_employment_and_fgts(page):
 def test_ca102_01_loans_lists_modalities_menu_style_by_profile(page):
     phone = page.locator('#screen')
     cases = [
-        ('Carlos Devedor', ['CONSIGNADO'], ['EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL'], False),
-        ('Mariana Boa Pagadora', [], ['CONSIGNADO', 'EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL'], True),
-        ('Pedro Poupador', ['EMPRESTIMO_CLT', 'SAQUE_FGTS'], ['CONSIGNADO', 'CREDITO_PESSOAL'], False),
+        ('Carlos Devedor', ['CONSIGNADO'], ['EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], False, '13º Salário disponível'),
+        ('Mariana Boa Pagadora', [], ['CONSIGNADO', 'EMPRESTIMO_CLT', 'SAQUE_FGTS', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], True, '13º Salário e Restituição IR disponíveis'),
+        ('Pedro Poupador', ['EMPRESTIMO_CLT', 'SAQUE_FGTS'], ['CONSIGNADO', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO'], False, 'Restituição IR disponível'),
     ]
-    for name, disabled_codes, enabled_codes, has_diff in cases:
+    for name, disabled_codes, enabled_codes, has_diff, ant_summary in cases:
         page.get_by_role('button', name='Trocar', exact=True).click()
         phone.get_by_text(name, exact=True).click()
         enter(page)
@@ -211,11 +213,12 @@ def test_ca102_01_loans_lists_modalities_menu_style_by_profile(page):
             expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_disabled()
         for code in enabled_codes:
             expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_enabled()
+        expect(phone.locator('.modality-row[data-modality="ANTECIPACAO_CREDITO"]')).to_contain_text(ant_summary)
         expect(phone.locator('.modality-row .badge-new')).to_have_count(2 if has_diff else 0)
-        # CA103-01: abrir Empréstimos chama somente modalidades (4 blocos), sem pré-carregar /emprestimos
-        expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+        # CA103-01 + CA106-01: abrir Empréstimos chama somente modalidades (6 blocos, incluindo Caixa + Receita), sem /emprestimos
+        expect(page.locator('#flow-blocks .flow-block')).to_have_count(6)
         assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
-        expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+        expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text(['↗ EXTERNO · Caixa', '↗ EXTERNO · Receita Federal'])
         # Clicar em modalidade habilitada não abre simulação nem apaga a tela
         phone.locator('.modality-row[data-modality="CREDITO_PESSOAL"]').click()
         expect(phone.locator('.modality-row')).to_have_count(7)

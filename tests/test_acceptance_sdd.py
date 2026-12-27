@@ -14,7 +14,7 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==19
+    assert len(schema['paths'])==21
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -299,15 +299,18 @@ def test_ca101_loan_modalities_by_profile_and_http_chain(demo):
     assert carlos['EMPRESTIMO_CLT']['elegivel'] is True and carlos['EMPRESTIMO_CLT']['condicao_diferenciada'] is False
     assert carlos['SAQUE_FGTS']['elegivel'] is True
     assert carlos['CREDITO_PESSOAL']['elegivel'] is True
-    # CA101-02: encadeamento HTTP real incluindo Caixa (FGTS)
+    # CA101-02: encadeamento HTTP real incluindo Caixa (FGTS) e Receita Federal (IRPF)
     calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
     assert [c['endpoint'] for c in calls] == [
         '/api/v1/clientes/1/modalidades-emprestimo',
         '/api/v1/clientes/1/dados-profissionais',
         '/api/v1/clientes/1/fgts',
         '/external/caixa/v1/fgts/1',
+        '/api/v1/clientes/1/restituicao-ir',
+        '/external/receita/v1/irpf/1',
     ]
     assert calls[3]['origem_api'] == 'EXTERNA_CAIXA' and calls[3]['parent_call_id'] == calls[2]['call_id']
+    assert calls[5]['origem_api'] == 'EXTERNA_RECEITA_FEDERAL' and calls[5]['entidade_externa'] == 'Receita Federal' and calls[5]['parent_call_id'] == calls[4]['call_id']
     assert demo.client.get('/api/v1/clientes/2/modalidades-emprestimo', headers={'X-Cliente-ID': '1'}).status_code == 403
     # Mariana (CLT_PUBLICO + FGTS): Consignado e CLT habilitados com condicao diferenciada
     mariana, _ = by_code(2)
@@ -319,3 +322,48 @@ def test_ca101_loan_modalities_by_profile_and_http_chain(demo):
     assert pedro['CONSIGNADO']['elegivel'] is True
     assert pedro['EMPRESTIMO_CLT']['elegivel'] is False and pedro['EMPRESTIMO_CLT']['motivo_indisponibilidade']
     assert pedro['SAQUE_FGTS']['elegivel'] is False and pedro['SAQUE_FGTS']['motivo_indisponibilidade']
+
+
+def test_ca104_ca105_ca106_anticipation_receita_and_migration(demo, tmp_path):
+    # CA104-01: encadeamento HTTP real para Receita Federal
+    interaction = str(uuid4())
+    r = demo.client.get('/api/v1/clientes/2/restituicao-ir', headers={'X-Cliente-ID': '2', 'X-Interacao-ID': interaction})
+    assert r.status_code == 200
+    assert r.json()['dados']['possui_restituicao'] is True
+    assert r.json()['dados']['restituicao']['valor_restituicao'] == '2500.00'
+    assert r.json()['dados']['restituicao']['banco_destino_restituicao'] == 'BANESTES'
+    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']
+    assert [c['endpoint'] for c in calls] == ['/api/v1/clientes/2/restituicao-ir', '/external/receita/v1/irpf/2']
+    assert calls[1]['origem_api'] == 'EXTERNA_RECEITA_FEDERAL' and calls[1]['entidade_externa'] == 'Receita Federal'
+    assert demo.client.get('/external/receita/v1/irpf/2', headers={'X-Cliente-ID': '1'}).status_code == 403
+
+    # CA105-01: critérios reais de 13º e IR nos 3 perfis
+    def ant(cid):
+        items = demo.client.get(f'/api/v1/clientes/{cid}/modalidades-emprestimo', headers={'X-Cliente-ID': str(cid)}).json()['dados']['itens']
+        return next(m for m in items if m['codigo'] == 'ANTECIPACAO_CREDITO')
+
+    c1, c2, c3 = ant(1), ant(2), ant(3)
+    assert c1['elegivel'] is True and c1['detalhes']['decimo_terceiro']['elegivel'] is True and c1['detalhes']['decimo_terceiro']['avos_13'] == 12
+    assert c1['detalhes']['restituicao_ir']['elegivel'] is False and 'SICOOB' in c1['detalhes']['restituicao_ir']['motivo_indisponibilidade']
+    assert c2['elegivel'] is True and c2['detalhes']['decimo_terceiro']['elegivel'] is True and c2['detalhes']['restituicao_ir']['elegivel'] is True
+    assert c3['elegivel'] is True and c3['detalhes']['decimo_terceiro']['elegivel'] is False and c3['detalhes']['restituicao_ir']['elegivel'] is True
+
+    # Caso de borda: AUTONOMO + IR em MALHA_FINA torna ANTECIPACAO_CREDITO inelegivel
+    with demo.database.transaction() as db:
+        db.execute("UPDATE dados_profissionais SET tipo_vinculo='AUTONOMO' WHERE id_cliente=1")
+        db.execute("UPDATE restituicoes_ir SET status_lote='MALHA_FINA' WHERE id_cliente=1")
+    blocked = ant(1)
+    assert blocked['elegivel'] is False and blocked['motivo_indisponibilidade']
+
+    # CA106-02: migração aditiva segura de banco anterior sem banco_recebimento_salario e sem restituicoes_ir
+    legacy_path = tmp_path / 'pre_chg40.db'
+    Database(legacy_path)
+    with sqlite3.connect(legacy_path) as db:
+        db.execute('DROP TABLE restituicoes_ir')
+        db.execute('ALTER TABLE dados_profissionais DROP COLUMN banco_recebimento_salario')
+        db.execute("UPDATE clientes SET nome_completo='Carlos Migrado' WHERE id_cliente=1")
+    reopened = Database(legacy_path)
+    with reopened.connect() as db:
+        assert 'restituicoes_ir' in {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert 'banco_recebimento_salario' in {r[1] for r in db.execute('PRAGMA table_info(dados_profissionais)')}
+        assert db.execute('SELECT nome_completo FROM clientes WHERE id_cliente=1').fetchone()[0] == 'Carlos Migrado'
