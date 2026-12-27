@@ -7,7 +7,7 @@ from pathlib import Path
 
 TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
-ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo'}
+ALL_TABLES = TABLES | {'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir'}
 MODALITIES = [
     (1, 'CONSIGNADO', 'Consignado', 'Desconto em folha ou benefício previdenciário', 1, 1),
     (2, 'EMPRESTIMO_CLT', 'Empréstimo CLT', 'Crédito consignado para trabalhadores CLT', 2, 1),
@@ -53,6 +53,7 @@ class Database:
                 raise RuntimeError('Banco legado incompatível com o simulador. Não foi apagado nem migrado. Use um caminho novo ou a reconstrução local autorizada.')
             else:
                 db.executescript(schema)
+                self.ensure_columns(db)
                 self.seed_modalities(db)
         if self.backup_path and self.backup_path.exists():
             with closing(sqlite3.connect(f'{self.backup_path.resolve().as_uri()}?mode=ro',uri=True)) as db:
@@ -79,6 +80,11 @@ class Database:
             db.execute('BEGIN IMMEDIATE')
             yield db
 
+    def ensure_columns(self, db):
+        cols = {r[1] for r in db.execute('PRAGMA table_info(dados_profissionais)')}
+        if cols and 'banco_recebimento_salario' not in cols:
+            db.execute("ALTER TABLE dados_profissionais ADD COLUMN banco_recebimento_salario TEXT NOT NULL DEFAULT 'BANESTES'")
+
     def seed_modalities(self, db):
         db.executemany(
             'INSERT OR IGNORE INTO modalidades_emprestimo VALUES(?,?,?,?,?,?)',
@@ -101,11 +107,11 @@ class Database:
                        (i,name,f'{i:011}',f'cliente{i}@example.invalid','2000-01-01',opened))
 
         db.executemany(
-            "INSERT INTO dados_profissionais VALUES(?,?,?,?,?,?,?,?)",
+            "INSERT INTO dados_profissionais VALUES(?,?,?,?,?,?,?,?,?)",
             [
-                (1, 1, 'CLT_PRIVADO', 'Transportadora Horizonte Demo Ltda', 'Analista de Logística', 400_000, '2022-03-10', opened),
-                (2, 2, 'CLT_PUBLICO', 'Banestes Demo S.A.', 'Analista Bancária', 600_000, '2019-08-01', opened),
-                (3, 3, 'SERVIDOR_ESTATUTARIO', 'Secretaria Estadual Demo', 'Auditor Fiscal Demo', 800_000, '2016-05-15', opened),
+                (1, 1, 'CLT_PRIVADO', 'Transportadora Horizonte Demo Ltda', 'Analista de Logística', 400_000, 'BANESTES', '2022-03-10', opened),
+                (2, 2, 'CLT_PUBLICO', 'Banestes Demo S.A.', 'Analista Bancária', 600_000, 'BANESTES', '2019-08-01', opened),
+                (3, 3, 'SERVIDOR_ESTATUTARIO', 'Secretaria Estadual Demo', 'Auditor Fiscal Demo', 800_000, 'OUTRO_BANCO', '2016-05-15', opened),
             ],
         )
         db.executemany(
@@ -113,6 +119,14 @@ class Database:
             [
                 (1, 1, 450_000, 450_000, 1, opened),
                 (2, 2, 1_800_000, 1_800_000, 1, opened),
+            ],
+        )
+        db.executemany(
+            "INSERT INTO restituicoes_ir VALUES(?,?,?,?,?,?,?,?)",
+            [
+                (1, 1, 2026, 120_000, 'SICOOB', 'A_RECEBER', '2026-08-31', opened),
+                (2, 2, 2026, 250_000, 'BANESTES', 'A_RECEBER', '2026-06-30', opened),
+                (3, 3, 2026, 380_000, 'BANESTES', 'A_RECEBER', '2026-07-31', opened),
             ],
         )
 
@@ -162,7 +176,7 @@ class Database:
 
     def reset(self):
         with self.transaction() as db:
-            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            for table in ['parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             self.seed(db)
 

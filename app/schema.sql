@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS dados_profissionais (
   empresa_orgao TEXT NOT NULL,
   cargo_ocupacao TEXT NOT NULL,
   salario_mensal INTEGER NOT NULL CHECK (typeof(salario_mensal)='integer' AND salario_mensal BETWEEN 1 AND 999999999999999),
+  banco_recebimento_salario TEXT NOT NULL DEFAULT 'BANESTES',
   data_admissao TEXT,
   atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -133,6 +134,16 @@ CREATE TABLE IF NOT EXISTS modalidades_emprestimo (
   descricao TEXT NOT NULL,
   ordem_exibicao INTEGER NOT NULL CHECK (ordem_exibicao > 0),
   ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS restituicoes_ir (
+  id_restituicao INTEGER PRIMARY KEY CHECK (id_restituicao > 0),
+  id_cliente INTEGER NOT NULL UNIQUE REFERENCES clientes(id_cliente),
+  ano_exercicio INTEGER NOT NULL CHECK (ano_exercicio >= 2020),
+  valor_restituicao INTEGER NOT NULL CHECK (typeof(valor_restituicao)='integer' AND valor_restituicao BETWEEN 0 AND 999999999999999),
+  banco_destino_restituicao TEXT NOT NULL,
+  status_lote TEXT NOT NULL CHECK (status_lote IN ('A_RECEBER','PAGA','MALHA_FINA')),
+  previsao_credito TEXT,
+  atualizado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
