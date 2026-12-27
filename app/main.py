@@ -117,10 +117,16 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         person=await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}')
         require(person['status_cadastro']=='ATIVO',409,'CLIENTE_INATIVO','O cadastro não está ativo.')
         accounts=(await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}/contas'))['itens']
+        prefs=await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}/preferencias-ofertas')
         selected=next((a for a in accounts if a['id_conta']==body.id_conta),None) if body.id_conta else next((a for a in accounts if a['status_conta']=='ATIVA'),None)
         require(body.id_conta is None or selected is not None,403,'TITULAR_DIVERGENTE','Escolha uma conta do cliente selecionado.')
-        flags=operations.offer_preferences_flags(body.id_cliente)
-        return response(request,{'cliente':person,'contas':accounts,'id_conta_selecionada':selected['id_conta'] if selected else None,**flags})
+        return response(request,{
+            'cliente':person,
+            'contas':accounts,
+            'id_conta_selecionada':selected['id_conta'] if selected else None,
+            'preferencias_ofertas_pendentes':prefs['pendente_configuracao_inicial'],
+            'credito_no_pix_autorizado':prefs['credito_no_pix_autorizado'],
+        })
     @app.get('/api/v1/contas/{id_conta}',response_model=m.Envelope,tags=['Contas'])
     async def account_details(request:Request,id_conta:m.Id):return response(request,operations.account_details(id_conta,client(request)))
     @app.get('/api/v1/contas/{id_conta}/extrato',response_model=m.Envelope,tags=['Contas'])

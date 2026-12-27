@@ -164,6 +164,8 @@ class Operations:
         historico=[{**row,'nome':OFFER_BY_CODE[row['tipo_oferta']]['nome']} for row in rows]
         pix_ok=bool(latest.get('CREDITO_NO_PIX') and latest['CREDITO_NO_PIX']['acao']=='AUTORIZADA')
         return {
+            'data_referencia':'2027-07-01',
+            'vigencia_resolucoes':{'bcb_602':'2027-03-31','bcb_603':'2027-07-01','em_vigor':True},
             'pendente_configuracao_inicial':len(rows)==0,
             'credito_no_pix_autorizado':pix_ok,
             'caminho_alteracao':'Menu → Preferências de Ofertas',
