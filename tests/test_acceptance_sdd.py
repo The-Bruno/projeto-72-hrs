@@ -123,6 +123,23 @@ def test_ca85_02_pix_pair_rechecks_and_does_not_use_credit(demo):
     assert p['saldo_origem']=='975.00'
     assert demo.client.get('/api/v1/contas/3',headers={'X-Cliente-ID':'2'}).json()['dados']['saldo_atual']=='2025.00'
 
+def test_ca93_pix_blocks_self_transfer_and_self_lookup(demo):
+    # CA93-02: consulta de chave do próprio titular retorna 422 MESMO_TITULAR
+    r=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':'carlos.demo@example.invalid'})
+    assert r.status_code==422 and r.json()['erro']['codigo']=='MESMO_TITULAR'
+    r_m=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':'mariana.demo@example.invalid'},headers={'X-Cliente-ID':'2'})
+    assert r_m.status_code==422 and r_m.json()['erro']['codigo']=='MESMO_TITULAR'
+    # CA93-03: transferência da mesma conta (1->1) e entre contas próprias (poupança 2->corrente 1)
+    for source_account in (1,2):
+        res=demo.client.post('/api/v1/pix/transferencias',json=transfer_body(id_conta_origem=source_account,chave_pix_destino='carlos.demo@example.invalid',id_conta_destino_confirmada=1))
+        assert res.status_code==422 and res.json()['erro']['codigo']=='MESMO_TITULAR'
+    assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual']=='1000.00'
+    assert demo.client.get('/api/v1/contas/2').json()['dados']['saldo_atual']=='500.00'
+    # CA93-04: transferência entre titulares distintos continua permitida (Mariana -> Carlos)
+    ok=demo.client.post('/api/v1/pix/transferencias',json={'id_conta_origem':3,'chave_pix_destino':'carlos.demo@example.invalid','id_conta_destino_confirmada':1,'valor':'10.00','confirmo_destinatario':True},headers={'X-Cliente-ID':'2'})
+    assert ok.status_code==201 and ok.json()['dados']['saldo_origem']=='1990.00'
+    assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual']=='1010.00'
+
 def test_ca86_01_products_readonly_and_isolated(demo):
     assert demo.client.get('/api/v1/clientes/3/cartoes',headers={'X-Cliente-ID':'1'}).status_code==403
     cards=demo.client.get('/api/v1/clientes/3/cartoes',headers={'X-Cliente-ID':'3'}).json()['dados']['itens']
