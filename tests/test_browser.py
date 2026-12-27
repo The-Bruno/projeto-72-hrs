@@ -57,6 +57,7 @@ def test_ca83_ca86_without_account_can_read_cards_and_loans(page, without_accoun
     expect(page.locator('.phone-body')).to_contain_text('5.000,00')
     page.get_by_role('button',name='Voltar',exact=True).first.click()
     page.get_by_role('button',name='Empréstimos',exact=True).click()
+    page.locator('[data-action="contracts"]').click()
     page.get_by_role('button',name='Visualizar parcelas ›',exact=True).click()
     expect(page.locator('.phone-body .contract-item')).to_have_count(3)
     page.get_by_role('button',name='Voltar',exact=True).first.click()
@@ -114,6 +115,7 @@ def test_ca89_01_switch_profiles_and_inspect_loans(page):
         expect(page.locator('#flow-blocks .flow-block strong')).to_have_text(
             ['Entrada', 'Entrada → Clientes', 'Entrada → Contas'])
         phone.get_by_role('button', name='Empréstimos', exact=True).click()
+        phone.locator('[data-action="contracts"]').click()
         if status:
             expect(phone.locator('.loan-status')).to_have_text(status)
             phone.get_by_role('button', name='Visualizar parcelas ›').click()
@@ -123,6 +125,7 @@ def test_ca89_01_switch_profiles_and_inspect_loans(page):
         else:
             expect(phone).to_contain_text('Nenhum empréstimo cadastrado.')
             expect(phone.locator('[data-loan]')).to_have_count(0)
+        phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
 
@@ -209,9 +212,17 @@ def test_ca102_01_loans_lists_modalities_menu_style_by_profile(page):
         for code in enabled_codes:
             expect(phone.locator(f'.modality-row[data-modality="{code}"]')).to_be_enabled()
         expect(phone.locator('.modality-row .badge-new')).to_have_count(2 if has_diff else 0)
+        # CA103-01: abrir Empréstimos chama somente modalidades (4 blocos), sem pré-carregar /emprestimos
+        expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+        assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
         expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
         # Clicar em modalidade habilitada não abre simulação nem apaga a tela
         phone.locator('.modality-row[data-modality="CREDITO_PESSOAL"]').click()
         expect(phone.locator('.modality-row')).to_have_count(7)
+        # CA103-02: clicar em Meus contratos dispara /emprestimos no Fluxo em tempo real
+        phone.locator('[data-action="contracts"]').click()
+        expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+        assert '/emprestimos' in page.locator('#flow-blocks').inner_text()
+        phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
