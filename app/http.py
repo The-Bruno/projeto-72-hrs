@@ -18,6 +18,7 @@ def origin_info(path):
     parts=[p for p in path.split('/') if p]
     provider=parts[1].lower() if len(parts)>1 else 'externa'
     if provider=='caixa':return 'EXTERNA_CAIXA','Caixa'
+    if provider=='receita':return 'EXTERNA_RECEITA_FEDERAL','Receita Federal'
     if provider=='open-finance':return 'EXTERNA_BACEN_OPEN_FINANCE','Bacen'
     if provider=='scr':return 'EXTERNA_BACEN_SCR','Bacen'
     if provider=='bacen':return 'EXTERNA_BACEN','Bacen'
@@ -30,6 +31,7 @@ def service(path):
         parts=[p for p in path.split('/') if p]
         provider=parts[1].lower() if len(parts)>1 else 'externa'
         if provider=='caixa':return 'externa_caixa'
+        if provider=='receita':return 'externa_receita'
         if provider=='open-finance':return 'externa_open_finance'
         if provider=='scr':return 'externa_scr'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')

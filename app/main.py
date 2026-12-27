@@ -1,4 +1,4 @@
-"""Simulador Banestes: quinze operações internas, uma externa simulada e três técnicas, em uma porta."""
+"""Simulador Banestes: dezesseis operações internas, duas externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -72,6 +72,14 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def external_caixa_fgts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.fgts(id_cliente))
+    @app.get('/api/v1/clientes/{id_cliente}/restituicao-ir',response_model=m.Envelope,tags=['Clientes'])
+    async def tax_refund(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,await transport.call(request,'GET',f'/external/receita/v1/irpf/{id_cliente}'))
+    @app.get('/external/receita/v1/irpf/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_receita_irpf(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.tax_refund(id_cliente))
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
     async def accounts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
@@ -111,7 +119,8 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
             if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
             else:raise
         fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
-        return response(request,operations.loan_modalities(prof,fgts_data))
+        ir_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/restituicao-ir')
+        return response(request,operations.loan_modalities(prof,fgts_data,ir_data))
     @app.get('/api/v1/clientes/{id_cliente}/emprestimos',response_model=m.Envelope,tags=['Empréstimos'])
     async def loans(request:Request,id_cliente:m.Id):
         client(request,id_cliente)

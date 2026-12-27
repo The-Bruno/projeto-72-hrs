@@ -1,6 +1,6 @@
 # Banestes • Núcleo bancário simples
 
-Base do **Simulador Banestes**, conforme os CHG-30 a CHG-38 aprovados: schema SQLite extensível (13 tabelas), dados fictícios e 19 operações REST (incluindo endpoint externo simulado da Caixa para FGTS e catálogo de modalidades de crédito). O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
+Base do **Simulador Banestes**, conforme os CHG-30 a CHG-40 aprovados: schema SQLite extensível (14 tabelas), dados fictícios e 21 operações REST (incluindo endpoints externos simulados da Caixa para FGTS e da Receita Federal para IRPF). O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
 
 ## Executar localmente
 
