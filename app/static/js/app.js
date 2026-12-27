@@ -512,15 +512,17 @@ const screens={
        </span>
        <b>${m.elegivel?'›':''}</b>
      </button>`).join('');
-   const contracts=state.loans.length?state.loans.map(l=>`
+   return page('Empréstimos',`<h3>Modalidades de crédito</h3><div class="modality-list">${modalities}</div><div class="modality-list"><button class="menu-row" data-action="contracts"><span>Meus contratos</span><b>›</b></button></div>`);
+ },
+ contracts(){
+   return page('Meus contratos',state.loans.length?state.loans.map(l=>`
      <article class="contract-item">
        <strong>Empréstimo ${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong>
        <small>Valor liberado ${money(l.valor_liberado)}</small>
        <small>${l.quantidade_parcelas} parcelas de ${money(l.valor_parcela)}</small>
        <small>${l.id_conta_destino===null?'Sem conta de destino':'Conta de destino '+l.id_conta_destino}</small>
        <button data-loan="${l.id_emprestimo}">Visualizar parcelas ›</button>
-     </article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>';
-   return page('Empréstimos',`<h3>Modalidades de crédito</h3><div class="modality-list">${modalities}</div><hr class="divider"><h3>Meus contratos</h3>${contracts}`);
+     </article>`).join(''):'<p>Nenhum empréstimo cadastrado.</p>');
  },
  installments(){
    return page('Parcelas do empréstimo',state.parcels.map(p=>`
@@ -545,7 +547,8 @@ const actions={
  profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);const f=await api(`api/v1/clientes/${state.client}/fgts`);state.profile=p.ok?p.data:null;state.fgts=f.ok?f.data:null;go('profile');},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
  pix:()=>{if(hasAccount())go('pix');},cards:()=>listProducts('cards'),
- loans:async()=>{const m=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo`);const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.modalities=m.ok?m.data.itens:[];state.loans=r.data.itens;go('loans');}},
+ loans:async()=>{const m=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo`);if(m.ok){state.modalities=m.data.itens;go('loans');}},
+ contracts:async()=>{const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.loans=r.data.itens;go('contracts');}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const r=await api('api/v1/pix/transferencias','POST',{id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true});if(r.ok){updateBalance(r.data.saldo_origem);state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
