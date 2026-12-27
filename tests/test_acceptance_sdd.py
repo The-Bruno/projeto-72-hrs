@@ -14,7 +14,7 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==17
+    assert len(schema['paths'])==18
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -256,3 +256,29 @@ def test_ca96_ca97_professional_data_and_fgts_rules(demo, tmp_path):
     with reopened.connect() as db:
         assert ALL_TABLES.issubset({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")})
         assert db.execute('SELECT nome_completo FROM clientes WHERE id_cliente=1').fetchone()[0] == 'Carlos Preservado'
+
+
+def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
+    from app.http import origin_info
+    # CA99-01: encadeamento HTTP real interno -> externo Caixa (FGTS)
+    interaction = str(uuid4())
+    r = demo.client.get('/api/v1/clientes/1/fgts', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': interaction})
+    assert r.status_code == 200
+    assert r.json()['dados']['possui_fgts'] is True and r.json()['dados']['fgts']['saldo_disponivel'] == '4500.00'
+    assert r.json()['meta']['origem_api'] == 'INTERNA' and r.json()['meta']['entidade_externa'] is None
+    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{interaction}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls] == ['/api/v1/clientes/1/fgts', '/external/caixa/v1/fgts/1']
+    parent, child = calls
+    assert child['parent_call_id'] == parent['call_id']
+    assert child['origem_api'] == 'EXTERNA_CAIXA' and child['entidade_externa'] == 'Caixa'
+    assert child['response']['meta']['origem_api'] == 'EXTERNA_CAIXA'
+    assert child['response']['meta']['entidade_externa'] == 'Caixa'
+    # CA99-02: Pedro sem FGTS e isolamento de titular no endpoint externo
+    r_pedro = demo.client.get('/api/v1/clientes/3/fgts', headers={'X-Cliente-ID': '3'})
+    assert r_pedro.status_code == 200 and r_pedro.json()['dados'] == {'possui_fgts': False, 'fgts': None}
+    assert demo.client.get('/external/caixa/v1/fgts/2', headers={'X-Cliente-ID': '1'}).status_code == 403
+    # CA100-03: classificador reutilizavel para futuras APIs externas (Bacen Open Finance / SCR)
+    assert origin_info('/api/v1/clientes/1') == ('INTERNA', None)
+    assert origin_info('/external/caixa/v1/fgts/1') == ('EXTERNA_CAIXA', 'Caixa')
+    assert origin_info('/external/open-finance/v1/clientes/1/obrigacoes') == ('EXTERNA_BACEN_OPEN_FINANCE', 'Bacen')
+    assert origin_info('/external/scr/v1/clientes/1/carteira') == ('EXTERNA_BACEN_SCR', 'Bacen')
