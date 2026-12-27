@@ -34,7 +34,7 @@ else:
     subprocess.run(['git', '-C', str(PROJECT), 'pull', '--ff-only'], check=True)
 os.chdir(PROJECT)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'], check=True)
-subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+subprocess.run([sys.executable, 'tools/check_colab_dependencies.py'], check=True)
 from importlib.metadata import version
 print('Stack:', {name: version(name) for name in ('fastapi', 'starlette', 'httpx2', 'pydantic')})
 subprocess.run([sys.executable, 'tools/fetch_vendor.py'], check=True)
