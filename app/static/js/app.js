@@ -31,10 +31,15 @@ const offerCatalog=[
  {tipo_oferta:'CREDITO_NO_PIX',nome:'Ofertas de crédito no Pix (Cartão de crédito)',norma_referencia:'BCB_603'}
 ];
 const offerStatusLabels={AUTORIZADA:'Autorizada',RECUSADA:'Recusada',REVOGADA:'Revogada',NAO_CONFIGURADA:'Não configurada'};
+const obligationTypeLabels={OPERACAO_CREDITO:'Operação de crédito',CARTAO_POS_PAGO:'Cartão pós-pago',CHEQUE_ESPECIAL:'Cheque especial',OUTROS_CREDITOS:'Outros créditos'};
+const criterioLabels={ULTIMO_DIA_MES_ANTERIOR:'Último dia do mês anterior',OPEN_FINANCE_DATA_APRESENTACAO:'Data de hoje (Open Finance)'};
+let debtChartsInstances=[];
+function destroyDebtCharts(){for(const c of debtChartsInstances){try{c.destroy();}catch{}}debtChartsInstances=[];}
 function selectClient(person){
  Object.assign(state,{client:person.id_cliente,person,account:null,selectedAccount:null,accounts:[],stack:[],
    loans:[],modalities:[],modalityDetail:null,authorizations:null,pendingConsent:null,
    offerConsentModal:false,offerSavedNotice:false,accountsModal:false,offerPrefs:null,pixPaymentMethod:'SALDO_CONTA',
+   debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
@@ -508,19 +513,97 @@ function accountsModalHTML(){
  const body=state.accounts.length?state.accounts.map(a=>`<button type="button" class="account-option ${a.id_conta===state.account?'is-selected':''}" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}${a.id_conta===state.account?' · Atual':''}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.');
  return `<div id="accounts-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="accounts-modal-title"><section><header><h2 id="accounts-modal-title">Minhas contas</h2><button type="button" data-action="close-accounts-modal" aria-label="Fechar">×</button></header><p>Selecione a conta que deseja visualizar na tela inicial.</p>${body}<button type="button" class="secondary" data-action="close-accounts-modal">Fechar</button></section></div>`;
 }
+function mountDebtCharts(){
+ if(state.screen!=='debtCharts'||!state.debtEvolution||typeof Chart==='undefined')return;
+ const meses=state.debtEvolution.meses||[];
+ const labels=meses.map(m=>m.competencia.split('-').reverse().join('/'));
+ const totalCanvas=$('#debt-total-chart'),pctCanvas=$('#debt-pct-chart');
+ if(totalCanvas){
+  debtChartsInstances.push(new Chart(totalCanvas.getContext('2d'),{
+   type:'bar',
+   data:{labels,datasets:[{label:'Dívida (R$)',data:meses.map(m=>Number(m.divida_total)),backgroundColor:'#0052e0',borderRadius:4}]},
+   options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}}},y:{beginAtZero:true,ticks:{font:{size:9}}}}}
+  }));
+ }
+ if(pctCanvas){
+  debtChartsInstances.push(new Chart(pctCanvas.getContext('2d'),{
+   type:'line',
+   data:{labels,datasets:[
+    {label:'Comprometimento (%)',data:meses.map(m=>Number(m.comprometimento_pct)),borderColor:'#0052e0',backgroundColor:'#0052e022',fill:true,tension:.25,pointRadius:3},
+    {label:'Alerta 40%',data:meses.map(()=>40),borderColor:'#c7382b',borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+   ]},
+   options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:9}}}},scales:{x:{ticks:{font:{size:9}}},y:{beginAtZero:true,suggestedMax:55,ticks:{font:{size:9}}}}}
+  }));
+ }
+}
 function render(){
+ destroyDebtCharts();
  if(state.screen!=='desktop')state.lastBanestes=state.screen;
  $('#phone').classList.toggle('dark',['login','desktop'].includes(state.screen));
  $('#screen').innerHTML=screens[state.screen]()+consentModalHTML()+offerConsentModalHTML()+accountsModalHTML();$('#screen').scrollTop=0;
  $('#home-menu').hidden=state.screen!=='home'||!!state.pendingConsent||!!state.offerConsentModal||!!state.offerSavedNotice||!!state.accountsModal;queueJSONLayout();
+ mountDebtCharts();
 }
 const screens={
  login(){return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"></div><div class="login-card"><div class="avatar">${esc(initials())}</div><div class="login-details"><strong>Olá, ${esc(state.person.nome_completo)}</strong><small>Cliente demonstrativo<br>Dados 100% fictícios</small></div><div class="login-actions">${button('enter','Entrar','')}${button('clients','Trocar','')}</div></div><div class="login-footer">${button('clients','⇄ Alterar cliente','')}</div></section>`;},
  desktop(){const now=new Date();return `<section class="desktop-screen" style="background-image:url('${assets.desktop}')"><div class="desktop-clock">${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div><div class="desktop-date">${esc(now.toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}</div><div class="desktop-apps"><button data-action="banestes"><img src="${assets.banestes}" alt="">Banestes</button></div></section>`;},
  clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${esc(initials(p))}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
  accounts(){return page('Minhas contas',state.accounts.length?state.accounts.map(a=>`<button class="account-option" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.'));},
- home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos'],['preferences','★','Preferências'],['accounts','⇄','Minhas contas']],eyeIcon=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-${state.hiddenBalance?'eye-off':'eye'}"/></svg>`;return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="${state.hiddenBalance?'Exibir saldo':'Ocultar saldo'}" aria-pressed="${state.hiddenBalance?'true':'false'}">${eyeIcon}</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`).join('')}</nav><button class="debt-banner" data-action="debt-panel"><small>RESOLUÇÃO BCB Nº 601</small><strong>Painel de Dívidas</strong><span>Visão consolidada das suas dívidas (ainda não implementado).</span><b aria-hidden="true">↗</b></button>${!a?callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.'):''}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
- menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['preferences','Preferências de Ofertas'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
+ home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos'],['preferences','★','Preferências'],['accounts','⇄','Minhas contas']],eyeIcon=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-${state.hiddenBalance?'eye-off':'eye'}"/></svg>`;return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="${state.hiddenBalance?'Exibir saldo':'Ocultar saldo'}" aria-pressed="${state.hiddenBalance?'true':'false'}">${eyeIcon}</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`).join('')}</nav><button class="debt-banner" data-action="debt-panel"><small>RESOLUÇÃO BCB Nº 601</small><strong>Painel de Dívidas</strong><span>Consolide obrigações, gráficos e alertas (Res. 601).</span><b aria-hidden="true">↗</b></button>${!a?callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.'):''}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
+ menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['preferences','Preferências de Ofertas'],['debt-panel','Painel de Dívidas'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
+ debtPanel(){
+   const d=state.debtPanel;if(!d)return page('Painel de Dívidas','<p>Carregando painel…</p>');
+   const g=d.resumo_gold,f=d.fontes,arch=d.arquitetura_dados,pct=Number(g.comprometimento_renda_pct||0);
+   const fillClass=pct>=40?'is-danger':pct>30?'is-warn':'';
+   const alertsHTML=(d.alertas_risco||[]).map(a=>callout(`${a.mensagem} (${a.artigo})`,'error')).join('');
+   const srcRow=(name,sub,ok,code)=>`<div class="source-row"><div><strong>${esc(name)}</strong><small>${esc(sub)}</small></div>${ok?'<span class="source-ok">Conectado ✓</span>':`<button type="button" class="source-connect" data-connect-source="${esc(code)}">Conectar</button>`}</div>`;
+   return page('Painel de Dívidas',`
+     <h3>Resumo consolidado (Gold)</h3>
+     <div class="debt-kpi-grid">
+       <div class="debt-kpi"><small>Dívida total</small><strong>${money(g.divida_total_consolidada)}</strong><small>Vencido: ${money(g.total_vencido)}</small></div>
+       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Vulnerab.: ${esc(g.flag_vulnerabilidade)}</small></div>
+       <div class="debt-kpi"><small>Parcela mensal</small><strong>${money(g.parcela_mensal_consolidada)}</strong><small>Renda: ${money(g.salario_mensal)}</small></div>
+       <div class="debt-kpi"><small>Capacidade residual</small><strong>${money(g.capacidade_mensal_residual)}</strong><small>A vencer: ${money(g.total_vincendo)}</small></div>
+     </div>
+     <div class="debt-meter"><div class="debt-meter-bar"><div class="debt-meter-fill ${fillClass}" style="width:${Math.min(100,Math.max(0,pct))}%"></div><div class="debt-meter-mark" title="Limite alerta 40%"></div></div><div class="debt-meter-legend"><span>0%</span><span>Alerta BCB: 40%</span><span>100%</span></div></div>
+     ${alertsHTML}
+     <div class="medallion-pill"><strong>Pipeline Medallion:</strong> Bronze (${arch.bronze_registros_ingeridos}) → Silver (${arch.silver_contratos_unicos} únicos · ${arch.duplicatas_removidas} ${arch.duplicatas_removidas===1?'duplicata removida':'duplicatas removidas'}) → Gold · Retenção 5 anos (${esc(d.auditoria.evidencia_id.slice(0,8))})</div>
+     <h3>Fontes conectadas (Res. 601)</h3>
+     ${srcRow('Banestes (Core)','Posição interna da instituição',true,'')}
+     ${srcRow('Open Finance · Bacen','Posição atual de outras instituições',f.open_finance_autorizado,'OPEN_FINANCE')}
+     ${srcRow('SCR · Bacen','Carteira consolidada SFN (mês anterior)',f.scr_autorizado,'SCR')}
+     <div class="modality-list">
+       <button type="button" class="menu-row" data-action="debt-details"><span>Detalhamento e filtros (${d.obrigacoes.length})</span><b>›</b></button>
+       <button type="button" class="menu-row" data-action="debt-charts"><span>Gráficos de evolução</span><b>›</b></button>
+     </div>
+     ${hint('Gerencie ou revogue Open Finance e SCR em Menu → Autorizações externas.')}`);
+ },
+ debtDetails(){
+   const d=state.debtPanel;if(!d)return page('Detalhamento','<p>Volte ao Painel de Dívidas.</p>');
+   const insts=d.filtros_disponiveis?.instituicoes||[],mods=d.filtros_disponiveis?.modalidades||[];
+   const list=(d.obrigacoes||[]).filter(o=>(!state.debtFilterInst||o.instituicao===state.debtFilterInst)&&(!state.debtFilterMod||o.codigo_modalidade===state.debtFilterMod));
+   const cards=list.length?list.map(o=>`
+     <article class="contract-item">
+       <strong>${esc(o.instituicao)} · ${esc(obligationTypeLabels[o.tipo_obrigacao]||o.tipo_obrigacao)}</strong>
+       <small>Modalidade: ${esc(o.codigo_modalidade.replaceAll('_',' '))} ${o.duplicata_removida?'<span class="badge-new">Deduplicado</span>':''}</small>
+       <p>Saldo nominal: <strong>${money(o.saldo_devedor_nominal)}</strong> · Parcela: <strong>${money(o.parcela_mensal)}</strong></p>
+       <small>A vencer: ${money(o.valor_vincendo)} · Vencido: ${money(o.valor_vencido)} · ${o.parcelas_vincendas} parc. vincendas</small>
+       <small>${esc(criterioLabels[o.criterio_apuracao]||o.criterio_apuracao)} (${bankDate(o.data_base)})</small>
+     </article>`).join(''):callout('Nenhuma obrigação corresponde aos filtros selecionados.');
+   return page('Detalhamento e filtros',`
+     <div class="debt-filters">
+       <label>Instituição<select name="debt_filter_inst"><option value="">Todas (${insts.length})</option>${insts.map(i=>`<option value="${esc(i)}" ${state.debtFilterInst===i?'selected':''}>${esc(i)}</option>`).join('')}</select></label>
+       <label>Modalidade<select name="debt_filter_mod"><option value="">Todas (${mods.length})</option>${mods.map(m=>`<option value="${esc(m)}" ${state.debtFilterMod===m?'selected':''}>${esc(m.replaceAll('_',' '))}</option>`).join('')}</select></label>
+     </div>
+     ${cards}`);
+ },
+ debtCharts(){
+   const ev=state.debtEvolution;if(!ev)return page('Gráficos de evolução','<p>Carregando série histórica…</p>');
+   return page('Gráficos de evolução',`
+     <div class="chart-card"><h3>Evolução da dívida consolidada (R$)</h3><div class="chart-box"><canvas id="debt-total-chart"></canvas></div></div>
+     <div class="chart-card"><h3>Comprometimento mensal (%) · Alerta 40%</h3><div class="chart-box"><canvas id="debt-pct-chart"></canvas></div></div>
+     ${hint('Série histórica sob demanda (Res. BCB nº 601, Art. 4º, § 1º, III). Evidência auditável: '+ev.auditoria.evidencia_id.slice(0,8))}`);
+ },
  preferences(){
    const data=state.offerPrefs||{itens:[],historico:[]};
    const rowHTML=o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}" ${o.autorizada?'checked':''}><span><strong>${esc(o.nome)}</strong><small>Status: ${esc(offerStatusLabels[o.status_atual]||o.status_atual)}${o.carencia_ate?' · Carência 24h até '+new Date(o.carencia_ate).toLocaleString('pt-BR'):''}</small></span></label>`;
@@ -628,7 +711,9 @@ const actions={
  back,clients:()=>go('clients'),menu:()=>go('menu'),
  accounts:async()=>{const r=await api(`api/v1/clientes/${state.client}/contas`);if(r.ok){state.accounts=r.data.itens;state.stack=[];state.screen='home';state.accountsModal=true;render();}},
  'close-accounts-modal':()=>{state.accountsModal=false;render();},
- 'debt-panel':()=>{toast('Painel de Dívidas (Res. BCB nº 601) ainda não implementado.',true);},
+ 'debt-panel':async()=>{const r=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(r.ok){state.debtPanel=r.data;state.debtFilterInst='';state.debtFilterMod='';go('debtPanel');}},
+ 'debt-details':()=>go('debtDetails'),
+ 'debt-charts':async()=>{const r=await api(`api/v1/capacidades/painel-dividas/${state.client}/evolucao?consumidor=APP_PF_BANESTES`);if(r.ok){state.debtEvolution=r.data;go('debtCharts');}},
  home:()=>{state.stack=[];state.accountsModal=false;go('home',false);},eye:()=>{state.hiddenBalance=!state.hiddenBalance;render();},
  banestes:()=>go(state.lastBanestes||'login',false),logout:()=>{state.stack=[];state.accountsModal=false;go('login',false);},
  enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.selectedAccount=r.data.conta_selecionada||null;state.accounts=r.data.contas||[];state.account=r.data.id_conta_selecionada;state.offerConsentModal=Boolean(r.data.preferencias_ofertas_pendentes);state.offerSavedNotice=false;state.accountsModal=false;state.stack=[];go('home',false);}},
@@ -643,7 +728,7 @@ const actions={
  loans:async()=>{const m=await api('api/v1/modalidades-emprestimo');if(m.ok){state.modalities=m.data.itens;go('loans');}},
  contracts:async()=>{const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.loans=r.data.itens;go('contracts');}},
  'cancel-consent':()=>{state.pendingConsent=null;render();},
- 'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;await openModality(pending.codigo);}},
+ 'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;if(pending.returnTo==='debtPanel'){const p=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(p.ok){state.debtPanel=p.data;render();}}else{await openModality(pending.codigo);}}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
@@ -659,6 +744,7 @@ function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text)
 document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['dismiss-offer-modal','close-offer-saved','close-accounts-modal'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
+ else if(target.dataset.connectSource){state.pendingConsent={servico:target.dataset.connectSource,returnTo:'debtPanel'};render();}
  else if(target.dataset.openModality)await openModality(target.dataset.openModality);
  else if(target.dataset.revoke){const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas/${target.dataset.revoke}/revogar`,'POST');if(r.ok){const list=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'GET',null,null,true);if(list.ok){state.authorizations=list.data;render();}}}
  else if(target.dataset.client)selectClient(state.clients.find(p=>p.id_cliente===Number(target.dataset.client)));
@@ -680,6 +766,8 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  }catch(error){console.error(error);toast(error.message,true);}});
 document.addEventListener('change',event=>{
  if(event.target.name==='pix_pay'){state.pixPaymentMethod=event.target.value;}
+ else if(event.target.name==='debt_filter_inst'){state.debtFilterInst=event.target.value;render();}
+ else if(event.target.name==='debt_filter_mod'){state.debtFilterMod=event.target.value;render();}
 });
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
  if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;state.pixPaymentMethod='SALDO_CONTA';const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}

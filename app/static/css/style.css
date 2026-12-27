@@ -232,3 +232,30 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .balance button{display:inline-flex;align-items:center;justify-content:center}
 .balance button .ui-icon{width:20px;height:20px;display:block}
 .account-option.is-selected{border-color:var(--blue);background:#f0f6ff}
+/* CHG-46: Painel de Dívidas self-service (KPIs Gold, barra 40%, fontes, filtros e gráficos Chart.js). */
+.debt-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.debt-kpi{padding:10px;border:1px solid #e1e8f5;border-radius:10px;background:#f8fbff}
+.debt-kpi small{display:block;font-size:10px;color:#52637d;line-height:1.3}
+.debt-kpi strong{display:block;margin-top:3px;font-size:14px;color:#0e3375}
+.debt-kpi.is-danger{border-color:#f3c1bc;background:#fff4f2}
+.debt-kpi.is-danger strong{color:#9b2c24}
+.debt-kpi.is-ok strong{color:#066544}
+.debt-meter{margin:6px 0 10px}
+.debt-meter-bar{position:relative;height:8px;border-radius:999px;background:#e6edf8;overflow:hidden}
+.debt-meter-fill{height:100%;border-radius:999px;background:#0a8a5f}
+.debt-meter-fill.is-warn{background:#c57d00}
+.debt-meter-fill.is-danger{background:#c7382b}
+.debt-meter-mark{position:absolute;top:0;bottom:0;left:40%;width:2px;background:#9b2c24}
+.debt-meter-legend{display:flex;justify-content:space-between;font-size:10px;color:#52637d;margin-top:4px}
+.source-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid #e1e8f5;border-radius:10px;background:#fff;font-size:11px}
+.source-row strong{display:block;color:#0e3375;font-size:12px}
+.source-row small{color:#52637d}
+.source-connect{padding:6px 10px;border-radius:8px;border:1px solid var(--blue);background:#eef5ff;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.source-ok{padding:4px 8px;border-radius:999px;background:#ddfaed;color:#066544;font-size:10px;font-weight:700;white-space:nowrap}
+.medallion-pill{padding:8px 10px;margin:8px 0 10px;border-radius:10px;background:#f1f5fb;border:1px solid #dce5f4;font-size:10px;line-height:1.45;color:#33496b}
+.debt-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.debt-filters label{font-size:11px;color:#33496b;display:flex;flex-direction:column;gap:4px}
+.debt-filters select{padding:6px 8px;border:1px solid #cdd8ea;border-radius:8px;font-size:11px;background:#fff;color:#0e3375}
+.chart-card{margin:8px 0 12px;padding:10px;border:1px solid #e1e8f5;border-radius:10px;background:#fff}
+.chart-card h3{margin:0 0 8px;font-size:12px;color:#0e3375}
+.chart-box{position:relative;height:150px;width:100%}
