@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS contas (
   numero_conta TEXT NOT NULL UNIQUE,
   saldo_atual INTEGER NOT NULL DEFAULT 0 CHECK (typeof(saldo_atual)='integer' AND saldo_atual BETWEEN 0 AND 999999999999999),
   limite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (typeof(limite_cheque_especial)='integer' AND limite_cheque_especial BETWEEN 0 AND 999999999999999),
+  cheque_especial_usado INTEGER NOT NULL DEFAULT 0 CHECK (typeof(cheque_especial_usado)='integer' AND cheque_especial_usado BETWEEN 0 AND limite_cheque_especial),
   status_conta TEXT NOT NULL CHECK (status_conta IN ('ATIVA','ENCERRADA','BLOQUEADA')),
   aberta_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );

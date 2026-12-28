@@ -35,7 +35,7 @@ def require(condition,status,code,message):
 
 
 def dto(record):
-    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','despesas_essenciais','valor_bloqueado','valor_devolvido','valor_abatido','valor_dinheiro_novo','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual'}
+    fields={'saldo_atual','limite_cheque_especial','cheque_especial_usado','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','despesas_essenciais','valor_bloqueado','valor_devolvido','valor_abatido','valor_dinheiro_novo','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual'}
     bools={'saque_aniversario_ativo','duplicata_removida','alerta_40_pct','possui_atraso'}
     return {
         key:reais(value) if key in fields

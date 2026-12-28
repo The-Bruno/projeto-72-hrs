@@ -44,7 +44,7 @@ def service(path):
 def safe_body(body):
     if not isinstance(body,dict):return None
     allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','quantidade_parcelas','horas','codigo_modalidade','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas','id_simulacao','referencia','tipo_oferta','iniciativa','canal','id_contrato_origem','valor_dinheiro_novo','codigo_e2e_pix','motivo'}
-    offer_codes={'CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX'}
+    offer_codes={'CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX','CARTAO_CREDITO','CHEQUE_ESPECIAL','RENEGOCIACAO','PORTABILIDADE'}
     mod_codes=offer_codes|{'RENEGOCIACAO'}
     result={}
     for key,value in body.items():
@@ -59,7 +59,7 @@ def safe_body(body):
         elif key=='consumidor':result[key]=value if isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_-]{2,40}',value) else '[CONSUMIDOR_INVALIDO]'
         elif key=='escolhas':
             if isinstance(value,list):
-                result[key]=[{'tipo_oferta':i.get('tipo_oferta') if isinstance(i,dict) and i.get('tipo_oferta') in offer_codes else '[OFERTA_INVALIDA]','autorizada':i.get('autorizada') if isinstance(i,dict) and type(i.get('autorizada')) is bool else '[VALOR_INVALIDO]'} for i in value[:8]]
+                result[key]=[{'tipo_oferta':i.get('tipo_oferta') if isinstance(i,dict) and i.get('tipo_oferta') in offer_codes else '[OFERTA_INVALIDA]','autorizada':i.get('autorizada') if isinstance(i,dict) and type(i.get('autorizada')) is bool else '[VALOR_INVALIDO]'} for i in value[:12]]
             else:result[key]='[ESCOLHAS_INVALIDAS]'
         elif key.startswith('chave_pix'):result[key]=value if isinstance(value,str) and re.fullmatch(r'teste1[0-9]{2}@example\.invalid',value) or value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
         elif key in ('valor','valor_solicitado','valor_bloqueio','valor_dinheiro_novo'):result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'

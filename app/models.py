@@ -46,6 +46,11 @@ OfferType = Literal[
     'FINANCIAMENTO_VEICULOS_BENS',
     'SAQUE_FGTS',
     'CREDITO_NO_PIX',
+    # Aceitos na entrada e no banco; passam a valer quando o Squad 1 os incluir em OFFER_CATALOG.
+    'CARTAO_CREDITO',
+    'CHEQUE_ESPECIAL',
+    'RENEGOCIACAO',
+    'PORTABILIDADE',
 ]
 
 
@@ -55,7 +60,7 @@ class OfferChoice(Input):
 
 
 class OfferPreferencesInput(Input):
-    escolhas: Annotated[list[OfferChoice], Field(min_length=1, max_length=8)]
+    escolhas: Annotated[list[OfferChoice], Field(min_length=1, max_length=12)]
 
     @model_validator(mode='after')
     def unique_types(self):

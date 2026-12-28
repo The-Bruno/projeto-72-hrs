@@ -265,7 +265,7 @@ class Database:
             (1, 1, 1, 70_000), (2, 1, 2, 50_000),
             (3, 2, 1, 200_000), (4, 3, 2, 5_000_000),
         ]:
-            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,?,0,'ATIVA',?)",
+            db.execute("INSERT INTO contas(id_conta,id_cliente,id_agencia,id_tipo_conta,numero_conta,saldo_atual,status_conta,aberta_em) VALUES(?,?,1,?,?,?,'ATIVA',?)",
                        (account, client, kind, f'90000{account}-0', opening, opened))
             self.ledger(db, account, 'DEPOSITO', 'CREDITO', opening, opening, occurred=opened)
 

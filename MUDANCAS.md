@@ -37,6 +37,7 @@ Cada linha tem teste em `tests/test_correcoes.py`.
 - **Testes de aceite por squad** em `tests/aceite/`. Ficam pulados enquanto a resposta for de exemplo.
 - **Molde pronto** para as modalidades: copiar, trocar quatro itens e testar.
 - **Renegociação**: simulação que troca a parcela antiga pela nova e quitação do contrato antigo.
+- **Cheque especial usado** em `contas` (antes o banco só guardava o limite) e cartão, cheque especial, renegociação e portabilidade aceitos como tipos de oferta.
 - Menu **Opções → Avançar +30 dias**, para ver atraso e vencimentos.
 
 ## Atenção para quem já usava a versão anterior
