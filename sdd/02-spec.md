@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (proposta aguardando aprovação)
+
+[RF-143, RF-144, RNF-60 e dois cenários BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Exibe o link `Documentação (Confluence)` em **Opções** apenas quando `BANESTES_CONFLUENCE_URL` (`https://`) estiver configurada em ambiente ou no Colab, mantendo a URL fora do GitHub.
+
 ## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (aprovado, implementado e publicado)
 
 [RF-141, RF-142, RNF-59 e dois cenários BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · [Validação](../validation/chg51.md). Aprovado explicitamente antes do código e do `git push`. Garante abertura rápida da URL pública Cloudflare com `--protocol http2`, `GZipMiddleware`, imagens otimizadas e HTML de `853 KB` bruto / `372 KB` comprimido. 46 testes aprovados.

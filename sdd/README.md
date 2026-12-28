@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (proposta aguardando aprovação)
+
+[Requisitos e dois BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Adiciona item opcional **Documentação (Confluence)** no menu **Opções** alimentado somente por variável de ambiente (`BANESTES_CONFLUENCE_URL`) ou campo/Secret na Célula 3 do Colab, sem gravar nenhuma URL privada no GitHub.
+
 ## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (aprovado, implementado e publicado)
 
 [Diagnóstico, requisitos e dois BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · [Validação](../validation/chg51.md). Aprovado explicitamente antes do código e do `git push`. Corrigido o timeout de `GET /` no túnel público Cloudflare reduzindo o HTML inline de `5,63 MB` para `853 KB` bruto / `372 KB` com `GZipMiddleware` (15× menor), adicionando `@lru_cache` em `render_page()` e forçando `--protocol http2` no `cloudflared`. 46 testes aprovados.

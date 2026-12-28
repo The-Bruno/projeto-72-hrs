@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (proposta aguardando aprovação)
+
+[Plano e dois BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md). Proposta Spec-First aguardando aprovação explícita antes do código: placeholder `{{CONFLUENCE_MENU_ITEM}}` em `app/templates/index.html`, validação `https://` + `html.escape` + cache por chave em `app/web/rendering.py` e parâmetro/Secret opcional na Célula 3 de `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`.
+
 ## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (aprovado, implementado e publicado)
 
 [Plano e dois BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · [Validação](../validation/chg51.md). Implementado na branch `main`: `--protocol http2` em `tools/colab_runtime.py`, `GZipMiddleware` (externo ao `install_capture`) em `app/main.py`, otimização de `fundo-app-menina.jpg`/`logo-app.png`/`logo-sicoob.png` e `@lru_cache` em `app/web/rendering.py`. 46 testes aprovados.

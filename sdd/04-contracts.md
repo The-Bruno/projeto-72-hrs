@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-52 — Preservação dos contratos com link opcional do Confluence em Opções (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-52-link-documentacao-confluence-em-opcoes.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas; nenhuma rota nova é adicionada e a URL do Confluence é injetada apenas em tempo de execução via `BANESTES_CONFLUENCE_URL`.
+
 ## CHG-51 — GZip e preservação dos contratos no túnel Cloudflare HTTP/2 (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · [Validação](../validation/chg51.md). Preservados integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas, habilitando compressão HTTP padrão (`GZipMiddleware`) e `GET /` leve (`372 KB` gzip) para carregamento rápido via Cloudflare.
