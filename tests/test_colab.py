@@ -110,3 +110,31 @@ def test_ca142_inline_index_is_lightweight_and_gzipped(tmp_path):
         assert res.headers.get('cache-control') == 'no-store'
         assert res.headers.get('content-encoding') == 'gzip'
         assert 'data:image/png;base64,' in res.text and 'data:font/ttf;base64,' in res.text
+
+
+def test_ca143_ca144_confluence_link_and_colab_secrets(monkeypatch):
+    from app.web.rendering import render_page
+
+    monkeypatch.delenv('BANESTES_CONFLUENCE_URL', raising=False)
+    html_empty = render_page().body.decode('utf-8')
+    assert 'Documentação (Confluence)' not in html_empty
+    assert '{{CONFLUENCE_MENU_ITEM}}' not in html_empty
+
+    for invalid in ('javascript:alert(1)', 'http://insecure.example/doc', 'https://a b.com'):
+        monkeypatch.setenv('BANESTES_CONFLUENCE_URL', invalid)
+        html_bad = render_page().body.decode('utf-8')
+        assert 'Documentação (Confluence)' not in html_bad
+        assert 'javascript:' not in html_bad
+
+    valid = 'https://exemplo.atlassian.net/wiki/spaces/DOC/pages/123?a=1&b=2'
+    monkeypatch.setenv('BANESTES_CONFLUENCE_URL', valid)
+    html_ok = render_page().body.decode('utf-8')
+    assert 'Documentação (Confluence)' in html_ok
+    assert 'href="https://exemplo.atlassian.net/wiki/spaces/DOC/pages/123?a=1&amp;b=2"' in html_ok
+    assert 'target="_blank" rel="noopener noreferrer"' in html_ok
+
+    notebook = json.loads(Path('colab/simulador_banestes.ipynb').read_text(encoding='utf-8'))
+    codes = [c for c in notebook['cells'] if c['cell_type'] == 'code']
+    cell3 = ''.join(codes[2]['source'])
+    assert 'BANESTES_CONFLUENCE_URL' in cell3 and 'CONFLUENCE_URL' in cell3 and 'userdata.get' in cell3
+    assert 'atlassian.net' not in ''.join(''.join(c['source']) for c in notebook['cells'])

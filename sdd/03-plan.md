@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (proposta aguardando aprovação)
+## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (aprovado, implementado e publicado)
 
-[Plano e dois BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md). Proposta Spec-First aguardando aprovação explícita antes do código: placeholder `{{CONFLUENCE_MENU_ITEM}}` em `app/templates/index.html`, validação `https://` + `html.escape` + cache por chave em `app/web/rendering.py` e parâmetro/Secret opcional na Célula 3 de `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`.
+[Plano e dois BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md) · [Validação](../validation/chg52.md). Implementado na branch `main`: placeholder `{{CONFLUENCE_MENU_ITEM}}` em `app/templates/index.html`, validação `https://` + `html.escape` + cache por chave em `app/web/rendering.py` e leitura de **Colab Secrets** (`BANESTES_CONFLUENCE_URL`) na Célula 3 de `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`. 47 testes aprovados.
 
 ## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (aprovado, implementado e publicado)
 

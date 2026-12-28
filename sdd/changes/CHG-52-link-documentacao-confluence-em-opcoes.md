@@ -1,6 +1,6 @@
 # CHG-52 — Link opcional para Documentação (Confluence) no menu Opções via variável de ambiente
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (47 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -36,5 +36,5 @@ Permitir que o proprietário da demonstração disponibilize, no menu **`Opçõe
 
 - [x] **T-377** — Especificar `CHG-52` (link opcional para Confluence via variável de ambiente/Colab Secrets) e sincronizar os documentos-base SDD.
 - [x] **T-378** — Obter aprovação explícita do usuário para `CHG-52` e para publicação em `origin/main`.
-- [ ] **T-379** — Implementar `{{CONFLUENCE_MENU_ITEM}}` em `app/templates/index.html`, validação/cache em `app/web/rendering.py` e suporte a `CONFLUENCE_URL`/Secrets em `tools/build_notebook.py` + `colab/simulador_banestes.ipynb`.
-- [ ] **T-380** — Adicionar testes para `CA143-01` e `CA144-01`, rodar suíte completa `pytest`, registrar `validation/chg52.md`, commitar, publicar `git push origin main` e reiniciar servidor local.
+- [x] **T-379** — Implementar `{{CONFLUENCE_MENU_ITEM}}` em `app/templates/index.html`, validação/cache em `app/web/rendering.py` e suporte a `CONFLUENCE_URL`/Secrets em `tools/build_notebook.py` + `colab/simulador_banestes.ipynb`.
+- [x] **T-380** — Adicionar testes para `CA143-01` e `CA144-01`, rodar suíte completa `pytest` (47 aprovados), registrar `validation/chg52.md`, commitar, publicar `git push origin main` e reiniciar servidor local.
