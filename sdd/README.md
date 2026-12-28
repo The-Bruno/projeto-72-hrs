@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-55 — Comentários didáticos em `app/modalidades/` (proposta aguardando aprovação)
+## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md). Proposta Spec-First aguardando aprovação explícita antes de editar código. Adiciona comentários didáticos passo a passo em `app/modalidades/saque_fgts.py` e nos demais módulos de `app/modalidades/` para facilitar o onboarding dos 3 devs, sem alterar lógica, banco ou contratos.
+[Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · [Validação](../validation/chg55.md). Aprovado explicitamente antes da edição. Adicionados comentários didáticos passo a passo em português em `app/modalidades/saque_fgts.py` e nos demais módulos de `app/modalidades/` para facilitar o onboarding dos 3 devs, sem alterar lógica, banco ou contratos. 48 testes aprovados.
 
 ## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 

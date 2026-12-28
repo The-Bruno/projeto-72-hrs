@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-55 — Comentários didáticos em `app/modalidades/` (proposta aguardando aprovação)
+## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 
-[RF-150, RNF-63 e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md). Proposta Spec-First aguardando aprovação explícita antes de editar código. Documenta inline em português todas as etapas de `app/modalidades/saque_fgts.py` e dos 6 módulos pendentes sem alterar comportamento.
+[RF-150, RNF-63 e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · [Validação](../validation/chg55.md). Aprovado explicitamente antes da edição. Documentadas inline em português todas as etapas de `app/modalidades/saque_fgts.py` e dos 6 módulos pendentes sem alterar comportamento. 48 testes aprovados.
 
 ## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 

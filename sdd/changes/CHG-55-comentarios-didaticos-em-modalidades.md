@@ -1,6 +1,6 @@
 # CHG-55 — Comentários didáticos em `app/modalidades/` para orientar os 3 devs
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (48 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -33,4 +33,4 @@ Adicionar comentários didáticos em português, claros e objetivos, nos arquivo
 
 - [x] **T-390** — Especificar `CHG-55` (comentários didáticos em `app/modalidades/`) e sincronizar os documentos-base SDD.
 - [x] **T-391** — Obter aprovação explícita do usuário para `CHG-55` e publicação em `origin/main`.
-- [ ] **T-392** — Adicionar comentários didáticos em `app/modalidades/*.py`, rodar `pytest -v`, registrar `validation/chg55.md`, commitar e publicar `origin/main`.
+- [x] **T-392** — Adicionar comentários didáticos em `app/modalidades/*.py`, rodar `pytest -v` (48 aprovados), registrar `validation/chg55.md`, commitar e publicar `origin/main`.

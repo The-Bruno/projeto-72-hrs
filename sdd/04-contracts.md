@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-55 — Preservação dos contratos na documentação inline de `app/modalidades/` (proposta aguardando aprovação)
+## CHG-55 — Preservação dos contratos na documentação inline de `app/modalidades/` (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md). Proposta Spec-First aguardando aprovação explícita antes de editar código. Nenhuma alteração de rotas (35 caminhos / 37 operações) ou banco (22 tabelas).
+[Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · [Validação](../validation/chg55.md). Nenhuma alteração de rotas (35 caminhos / 37 operações) ou banco (22 tabelas).
 
 ## CHG-54 — Preservação dos contratos na modularização `app/modalidades/` (aprovado, implementado e publicado)
 
