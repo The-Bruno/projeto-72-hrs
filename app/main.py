@@ -1,4 +1,4 @@
-"""Simulador Banestes: vinte e cinco operações internas, quatro externas simuladas e três técnicas, em uma porta."""
+"""Simulador Banestes: vinte e sete operações internas, cinco externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -98,6 +98,10 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def external_caixa_fgts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.fgts(id_cliente))
+    @app.post('/external/caixa/v1/fgts/{id_cliente}/bloquear',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_caixa_fgts_block(request:Request,id_cliente:m.Id,body:m.CaixaFgtsBlockInput):
+        client(request,id_cliente)
+        return changed(request,operations.block_caixa_fgts(id_cliente,body.valor_bloqueio),200)
     @app.get('/api/v1/clientes/{id_cliente}/restituicao-ir',response_model=m.Envelope,tags=['Clientes'])
     async def tax_refund(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
@@ -218,6 +222,33 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def loans(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.products(id_cliente,'emprestimos'))
+    @app.post('/api/v1/clientes/{id_cliente}/saque-fgts/simular',response_model=m.Envelope,tags=['Empréstimos'])
+    async def simulate_saque_fgts(request:Request,id_cliente:m.Id,body:m.SaqueFgtsSimulateInput):
+        client(request,id_cliente)
+        operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
+        fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
+        operations.calculate_saque_fgts(body.valor_solicitado,body.quantidade_parcelas,fgts_data)
+        painel_sim=await transport.call(
+            request,'POST',f'/api/v1/capacidades/painel-dividas/{id_cliente}/simular',
+            {'codigo_modalidade':'SAQUE_FGTS','valor_solicitado':body.valor_solicitado,'quantidade_parcelas':body.quantidade_parcelas,'consumidor':'MOTOR_CREDITO_FGTS'},
+        )
+        return response(request,operations.simulate_saque_fgts(body,fgts_data,painel_sim))
+    @app.post('/api/v1/clientes/{id_cliente}/saque-fgts/contratar',response_model=m.Envelope,status_code=201,tags=['Empréstimos'])
+    async def contract_saque_fgts(request:Request,id_cliente:m.Id,body:m.SaqueFgtsContractInput):
+        client(request,id_cliente)
+        operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
+        operations.validate_active_account(id_cliente,body.id_conta_destino)
+        fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
+        calc=operations.calculate_saque_fgts(body.valor_solicitado,body.quantidade_parcelas,fgts_data)
+        painel_sim=await transport.call(
+            request,'POST',f'/api/v1/capacidades/painel-dividas/{id_cliente}/simular',
+            {'codigo_modalidade':'SAQUE_FGTS','valor_solicitado':body.valor_solicitado,'quantidade_parcelas':body.quantidade_parcelas,'consumidor':'MOTOR_CREDITO_FGTS'},
+        )
+        bloqueio=await transport.call(
+            request,'POST',f'/external/caixa/v1/fgts/{id_cliente}/bloquear',
+            {'valor_bloqueio':calc['resumo']['valor_total_bloqueio_fgts']},
+        )
+        return changed(request,operations.contract_saque_fgts(id_cliente,body,calc,bloqueio,painel_sim),201)
     @app.get('/api/v1/emprestimos/{id_emprestimo}/parcelas',response_model=m.Envelope,tags=['Empréstimos'])
     async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
     @app.get('/api/v1/saude',response_model=m.Envelope,tags=['Demo'])

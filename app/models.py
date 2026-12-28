@@ -91,6 +91,28 @@ class PainelSimulationInput(Input):
     consumidor: Annotated[str, Field(min_length=2, max_length=40)] = 'APP_PF_BANESTES'
 
 
+class CaixaFgtsBlockInput(Input):
+    valor_bloqueio: Money
+
+
+class SaqueFgtsSimulateInput(Input):
+    valor_solicitado: Money
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
+
+
+class SaqueFgtsContractInput(Input):
+    id_conta_destino: StrictId
+    valor_solicitado: Money
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
+    ciente_condicoes: StrictBool
+
+    @model_validator(mode='after')
+    def acknowledged(self):
+        if not self.ciente_condicoes:
+            raise ValueError('Confirme a ciência das condições antes de contratar.')
+        return self
+
+
 class Meta(BaseModel):
     correlation_id: str
     call_id: str
