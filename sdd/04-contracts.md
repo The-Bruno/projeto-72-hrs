@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-49 — Contratos de simulação, contratação e bloqueio externo do Saque FGTS (aprovado; em implementação local)
+
+[Escopo e critérios de aceite](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 3 rotas (**33 caminhos / 35 operações** OpenAPI 3.0.3): `POST /external/caixa/v1/fgts/{id}/bloquear` (`↗ EXTERNO · Caixa`), `POST /api/v1/clientes/{id}/saque-fgts/simular` e `POST /api/v1/clientes/{id}/saque-fgts/contratar`.
+
 ## CHG-48 — Simulador reutilizável de custos e comprometimento do Painel de Dívidas (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md) · [Validação](../validation/chg48.md). Acrescentada `POST /api/v1/capacidades/painel-dividas/{id_cliente}/simular` (**30 caminhos / 32 operações** OpenAPI 3.0.3), retornando custos, comprometimento antes→depois, capacidade residual, `parcela_maxima_segura`, série `evolucao_futura` (6 meses), `alertas_risco` (Art. 7º) e `auditoria` (5 anos).
