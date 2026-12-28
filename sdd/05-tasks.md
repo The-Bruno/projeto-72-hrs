@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado; em implementação local)
+## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 
 [Proposta e três critérios de aceite](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md) · RF-132…RF-134 e RNF-56.
 
 - [x] T-358 · Especificar Simulador de Custos, Projeção Futura e Alertas de Risco (Arts. 5º–8º) em `CHG-48` e sincronizar documentos-base SDD.
 - [x] T-359 · Obter aprovação explícita do usuário para `CHG-48`.
-- [ ] T-360 · Implementar `PainelSimulationInput`, motor Price/alertas Art. 7º/projeção futura/auditoria 5 anos e rota `POST .../simular` no backend.
-- [ ] T-361 · Implementar tela *self-service* `Simular crédito` (Chart.js futuro + ciência formal) em `app/static/js/app.js` e atualizar `README.md`/`app/README.md`.
-- [ ] T-362 · Adicionar testes BDD e Playwright, rodar `pytest` completo, registrar `validation/chg48.md`, commitar localmente e reiniciar servidor.
+- [x] T-360 · Implementar `PainelSimulationInput`, motor Price/alertas Art. 7º/projeção futura/auditoria 5 anos e rota `POST .../simular` no backend.
+- [x] T-361 · Implementar tela *self-service* `Simular crédito` (Chart.js futuro + ciência formal) em `app/static/js/app.js` e atualizar `README.md`/`app/README.md`.
+- [x] T-362 · Adicionar testes BDD e Playwright, rodar `pytest` completo (42 aprovados), registrar `validation/chg48.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 42 testes locais](../validation/chg48.md).
 
 ## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 

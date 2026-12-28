@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==29
-    assert sum(len(methods) for methods in schema['paths'].values())==31
+    assert len(schema['paths'])==30
+    assert sum(len(methods) for methods in schema['paths'].values())==32
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -554,3 +554,70 @@ def test_ca122_ca125_painel_dividas_medallion_dedup_filters_evolution_and_audit(
         assert res['resumo_gold']['comprometimento_renda_pct'] == expected_pct
         assert res['resumo_gold']['alerta_40_pct'] is False and res['resumo_gold']['flag_vulnerabilidade'] == 'BAIXA'
         assert res['arquitetura_dados']['duplicatas_removidas'] == 1
+
+
+def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
+    # Autorizar Open Finance + SCR para os 3 clientes e consolidar Painel
+    for cid in (1, 2, 3):
+        for svc in ('OPEN_FINANCE', 'SCR'):
+            assert demo.client.post(f'/api/v1/clientes/{cid}/autorizacoes-externas', json={'servico_externo': svc}, headers={'X-Cliente-ID': str(cid)}).status_code == 201
+        assert demo.client.get(f'/api/v1/capacidades/painel-dividas/{cid}', headers={'X-Cliente-ID': str(cid)}).status_code == 200
+
+    # Isolamento de titular
+    assert demo.client.post('/api/v1/capacidades/painel-dividas/2/simular', json={'codigo_modalidade': 'CONSIGNADO', 'valor_solicitado': '1000.00', 'quantidade_parcelas': 12}, headers={'X-Cliente-ID': '1'}).status_code == 403
+
+    # CA132-01 (Mariana saudável 10%): Consignado 6.000 em 12x -> APROVAVEL, taxa diferenciada CLT_PUBLICO (0.0135), 1 bloco no trace
+    inter_m_ok = str(uuid4())
+    r_m_ok = demo.client.post(
+        '/api/v1/capacidades/painel-dividas/2/simular',
+        json={'codigo_modalidade': 'CONSIGNADO', 'valor_solicitado': '6000.00', 'quantidade_parcelas': 12},
+        headers={'X-Cliente-ID': '2', 'X-Interacao-ID': inter_m_ok},
+    )
+    assert r_m_ok.status_code == 200
+    dm_ok = r_m_ok.json()['dados']
+    assert dm_ok['simulacao']['condicao_diferenciada'] is True and dm_ok['simulacao']['taxa_juros_mensal'] == '0.0135'
+    assert dm_ok['simulacao']['comprometimento_atual_pct'] == '10.00'
+    assert Decimal(dm_ok['simulacao']['comprometimento_projetado_pct']) < Decimal('25.00')
+    assert dm_ok['simulacao']['alerta_40_pct_projetado'] is False and dm_ok['simulacao']['recomendacao'] == 'APROVAVEL'
+    assert len(dm_ok['evolucao_futura']) == 6 and dm_ok['ciencia_formal_obrigatoria'] is True
+    assert len(dm_ok['auditoria']['hash_sha256']) == 64
+    assert [c['endpoint'] for c in demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_m_ok}/chamadas', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']] == ['/api/v1/capacidades/painel-dividas/2/simular']
+
+    # CA132-01 (Mariana): Crédito Pessoal 25.000 em 12x -> ultrapassa 40% e dispara COMPROMETIMENTO_40_PCT + BLOQUEADO_RISCO
+    r_m_40 = demo.client.post(
+        '/api/v1/capacidades/painel-dividas/2/simular',
+        json={'codigo_modalidade': 'CREDITO_PESSOAL', 'valor_solicitado': '25000.00', 'quantidade_parcelas': 12},
+        headers={'X-Cliente-ID': '2'},
+    )
+    assert r_m_40.status_code == 200
+    dm_40 = r_m_40.json()['dados']
+    assert Decimal(dm_40['simulacao']['comprometimento_projetado_pct']) >= Decimal('40.00')
+    assert dm_40['simulacao']['alerta_40_pct_projetado'] is True and dm_40['simulacao']['recomendacao'] == 'BLOQUEADO_RISCO'
+    assert any(a['codigo'] == 'COMPROMETIMENTO_40_PCT' for a in dm_40['alertas_risco'])
+
+    # CA133-01 (Pedro poupador R$ 50k): Crédito Pessoal moderado -> dispara SUITABILITY (Art. 7º, I)
+    r_p = demo.client.post(
+        '/api/v1/capacidades/painel-dividas/3/simular',
+        json={'codigo_modalidade': 'CREDITO_PESSOAL', 'valor_solicitado': '2000.00', 'quantidade_parcelas': 12},
+        headers={'X-Cliente-ID': '3'},
+    )
+    assert r_p.status_code == 200
+    dp = r_p.json()['dados']
+    assert dp['simulacao']['recomendacao'] == 'ALERTA_SUITABILITY'
+    assert any(a['codigo'] == 'SUITABILITY' for a in dp['alertas_risco'])
+
+    # CA133-01 (Carlos 50% + atraso 45d): qualquer simulação de Crédito Pessoal -> BLOQUEADO_RISCO com alertas 40% e endividamento
+    r_c = demo.client.post(
+        '/api/v1/capacidades/painel-dividas/1/simular',
+        json={'codigo_modalidade': 'CREDITO_PESSOAL', 'valor_solicitado': '1000.00', 'quantidade_parcelas': 12},
+        headers={'X-Cliente-ID': '1'},
+    )
+    assert r_c.status_code == 200
+    dc = r_c.json()['dados']
+    assert dc['simulacao']['recomendacao'] == 'BLOQUEADO_RISCO'
+    codes_c = {a['codigo'] for a in dc['alertas_risco']}
+    assert {'COMPROMETIMENTO_40_PCT', 'ENDIVIDAMENTO_DESPROPORCIONAL'}.issubset(codes_c)
+
+    # Verifica registros SIMULACAO_CREDITO em evidencias_painel_dividas
+    with demo.database.connect() as db:
+        assert db.execute("SELECT COUNT(*) FROM evidencias_painel_dividas WHERE acao='SIMULACAO_CREDITO'").fetchone()[0] == 4

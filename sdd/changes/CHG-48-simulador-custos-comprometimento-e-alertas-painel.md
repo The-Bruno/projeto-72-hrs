@@ -1,6 +1,6 @@
 # CHG-48 — Simulador de custos, comprometimento futuro e alertas de risco no Painel de Dívidas (Res. BCB nº 601, Arts. 5º–8º)
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (42 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -48,6 +48,8 @@ Concluir o **Painel de Dívidas Consolidadas (Resolução BCB nº 601)** entrega
 
 - [x] **T-358** — Especificar o Simulador de Custos, Projeção Futura e Alertas de Risco (Arts. 5º–8º) em `CHG-48` e sincronizar documentos-base SDD.
 - [x] **T-359** — Obter aprovação explícita do usuário para `CHG-48`.
-- [ ] **T-360** — Implementar `PainelSimulationInput`, cálculo Price/alertas Art. 7º/projeção futura/auditoria 5 anos e rota `POST /api/v1/capacidades/painel-dividas/{id}/simular` em `app/models.py`, `app/operations.py`, `app/http.py` e `app/main.py`.
-- [ ] **T-361** — Implementar a tela `Simular crédito` com gráfico Chart.js de evolução futura e ciência formal em `app/static/js/app.js`, mais `README.md`/`app/README.md`.
-- [ ] **T-362** — Adicionar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo, registrar `validation/chg48.md`, commitar localmente e reiniciar servidor.
+- [x] **T-360** — Implementar `PainelSimulationInput`, cálculo Price/alertas Art. 7º/projeção futura/auditoria 5 anos e rota `POST /api/v1/capacidades/painel-dividas/{id}/simular` em `app/models.py`, `app/operations.py`, `app/http.py` e `app/main.py`.
+- [x] **T-361** — Implementar a tela `Simular crédito` com gráfico Chart.js de evolução futura e ciência formal em `app/static/js/app.js`, mais `README.md`/`app/README.md`.
+- [x] **T-362** — Adicionar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo (42 aprovados), registrar `validation/chg48.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-48](../../validation/chg48.md).

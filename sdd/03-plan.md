@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado; em implementação local)
+## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 
-[Plano e três BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md). Proposta Spec-First aguardando aprovação explícita antes do código: rota `POST /api/v1/capacidades/painel-dividas/{id}/simular`, cálculo Price em `Decimal`/centavos, alertas Art. 7º, auditoria `SIMULACAO_CREDITO` em `evidencias_painel_dividas` (sem novas tabelas — 22 preservadas) e tela *self-service* `Simular crédito` com Chart.js e ciência formal.
+[Plano e três BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md) · [Validação](../validation/chg48.md). Implementado na branch `main`: rota `POST /api/v1/capacidades/painel-dividas/{id}/simular`, cálculo Price em `Decimal`/centavos, alertas Art. 7º, auditoria `SIMULACAO_CREDITO` em `evidencias_painel_dividas` (sem novas tabelas — 22 preservadas) e tela *self-service* `Simular crédito` com Chart.js e ciência formal. 42 testes aprovados localmente.
 
 ## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 

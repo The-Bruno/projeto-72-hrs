@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado; em implementação local)
+## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 
-[RF-132…RF-134, RNF-56 e três cenários BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md). Proposta Spec-First aguardando aprovação explícita antes do código. Entrega o simulador de custos e comprometimento (Art. 6º I–V), alertas de risco automáticos (Art. 7º I–IV, incluindo 40%), ciência formal (Art. 6º parágrafo único), gráfico de evolução futura (Chart.js) e registro auditável de 5 anos (Art. 8º) no Painel de Dívidas.
+[RF-132…RF-134, RNF-56 e três cenários BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md) · [Validação](../validation/chg48.md). Aprovado explicitamente antes do código. Entregue o simulador de custos e comprometimento (Art. 6º I–V), alertas de risco automáticos (Art. 7º I–IV, incluindo 40%), ciência formal (Art. 6º parágrafo único), gráfico de evolução futura (Chart.js) e registro auditável de 5 anos (Art. 8º) no Painel de Dívidas. 42 testes aprovados localmente.
 
 ## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 

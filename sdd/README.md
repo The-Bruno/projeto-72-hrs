@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado; em implementação local)
+## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 
-[Requisitos e três BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md). Proposta Spec-First aguardando aprovação explícita antes do código. Conclui o Painel de Dívidas (Res. BCB nº 601, Arts. 5º–8º) com `POST /api/v1/capacidades/painel-dividas/{id}/simular` (**30 caminhos / 32 operações**), cálculo Price em centavos/`Decimal`, projeção de 6 meses futuros, alertas automáticos (suitability, affordability, endividamento e **40%**), guarda de 5 anos e tela *self-service* com gráfico Chart.js e ciência formal.
+[Requisitos e três BDD](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md) · [Validação](../validation/chg48.md). Aprovado explicitamente antes do código. Concluído o Painel de Dívidas (Res. BCB nº 601, Arts. 5º–8º) com `POST /api/v1/capacidades/painel-dividas/{id}/simular` (**30 caminhos / 32 operações**), cálculo Price em centavos/`Decimal`, projeção de 6 meses futuros, alertas automáticos (suitability, affordability, endividamento e **40%**), guarda de 5 anos e tela *self-service* com gráfico Chart.js e ciência formal. 42 testes aprovados localmente.
 
 ## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 

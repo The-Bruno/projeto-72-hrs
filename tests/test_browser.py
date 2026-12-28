@@ -396,3 +396,23 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     expect(phone.locator('#debt-total-chart')).to_be_visible()
     expect(phone.locator('#debt-pct-chart')).to_be_visible()
     assert page.evaluate('debtChartsInstances.length') == 2
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+
+    # 6. Simulador de custos e comprometimento no Painel (Art. 5º-7º): gráfico futuro, alerta 40% e ciência formal
+    phone.locator('[data-action="debt-simulator"]').click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Simular crédito')
+    phone.locator('select[name="modality"]').select_option('CREDITO_PESSOAL')
+    phone.locator('input[name="amount"]').fill('5000.00')
+    phone.locator('input[name="installments"]').fill('12')
+    phone.get_by_role('button', name='Simular custos e impacto', exact=True).click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    assert '/simular' in page.locator('#flow-blocks').inner_text()
+    expect(phone.locator('.phone-body')).to_contain_text('Resultado da simulação')
+    expect(phone.locator('.phone-body')).to_contain_text('40%')
+    expect(phone.locator('#sim-future-chart')).to_be_visible()
+    assert page.evaluate('debtChartsInstances.length') == 1
+    sim_text = phone.inner_text()
+    for jargon in ('Pipeline Medallion', 'Bronze', 'Silver', 'Gold', 'data/hora UTC'):
+        assert jargon not in sim_text
+    phone.locator('input[name="debt_sim_ack"]').check()
+    expect(phone.locator('.phone-body')).to_contain_text('Ciência formal confirmada')
