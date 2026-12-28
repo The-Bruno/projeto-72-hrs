@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-48 — Simulador reutilizável de custos e comprometimento do Painel de Dívidas (aprovado; em implementação local)
+
+[Escopo e critérios de aceite](changes/CHG-48-simulador-custos-comprometimento-e-alertas-painel.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta `POST /api/v1/capacidades/painel-dividas/{id_cliente}/simular` (**30 caminhos / 32 operações** OpenAPI 3.0.3), retornando custos, comprometimento antes→depois, capacidade residual, `parcela_maxima_segura`, série `evolucao_futura` (6 meses), `alertas_risco` (Art. 7º) e `auditoria` (5 anos).
+
 ## CHG-47 — Preservação dos contratos técnicos no Raio-X com UI limpa ao cliente (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md) · [Validação](../validation/chg47.md). Preservados integralmente os **29 caminhos / 31 operações** OpenAPI 3.0.3, as 22 tabelas e todos os campos técnicos (`arquitetura_dados`, `auditoria`, `versao_termo`, `retencao_ate`, `hash_sha256`) no Raio-X da API.
