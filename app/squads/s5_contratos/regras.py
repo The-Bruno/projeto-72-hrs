@@ -12,35 +12,34 @@ class Contratos:
             record=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
             return {'possui_fgts':bool(record),'fgts':dto(record) if record else None}
 
-    def block_caixa_fgts(self,client,valor_bloqueio_str):
+    def block_caixa_fgts(self,client,valor_bloqueio_str,referencia=None):
+        """Repetir o pedido com a mesma referência devolve o bloqueio já feito, sem descontar o FGTS de novo."""
+        referencia=referencia or str(uuid4())
         block_cents=cents(valor_bloqueio_str)
         require(0<block_cents<=MAX_MONEY,422,'VALOR_INVALIDO','Informe um valor de bloqueio válido.')
         with self.db.transaction() as db:
             self.client(db,client)
             record=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
+            feito=one(db,'SELECT * FROM bloqueios_fgts WHERE referencia=?',(referencia,))
+            if feito:
+                require(feito['id_cliente']==client and feito['valor_bloqueado']==block_cents,409,'BLOQUEIO_DIVERGENTE','Já existe um bloqueio com esta referência e outro valor.')
+                return self._bloqueio_dto(feito,record['saldo_disponivel'],record['saldo_total'])
             require(record and record['saque_aniversario_ativo']==1,422,'FGTS_INELEGIVEL','Cliente sem adesão ativa ao Saque-Aniversário FGTS na Caixa.')
             require(record['saldo_disponivel']>=block_cents,422,'SALDO_FGTS_INSUFICIENTE','Saldo FGTS disponível na Caixa insuficiente para o bloqueio solicitado.')
             new_avail=record['saldo_disponivel']-block_cents
             db.execute('UPDATE saldos_fgts SET saldo_disponivel=?,atualizado_em=? WHERE id_cliente=?',(new_avail,stamp(),client))
+            db.execute('INSERT INTO bloqueios_fgts(id_cliente,referencia,codigo_trava_caixa,valor_bloqueado,ocorrido_em) VALUES(?,?,?,?,?)',(client,referencia,'TRV-FGTS-'+str(uuid4())[:8].upper(),block_cents,stamp()))
+            feito=one(db,'SELECT * FROM bloqueios_fgts WHERE referencia=?',(referencia,))
+        return self._bloqueio_dto(feito,new_avail,record['saldo_total'])
+
+    def _bloqueio_dto(self,bloqueio,disponivel,total):
         return {
-            'id_cliente':client,
-            'codigo_trava_caixa':'TRV-FGTS-'+str(uuid4())[:8].upper(),
-            'valor_bloqueado':reais(block_cents),
-            'saldo_disponivel_restante':reais(new_avail),
-            'saldo_total':reais(record['saldo_total']),
+            'id_cliente':bloqueio['id_cliente'],
+            'codigo_trava_caixa':bloqueio['codigo_trava_caixa'],
+            'valor_bloqueado':reais(bloqueio['valor_bloqueado']),
+            'saldo_disponivel_restante':reais(disponivel),
+            'saldo_total':reais(total),
         }
-
-    def calculate_saque_fgts(self,valor_solicitado_str,anos,fgts_data):
-        from app.modalidades.saque_fgts import calculate_saque_fgts
-        return calculate_saque_fgts(valor_solicitado_str,anos,fgts_data)
-
-    def simulate_saque_fgts(self,body,fgts_data,painel_sim):
-        from app.modalidades.saque_fgts import simulate_saque_fgts
-        return simulate_saque_fgts(body,fgts_data,painel_sim)
-
-    def contract_saque_fgts(self,client,body,calc,bloqueio_caixa,painel_sim):
-        from app.modalidades.saque_fgts import contract_saque_fgts
-        return contract_saque_fgts(self,client,body,calc,bloqueio_caixa,painel_sim)
 
     def lookup(self,key,client):
         with self.db.connect() as db:

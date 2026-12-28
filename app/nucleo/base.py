@@ -1,32 +1,41 @@
 """Clientes, contas, extrato e relógio da demonstração. Mantido pelo Tech Lead."""
-from datetime import date, datetime, timedelta, timezone
+from datetime import timedelta
 from app.database import one, many
 from app.models import reais
+from app.nucleo import relogio
 from app.nucleo.comum import dto, require
+from app.nucleo.dividas import fechar_mes, marcar_vencidas
 
-DEMO_BASE_TIME = datetime(2027, 7, 1, 9, 41, 0, tzinfo=timezone.utc)
+DEMO_BASE_TIME = relogio.BASE
 
 
 class Nucleo:
     def __init__(self, database):
         self.db = database
-        self.clock_offset_hours = 0
 
     def demo_clock(self):
-        now = DEMO_BASE_TIME + timedelta(hours=self.clock_offset_hours)
-        return {
-            'data_referencia': now.date().isoformat(),
-            'agora_simulado': now.isoformat().replace('+00:00', 'Z'),
-            'offset_horas': self.clock_offset_hours,
-        }
+        return {'data_referencia': relogio.hoje().isoformat(), 'agora_simulado': relogio.agora_iso(), 'offset_horas': relogio.horas()}
 
     def advance_demo_clock(self, horas=24):
-        self.clock_offset_hours += horas
+        """Avança o relógio, fecha os meses que passaram e marca as parcelas vencidas no caminho."""
+        inicio = relogio.hoje()
+        with self.db.transaction() as db:
+            total = one(db, 'SELECT offset_horas FROM relogio_demo WHERE id=1')['offset_horas'] + horas
+            db.execute('UPDATE relogio_demo SET offset_horas=? WHERE id=1', (total,))
+            fim = (relogio.BASE + timedelta(hours=total)).date()
+            for dia in relogio.fechamentos_entre(inicio, fim):
+                fechar_mes(db, dia)
+            marcar_vencidas(db, fim)
+        relogio.definir(total)
         return self.demo_clock()
 
-    def reset_demo_clock(self):
-        self.clock_offset_hours = 0
-        return self.demo_clock()
+    def regra(self, db, codigo):
+        """Valor de uma regra configurável (tabela parametros_regras), como número inteiro."""
+        return one(db, 'SELECT valor FROM parametros_regras WHERE codigo=?', (codigo,))['valor']
+
+    def rules(self):
+        with self.db.connect() as db:
+            return {'itens': many(db, 'SELECT * FROM parametros_regras ORDER BY situacao,codigo')}
 
     def client(self, db, client):
         value = one(db,'SELECT * FROM clientes WHERE id_cliente=?',(client,))

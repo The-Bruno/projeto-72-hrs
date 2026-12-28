@@ -19,7 +19,7 @@ def build_router(operations, transport, client, changed, client_ip):
     @router.post('/external/caixa/v1/fgts/{id_cliente}/bloquear',response_model=m.Envelope,tags=['Integrações Externas'])
     async def external_caixa_fgts_block(request:Request,id_cliente:m.Id,body:m.CaixaFgtsBlockInput):
         client(request,id_cliente)
-        return changed(request,operations.block_caixa_fgts(id_cliente,body.valor_bloqueio),200)
+        return changed(request,operations.block_caixa_fgts(id_cliente,body.valor_bloqueio,body.referencia),200)
     @router.post('/api/v1/pix/consultas',response_model=m.Envelope,tags=['Pix'])
     async def lookup(request:Request,body:m.PixLookup):
         return response(request,operations.lookup(body.chave_pix,client(request)))

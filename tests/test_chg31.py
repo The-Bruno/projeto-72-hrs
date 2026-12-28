@@ -1,8 +1,8 @@
 """Perfis demonstrativos, histórico e conciliação em banco temporário."""
-from datetime import datetime, timezone
 from decimal import Decimal
 
 from app.database import Database
+from app.nucleo import relogio
 
 
 def read(demo, client, route):
@@ -12,7 +12,7 @@ def read(demo, client, route):
 
 
 def test_ca90_01_overdue_loan(demo):
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = relogio.hoje().isoformat()
     loan, = read(demo, 1, 'clientes/1/emprestimos')
     assert loan['status_emprestimo'] == 'INADIMPLENTE'
     first, second, third = read(demo, 1, 'emprestimos/1/parcelas')
@@ -40,7 +40,7 @@ def test_ca90_02_settled_loan_and_statement(demo):
         assert item['status_parcela'] == 'PAGA' and debit['natureza'] == 'DEBITO'
         assert item['valor_total'] == item['valor_pago'] == debit['valor'] == '100.00'
         assert loan['contratado_em'] < item['pago_em'] == debit['ocorrida_em']
-        assert item['pago_em'][:10] <= item['data_vencimento'] < datetime.now(timezone.utc).date().isoformat()
+        assert item['pago_em'][:10] <= item['data_vencimento'] < relogio.hoje().isoformat()
 
 
 def test_ca90_03_saver_has_no_loans(demo):

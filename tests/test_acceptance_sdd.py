@@ -605,7 +605,7 @@ def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
     assert len(dm_ok['auditoria']['hash_sha256']) == 64
     assert [c['endpoint'] for c in demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_m_ok}/chamadas', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']] == ['/api/v1/capacidades/painel-dividas/2/simular']
 
-    # CA132-01 (Mariana): Crédito Pessoal 25.000 em 12x -> ultrapassa 40% e dispara COMPROMETIMENTO_40_PCT + BLOQUEADO_RISCO
+    # CA132-01 (Mariana): Crédito Pessoal 25.000 em 12x -> ultrapassa 40% e dispara COMPROMETIMENTO_40_PCT + ALERTA_RISCO
     r_m_40 = demo.client.post(
         '/api/v1/capacidades/painel-dividas/2/simular',
         json={'codigo_modalidade': 'CREDITO_PESSOAL', 'valor_solicitado': '25000.00', 'quantidade_parcelas': 12},
@@ -614,7 +614,7 @@ def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
     assert r_m_40.status_code == 200
     dm_40 = r_m_40.json()['dados']
     assert Decimal(dm_40['simulacao']['comprometimento_projetado_pct']) >= Decimal('40.00')
-    assert dm_40['simulacao']['alerta_40_pct_projetado'] is True and dm_40['simulacao']['recomendacao'] == 'BLOQUEADO_RISCO'
+    assert dm_40['simulacao']['alerta_40_pct_projetado'] is True and dm_40['simulacao']['recomendacao'] == 'ALERTA_RISCO'
     assert any(a['codigo'] == 'COMPROMETIMENTO_40_PCT' for a in dm_40['alertas_risco'])
 
     # CA133-01 (Pedro poupador R$ 50k): Crédito Pessoal moderado -> dispara SUITABILITY (Art. 7º, I)
@@ -628,7 +628,7 @@ def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
     assert dp['simulacao']['recomendacao'] == 'ALERTA_SUITABILITY'
     assert any(a['codigo'] == 'SUITABILITY' for a in dp['alertas_risco'])
 
-    # CA133-01 (Carlos 50% + atraso 45d): qualquer simulação de Crédito Pessoal -> BLOQUEADO_RISCO com alertas 40% e endividamento
+    # CA133-01 (Carlos 50% + atraso 45d): qualquer simulação de Crédito Pessoal -> ALERTA_RISCO com alertas 40% e endividamento
     r_c = demo.client.post(
         '/api/v1/capacidades/painel-dividas/1/simular',
         json={'codigo_modalidade': 'CREDITO_PESSOAL', 'valor_solicitado': '1000.00', 'quantidade_parcelas': 12},
@@ -636,7 +636,7 @@ def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
     )
     assert r_c.status_code == 200
     dc = r_c.json()['dados']
-    assert dc['simulacao']['recomendacao'] == 'BLOQUEADO_RISCO'
+    assert dc['simulacao']['recomendacao'] == 'ALERTA_RISCO'
     codes_c = {a['codigo'] for a in dc['alertas_risco']}
     assert {'COMPROMETIMENTO_40_PCT', 'ENDIVIDAMENTO_DESPROPORCIONAL'}.issubset(codes_c)
 
@@ -680,12 +680,12 @@ def test_ca136_ca137_saque_fgts_simulate_block_and_contract(demo):
     assert over.status_code == 422 and over.json()['erro']['codigo'] == 'SALDO_FGTS_INSUFICIENTE'
 
     # CA137-01: Contratar sem ciência formal -> 422
-    no_ack = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': False})
+    no_ack = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_simulacao': sd['id_simulacao'], 'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': False})
     assert no_ack.status_code == 422
 
     # Contratar com ciência formal -> bloqueia na Caixa, cria contrato SAQUE_FGTS + 2 parcelas e credita conta 1 (1000 -> 2000)
     inter_ct = str(uuid4())
-    ct = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': True}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ct})
+    ct = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_simulacao': sd['id_simulacao'], 'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': True}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ct})
     assert ct.status_code == 201
     cd = ct.json()['dados']
     assert cd['emprestimo']['codigo_modalidade'] == 'SAQUE_FGTS' and cd['emprestimo']['status_emprestimo'] == 'APROVADO'

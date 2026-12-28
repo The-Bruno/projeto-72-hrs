@@ -95,19 +95,19 @@ class PainelSimulationInput(Input):
     consumidor: Annotated[str, Field(min_length=2, max_length=40)] = 'APP_PF_BANESTES'
 
 
+SimulationId = Annotated[str, Field(pattern=r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')]
+
+
 class CaixaFgtsBlockInput(Input):
     valor_bloqueio: Money
+    referencia: SimulationId | None = None
 
 
-class SaqueFgtsSimulateInput(Input):
-    valor_solicitado: Money
-    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
-
-
-class SaqueFgtsContractInput(Input):
+class ContractInput(Input):
+    """Campos de toda contratação. `id_simulacao` vem da resposta de /simular e só pode ser usado uma vez."""
+    id_simulacao: SimulationId
     id_conta_destino: StrictId
     valor_solicitado: Money
-    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
     ciente_condicoes: StrictBool
 
     @model_validator(mode='after')
@@ -115,6 +115,15 @@ class SaqueFgtsContractInput(Input):
         if not self.ciente_condicoes:
             raise ValueError('Confirme a ciência das condições antes de contratar.')
         return self
+
+
+class SaqueFgtsSimulateInput(Input):
+    valor_solicitado: Money
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
+
+
+class SaqueFgtsContractInput(ContractInput):
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
 
 
 class Meta(BaseModel):

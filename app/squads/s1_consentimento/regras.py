@@ -1,7 +1,8 @@
 """Squad 1 · Preferências de ofertas (602), crédito no Pix (603) e autorizações externas."""
 from uuid import uuid4
 from app.database import one, many, stamp
-from app.nucleo.comum import authorization_hash, five_years_later, require, twenty_four_hours_later
+from app.nucleo import relogio
+from app.nucleo.comum import authorization_hash, five_years_later, hours_later, require
 
 EXTERNAL_TERMS = {
     'CAIXA_FGTS': {
@@ -142,20 +143,20 @@ class Consentimento:
                     acao='AUTORIZADA'
                 else:
                     continue
-                evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
-                carencia_ate=twenty_four_hours_later(self.demo_clock()['agora_simulado']) if code=='CREDITO_NO_PIX' and acao=='AUTORIZADA' else None
+                evidencia_id=str(uuid4());ocorrido_em=stamp();registrado_em=relogio.agora_real();retencao_ate=five_years_later(ocorrido_em)
+                carencia_ate=hours_later(ocorrido_em,self.regra(db,'CARENCIA_PIX')) if code=='CREDITO_NO_PIX' and acao=='AUTORIZADA' else None
                 digest=authorization_hash({
                     'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
                     'tipo_oferta':code,'norma_referencia':meta['norma_referencia'],'acao':acao,
                     'carencia_ate':carencia_ate,'versao_termo':meta['versao_termo'],'finalidade':meta['finalidade'],
                     'canal':canal,'metodo_autenticacao':metodo,'ip_origem':ip,'user_agent':ua,
-                    'ocorrido_em':ocorrido_em,'retencao_ate':retencao_ate,
+                    'ocorrido_em':ocorrido_em,'registrado_em':registrado_em,'retencao_ate':retencao_ate,
                 })
                 cursor=db.execute(
                     """INSERT INTO consentimentos_ofertas
-                       (evidencia_id,correlation_id,id_cliente,tipo_oferta,norma_referencia,acao,carencia_ate,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,retencao_ate,hash_sha256)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (evidencia_id,correlation_id,client,code,meta['norma_referencia'],acao,carencia_ate,meta['versao_termo'],meta['finalidade'],canal,metodo,ip,ua,ocorrido_em,retencao_ate,digest),
+                       (evidencia_id,correlation_id,id_cliente,tipo_oferta,norma_referencia,acao,carencia_ate,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,registrado_em,retencao_ate,hash_sha256)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (evidencia_id,correlation_id,client,code,meta['norma_referencia'],acao,carencia_ate,meta['versao_termo'],meta['finalidade'],canal,metodo,ip,ua,ocorrido_em,registrado_em,retencao_ate,digest),
                 )
                 saved=one(db,'SELECT * FROM consentimentos_ofertas WHERE id_consentimento=?',(cursor.lastrowid,))
                 recorded.append({**saved,'nome':meta['nome']})
@@ -190,14 +191,14 @@ class Consentimento:
     def record_external_authorization(self,client,servico,acao,correlation_id,ip_origem,user_agent):
         term=EXTERNAL_TERMS.get(servico)
         require(term,422,'SERVICO_EXTERNO_INVALIDO','Serviço externo inválido.')
-        evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
+        evidencia_id=str(uuid4());ocorrido_em=stamp();registrado_em=relogio.agora_real();retencao_ate=five_years_later(ocorrido_em)
         ip=(ip_origem or '127.0.0.1')[:64];ua=(user_agent or 'desconhecido')[:180]
         canal='APP_BANESTES';metodo='SESSAO_APP_DEMO'
         digest=authorization_hash({
             'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
             'servico_externo':servico,'acao':acao,'versao_termo':term['versao_termo'],
             'finalidade':term['finalidade'],'canal':canal,'metodo_autenticacao':metodo,
-            'ip_origem':ip,'user_agent':ua,'ocorrido_em':ocorrido_em,'retencao_ate':retencao_ate,
+            'ip_origem':ip,'user_agent':ua,'ocorrido_em':ocorrido_em,'registrado_em':registrado_em,'retencao_ate':retencao_ate,
         })
         with self.db.transaction() as db:
             self.client(db,client)
@@ -208,9 +209,9 @@ class Consentimento:
                 require(active,409,'AUTORIZACAO_INATIVA','Não há autorização ativa deste serviço para revogar.')
             cursor=db.execute(
                 """INSERT INTO autorizacoes_servicos_externos
-                   (evidencia_id,correlation_id,id_cliente,servico_externo,acao,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,retencao_ate,hash_sha256)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (evidencia_id,correlation_id,client,servico,acao,term['versao_termo'],term['finalidade'],canal,metodo,ip,ua,ocorrido_em,retencao_ate,digest),
+                   (evidencia_id,correlation_id,id_cliente,servico_externo,acao,versao_termo,finalidade,canal,metodo_autenticacao,ip_origem,user_agent,ocorrido_em,registrado_em,retencao_ate,hash_sha256)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (evidencia_id,correlation_id,client,servico,acao,term['versao_termo'],term['finalidade'],canal,metodo,ip,ua,ocorrido_em,registrado_em,retencao_ate,digest),
             )
             saved=one(db,'SELECT * FROM autorizacoes_servicos_externos WHERE id_autorizacao=?',(cursor.lastrowid,))
         return {**saved,'entidade':term['entidade'],'titulo':term['titulo']}

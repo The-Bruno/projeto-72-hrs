@@ -36,13 +36,14 @@ def service(path):
         if provider=='scr':return 'externa_scr'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    if path.startswith('/api/v1/clientes/') and path.endswith(('/simular','/contratar')):return 'emprestimos'
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/capacidades/avaliacao','perfil'),('/capacidades/ofertas','ofertas'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 
 def safe_body(body):
     if not isinstance(body,dict):return None
-    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','quantidade_parcelas','horas','codigo_modalidade','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas'}
+    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','quantidade_parcelas','horas','codigo_modalidade','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas','id_simulacao','referencia','tipo_oferta','iniciativa','canal','id_contrato_origem','valor_dinheiro_novo','codigo_e2e_pix','motivo'}
     offer_codes={'CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX'}
     mod_codes=offer_codes-{'CREDITO_NO_PIX'}
     result={}
@@ -51,6 +52,8 @@ def safe_body(body):
         elif key=='servico_externo':result[key]=value if value in ('CAIXA_FGTS','RECEITA_IRPF','OPEN_FINANCE','SCR') else '[SERVICO_INVALIDO]'
         elif key=='forma_pagamento':result[key]=value if value in ('SALDO_CONTA','CARTAO_CREDITO') else '[FORMA_INVALIDA]'
         elif key=='codigo_modalidade':result[key]=value if value in mod_codes else '[MODALIDADE_INVALIDA]'
+        elif key in ('id_simulacao','referencia','codigo_e2e_pix'):result[key]=value if isinstance(value,str) and re.fullmatch(r'[0-9a-f-]{36}',value) else None if value is None else '[UUID_INVALIDO]'
+        elif key in ('tipo_oferta','iniciativa','canal','motivo'):result[key]=value if isinstance(value,str) and re.fullmatch(r'[A-Z_]{2,40}',value) else '[CODIGO_INVALIDO]'
         elif key=='quantidade_parcelas':result[key]=value if type(value) is int and 1<=value<=360 else '[PARCELAS_INVALIDAS]'
         elif key=='horas':result[key]=value if type(value) is int and 1<=value<=720 else '[HORAS_INVALIDAS]'
         elif key=='consumidor':result[key]=value if isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_-]{2,40}',value) else '[CONSUMIDOR_INVALIDO]'
@@ -59,7 +62,7 @@ def safe_body(body):
                 result[key]=[{'tipo_oferta':i.get('tipo_oferta') if isinstance(i,dict) and i.get('tipo_oferta') in offer_codes else '[OFERTA_INVALIDA]','autorizada':i.get('autorizada') if isinstance(i,dict) and type(i.get('autorizada')) is bool else '[VALOR_INVALIDO]'} for i in value[:8]]
             else:result[key]='[ESCOLHAS_INVALIDAS]'
         elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
-        elif key in ('valor','valor_solicitado','valor_bloqueio'):result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
+        elif key in ('valor','valor_solicitado','valor_bloqueio','valor_dinheiro_novo'):result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
         elif key.startswith('id_'):result[key]=value if type(value) is int and 0<value<=2147483647 else '[ID_INVALIDO]'
         else:result[key]=value if type(value) is bool else '[CONFIRMACAO_INVALIDA]'
     return result

@@ -15,9 +15,9 @@ def five_years_later(iso_utc):
     return future.isoformat().replace('+00:00', 'Z')
 
 
-def twenty_four_hours_later(iso_utc):
+def hours_later(iso_utc, hours):
     dt = datetime.fromisoformat(iso_utc.replace('Z', '+00:00'))
-    return (dt + timedelta(hours=24)).isoformat().replace('+00:00', 'Z')
+    return (dt + timedelta(hours=hours)).isoformat().replace('+00:00', 'Z')
 
 
 def authorization_hash(payload):
@@ -35,7 +35,7 @@ def require(condition,status,code,message):
 
 
 def dto(record):
-    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual'}
+    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','despesas_essenciais','valor_bloqueado','valor_devolvido','valor_abatido','valor_dinheiro_novo','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual'}
     bools={'saque_aniversario_ativo','duplicata_removida','alerta_40_pct','possui_atraso'}
     return {
         key:reais(value) if key in fields

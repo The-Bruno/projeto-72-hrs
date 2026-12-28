@@ -17,8 +17,9 @@ from app.modalidades import register_modalidades
 from app.squads import register_squads
 from app.web.rendering import render_page
 
-def create_app(db_path=None,backup_path=None,internal_base_url=None):
-    database=Database(db_path or os.getenv('BANESTES_DB_PATH','runtime/simulador.db'),backup_path or os.getenv('BANESTES_BACKUP_PATH'))
+def create_app(db_path=None,backup_path=None,internal_base_url=None,cenarios=None):
+    if cenarios is None:cenarios=os.getenv('BANESTES_CENARIOS')=='1'
+    database=Database(db_path or os.getenv('BANESTES_DB_PATH','runtime/simulador.db'),backup_path or os.getenv('BANESTES_BACKUP_PATH'),cenarios)
     operations=Operations(database)
     transport=LocalHTTP(internal_base_url or os.getenv('BANESTES_INTERNAL_BASE_URL','http://127.0.0.1:8000'))
     @asynccontextmanager
@@ -118,7 +119,7 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     @app.post('/api/v1/demo/reset',response_model=m.Envelope,tags=['Demo'])
     async def reset(request:Request,body:m.Reset):
         require(body.confirmar,422,'CONFIRMACAO_NECESSARIA','Confirme o reinício da demonstração.')
-        database.reset();operations.reset_demo_clock();app.state.trace.clear()
+        database.reset();app.state.trace.clear()
         try:database.backup()
         except (OSError,sqlite3.Error):app.state.backup_status='FALHOU'
         return response(request,{'reiniciado':True,'relogio':operations.demo_clock()})

@@ -1,14 +1,15 @@
 """Squad 2 · Catálogo e elegibilidade das modalidades de crédito."""
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
 from app.database import one, many
 from app.models import cents, reais
+from app.nucleo import relogio
 from app.nucleo.comum import require
 
 
 class Elegibilidade:
     def _evaluate_anticipation(self,prof,ir_data):
-        today=datetime.now(timezone.utc).date()
+        today=relogio.hoje()
         vinculo=prof.get('tipo_vinculo') if prof else None
         banco_sal=prof.get('banco_recebimento_salario') if prof else None
         dec_ok=False;avos=0;dec_teto='0.00';dec_motivo=None

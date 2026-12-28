@@ -39,7 +39,7 @@ const offerCatalog=[
 const offerStatusLabels={AUTORIZADA:'Autorizada',RECUSADA:'Recusada',REVOGADA:'Revogada',NAO_CONFIGURADA:'Não configurada'};
 const modalityNameMap=Object.fromEntries(offerCatalog.filter(o=>o.norma_referencia==='BCB_602').map(o=>[o.tipo_oferta,o.nome]));
 const obligationTypeLabels={OPERACAO_CREDITO:'Operação de crédito',CARTAO_POS_PAGO:'Cartão pós-pago',CHEQUE_ESPECIAL:'Cheque especial',OUTROS_CREDITOS:'Outros créditos'};
-const criterioLabels={ULTIMO_DIA_MES_ANTERIOR:'Último dia do mês anterior',OPEN_FINANCE_DATA_APRESENTACAO:'Data de hoje (Open Finance)'};
+const criterioLabels={ULTIMO_DIA_MES_ANTERIOR:'Último dia do mês anterior',OPEN_FINANCE_DATA_APRESENTACAO:'Data de hoje (Open Finance)',DATA_DA_CONSULTA:'Posição de hoje'};
 let debtChartsInstances=[];
 function destroyDebtCharts(){for(const c of debtChartsInstances){try{c.destroy();}catch{}}debtChartsInstances=[];}
 function selectClient(person){
@@ -408,7 +408,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',perfil:'Perfil do cliente',ofertas:'Decisão de ofertas',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -510,7 +510,7 @@ function offerConsentModalHTML(){
  if(state.offerConsentModal){
   const items602=offerCatalog.filter(o=>o.norma_referencia==='BCB_602').map(o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}"><span>${esc(o.nome)}</span></label>`).join('');
   const pixOffer=offerCatalog.find(o=>o.tipo_oferta==='CREDITO_NO_PIX');
-  return `<div id="offer-consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="offer-consent-title"><section><header><h2 id="offer-consent-title">Preferência de Ofertas</h2><button type="button" data-action="dismiss-offer-modal" aria-label="Fechar">×</button></header><p>Caro cliente, em atendimento às Resoluções BCB nº 602 e nº 603, selecione individualmente quais ofertas deseja receber. Todas começam desmarcadas.</p><form data-form="offer-consent-popup"><div class="offer-group"><h3>Ofertas de crédito (Res. BCB nº 602)</h3>${items602}</div><div class="offer-group is-pix"><h3>Crédito na iniciação do Pix (Res. BCB nº 603)</h3><label class="offer-check"><input type="checkbox" name="offer" value="${esc(pixOffer.tipo_oferta)}"><span><strong>${esc(pixOffer.nome)}</strong><small>Exibe Cartão de crédito ao fazer Pix. Em produção aplica-se carência de 24h.</small></span></label></div><button type="submit" class="primary">Salvar preferências</button><button type="button" class="secondary" data-action="decline-all-offers">Não quero receber ofertas</button></form></section></div>`;
+  return `<div id="offer-consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="offer-consent-title"><section><header><h2 id="offer-consent-title">Preferência de Ofertas</h2><button type="button" data-action="dismiss-offer-modal" aria-label="Fechar">×</button></header><p>Caro cliente, em atendimento às Resoluções BCB nº 602 e nº 603, selecione individualmente quais ofertas deseja receber. Todas começam desmarcadas.</p><form data-form="offer-consent-popup"><div class="offer-group"><h3>Ofertas de crédito (Res. BCB nº 602)</h3>${items602}</div><div class="offer-group is-pix"><h3>Crédito na iniciação do Pix (Res. BCB nº 603)</h3><label class="offer-check"><input type="checkbox" name="offer" value="${esc(pixOffer.tipo_oferta)}"><span><strong>${esc(pixOffer.nome)}</strong><small>Mostra o cartão de crédito ao fazer Pix. O uso é liberado 24 horas depois desta autorização.</small></span></label></div><button type="submit" class="primary">Salvar preferências</button><button type="button" class="secondary" data-action="decline-all-offers">Não quero receber ofertas</button></form></section></div>`;
  }
  if(state.offerSavedNotice){
   return `<div id="offer-saved-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="offer-saved-title"><section><header><h2 id="offer-saved-title">Preferências salvas</h2><button type="button" data-action="close-offer-saved" aria-label="Fechar">×</button></header><p>Suas escolhas individuais foram gravadas com registro auditável de 5 anos. Você pode alterar ou revogar qualquer opção a qualquer momento em <strong>Menu → Preferências de Ofertas</strong>.</p><button type="button" class="primary" data-action="close-offer-saved">Ir para o início</button></section></div>`;
@@ -588,7 +588,7 @@ const screens={
      <h3>Resumo consolidado</h3>
      <div class="debt-kpi-grid">
        <div class="debt-kpi"><small>Dívida total</small><strong>${money(g.divida_total_consolidada)}</strong><small>Vencido: ${money(g.total_vencido)}</small></div>
-       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Vulnerab.: ${esc(g.flag_vulnerabilidade)}</small></div>
+       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Nível de risco: ${esc(g.flag_vulnerabilidade)}</small></div>
        <div class="debt-kpi"><small>Parcela mensal</small><strong>${money(g.parcela_mensal_consolidada)}</strong><small>Renda: ${money(g.salario_mensal)}</small></div>
        <div class="debt-kpi"><small>Capacidade residual</small><strong>${money(g.capacidade_mensal_residual)}</strong><small>A vencer: ${money(g.total_vincendo)}</small></div>
      </div>
@@ -613,7 +613,7 @@ const screens={
      <article class="contract-item">
        <strong>${esc(o.instituicao)} · ${esc(obligationTypeLabels[o.tipo_obrigacao]||o.tipo_obrigacao)}</strong>
        <small>Modalidade: ${esc(o.codigo_modalidade.replaceAll('_',' '))} ${o.duplicata_removida?'<span class="badge-new">Consolidado (Open Finance + SCR)</span>':''}</small>
-       <p>Saldo nominal: <strong>${money(o.saldo_devedor_nominal)}</strong> · Parcela: <strong>${money(o.parcela_mensal)}</strong></p>
+       <p>Saldo nominal: <strong>${money(o.saldo_devedor_nominal)}</strong> · ${o.codigo_modalidade==='SAQUE_FGTS'?'Parcela anual descontada do FGTS':`Parcela: <strong>${money(o.parcela_mensal)}</strong>`}</p>
        <small>A vencer: ${money(o.valor_vincendo)} · Vencido: ${money(o.valor_vencido)} · ${o.parcelas_vincendas} parc. vincendas</small>
        <small>${esc(criterioLabels[o.criterio_apuracao]||o.criterio_apuracao)} (${bankDate(o.data_base)})</small>
      </article>`).join(''):callout('Nenhuma obrigação corresponde aos filtros selecionados.');
@@ -639,8 +639,8 @@ const screens={
    if(res){
      const s=res.simulacao,ratePct=(Number(s.taxa_juros_mensal)*100).toFixed(2).replace('.',',');
      const alertsHTML=(res.alertas_risco||[]).map(a=>callout(a.mensagem,a.severidade==='ALTA'?'error':'')).join('');
-     const statusNote=s.recomendacao==='BLOQUEADO_RISCO'
-       ? callout('Atenção: esta simulação ultrapassa o limite seguro para sua renda atual. Parcela máxima sugerida: '+money(s.parcela_maxima_segura)+'.','error')
+     const statusNote=s.recomendacao==='ALERTA_RISCO'
+       ? callout('Atenção: este crédito pesa mais do que o recomendado para a sua renda. Parcela máxima sugerida: '+money(s.parcela_maxima_segura)+'. A decisão é sua: leia os alertas antes de continuar.','error')
        : (s.recomendacao==='ALERTA_SUITABILITY'
          ? callout('Confira os alertas acima antes de decidir se esta modalidade é a melhor para você.')
          : callout('Simulação dentro da sua capacidade mensal de pagamento.','success'));
@@ -653,6 +653,7 @@ const screens={
          <div class="debt-kpi ${s.alerta_40_pct_projetado?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(s.comprometimento_atual_pct.replace('.',','))}% → ${esc(s.comprometimento_projetado_pct.replace('.',','))}%</strong><small>Alerta a partir de 40%</small></div>
          <div class="debt-kpi ${Number(s.capacidade_mensal_residual)<600?'is-danger':''}"><small>Renda mensal livre</small><strong>${money(s.capacidade_mensal_residual)}</strong><small>Total a pagar: ${money(s.valor_total_pagar)}</small></div>
        </div>
+       ${s.painel_parcial?callout('Esta conta considera só as suas dívidas no Banestes. Conecte Open Finance e SCR no Painel para ver o total.'):''}
        ${alertsHTML}
        ${statusNote}
        <div class="chart-card"><h3>Projeção dos próximos 6 meses (%)</h3><div class="chart-box"><canvas id="sim-future-chart"></canvas></div></div>
@@ -666,7 +667,7 @@ const screens={
      <form data-form="debt-sim">
        <label>Modalidade<select name="modality">${mods.map(m=>`<option value="${esc(m.tipo_oferta)}" ${f.codigo_modalidade===m.tipo_oferta?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>
        <label>Valor desejado (R$)<input name="amount" type="number" min="100" max="9999999" step="0.01" value="${esc(f.valor_solicitado)}" required></label>
-       <label>Quantidade de parcelas<input name="installments" type="number" min="1" max="360" step="1" value="${esc(f.quantidade_parcelas)}" required></label>
+       <label>Quantidade de parcelas (Saque FGTS: anos, de 1 a 3)<input name="installments" type="number" min="1" max="360" step="1" value="${esc(f.quantidade_parcelas)}" required></label>
        ${button('','Simular custos e impacto','primary','type="submit"')}
      </form>
      ${resultHTML}`);
@@ -852,7 +853,7 @@ const actions={
  contracts:async()=>{const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.loans=r.data.itens;go('contracts');}},
  'cancel-consent':()=>{state.pendingConsent=null;render();},
  'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;if(pending.returnTo==='debtPanel'){const p=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(p.ok){state.debtPanel=p.data;render();}}else{await openModality(pending.codigo);}}},
- 'contract-fgts':async()=>{if(state.busy||!state.fgtsAck||!state.account||!state.fgtsSim)return;state.busy=true;renderBusy(true);try{const sf=state.fgtsSim.simulacao_fgts;const r=await api(`api/v1/clientes/${state.client}/saque-fgts/contratar`,'POST',{id_conta_destino:state.account,valor_solicitado:sf.valor_solicitado,quantidade_parcelas:sf.quantidade_parcelas_anuais,ciente_condicoes:true});if(r.ok){state.fgtsContract=r.data;state.fgtsSim=null;state.fgtsAck=false;updateBalance(r.data.saldo_conta_atual);go('fgtsSuccess');}}finally{state.busy=false;renderBusy(false);}},
+ 'contract-fgts':async()=>{if(state.busy||!state.fgtsAck||!state.account||!state.fgtsSim)return;state.busy=true;renderBusy(true);try{const sf=state.fgtsSim.simulacao_fgts;const r=await api(`api/v1/clientes/${state.client}/saque-fgts/contratar`,'POST',{id_simulacao:state.fgtsSim.id_simulacao,id_conta_destino:state.account,valor_solicitado:sf.valor_solicitado,quantidade_parcelas:sf.quantidade_parcelas_anuais,ciente_condicoes:true});if(r.ok){state.fgtsContract=r.data;state.fgtsSim=null;state.fgtsAck=false;updateBalance(r.data.saldo_conta_atual);go('fgtsSuccess');}}finally{state.busy=false;renderBusy(false);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
@@ -876,14 +877,15 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
  else if(target.dataset.history!==undefined)selectHistory(Number(target.dataset.history));
  else if(target.dataset.expandJson)openJSON(target.dataset.expandJson,target);
- else if(target.dataset.tool==='advance-24h'){
+ else if(target.dataset.tool==='advance-24h'||target.dataset.tool==='advance-30d'){
+   const horas=target.dataset.tool==='advance-30d'?720:24;
    $('.tools').removeAttribute('open');
    state.busy=true;
    try{
-     const r=await api('api/v1/demo/relogio/avancar','POST',{horas:24},null,true);
+     const r=await api('api/v1/demo/relogio/avancar','POST',{horas},null,true);
      if(!r.ok)return;
      syncPhoneDate(r.data.data_referencia);
-     toast(`Data simulada avançada para ${r.data.data_referencia.slice(0,10).split('-').reverse().join('/')} (+24h).`);
+     toast(`Data simulada avançada para ${r.data.data_referencia.slice(0,10).split('-').reverse().join('/')} (${horas===720?'+30 dias':'+24h'}).`);
      if(state.screen==='recipient'&&state.pixKey){
        const q=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey},null,true);
        if(q.ok){state.query=q.data;render();}
