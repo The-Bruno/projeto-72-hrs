@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-55 — Comentários didáticos em `app/modalidades/` (proposta aguardando aprovação)
+
+[RF-150, RNF-63 e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md). Proposta Spec-First aguardando aprovação explícita antes de editar código. Documenta inline em português todas as etapas de `app/modalidades/saque_fgts.py` e dos 6 módulos pendentes sem alterar comportamento.
+
 ## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
 [RF-148, RF-149, RNF-62 e dois cenários BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · [Validação](../validation/chg54.md). Aprovado explicitamente antes do código e do `git push`. Modularizadas as modalidades de crédito em `app/modalidades/` (com `saque_fgts.py` funcionando como referência, `_template.py`, 6 módulos isolados e `docs/guia-devs-modalidades.md` pronto para Confluence), preservando 100% dos contratos e testes (48 aprovados).

@@ -1,5 +1,13 @@
 # Backlog executável e rastreabilidade
 
+## CHG-55 — Comentários didáticos em `app/modalidades/` (proposta aguardando aprovação)
+
+[Proposta e critério de aceite](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · RF-150 e RNF-63.
+
+- [x] T-390 · Especificar `CHG-55` (comentários didáticos em `app/modalidades/`) e sincronizar os documentos-base SDD.
+- [x] T-391 · Obter aprovação explícita do usuário para `CHG-55` e publicação em `origin/main`.
+- [ ] T-392 · Adicionar comentários didáticos em `app/modalidades/*.py`, rodar `pytest -v`, registrar `validation/chg55.md`, commitar e publicar `origin/main`.
+
 ## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · RF-148, RF-149 e RNF-62.

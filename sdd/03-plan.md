@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-55 — Comentários didáticos em `app/modalidades/` (proposta aguardando aprovação)
+
+[Plano e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md). Proposta Spec-First aguardando aprovação explícita antes de editar código: apenas comentários explicativos em `app/modalidades/*.py`, preservando 22 tabelas, 35/37 rotas e todos os 48 testes.
+
 ## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
 [Plano e dois BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · [Validação](../validation/chg54.md). Implementado na branch `main`: `app/modalidades/` com `APIRouter` por modalidade (`saque_fgts.py` extraído + `_template.py` + 6 arquivos isolados registrados por `register_modalidades` em `app/main.py`, suporte `_IncludedRouter` em `app/http.py`) e guia `docs/guia-devs-modalidades.md` pronto para Confluence, preservando 22 tabelas e 35/37 rotas. 48 testes aprovados.
