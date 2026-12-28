@@ -42,7 +42,7 @@ def service(path):
 
 def safe_body(body):
     if not isinstance(body,dict):return None
-    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','quantidade_parcelas','codigo_modalidade','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas'}
+    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','quantidade_parcelas','horas','codigo_modalidade','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas'}
     offer_codes={'CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX'}
     mod_codes=offer_codes-{'CREDITO_NO_PIX'}
     result={}
@@ -52,6 +52,7 @@ def safe_body(body):
         elif key=='forma_pagamento':result[key]=value if value in ('SALDO_CONTA','CARTAO_CREDITO') else '[FORMA_INVALIDA]'
         elif key=='codigo_modalidade':result[key]=value if value in mod_codes else '[MODALIDADE_INVALIDA]'
         elif key=='quantidade_parcelas':result[key]=value if type(value) is int and 1<=value<=360 else '[PARCELAS_INVALIDAS]'
+        elif key=='horas':result[key]=value if type(value) is int and 1<=value<=720 else '[HORAS_INVALIDAS]'
         elif key=='consumidor':result[key]=value if isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_-]{2,40}',value) else '[CONSUMIDOR_INVALIDO]'
         elif key=='escolhas':
             if isinstance(value,list):
@@ -105,7 +106,7 @@ def install_capture(app):
         request.state.interaction=identifier(request.headers.get('X-Interacao-ID'))
         parent=request.headers.get('X-Parent-Call-ID');request.state.parent=identifier(parent) if parent else None
         path=request.url.path.removeprefix(request.scope.get('root_path',''))
-        technical=path in ('/api/v1/saude','/api/v1/demo/reset') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
+        technical=path in ('/api/v1/saude','/api/v1/demo/reset','/api/v1/demo/relogio','/api/v1/demo/relogio/avancar') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
         if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
             known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',route.path),path) for route in app.routes if hasattr(route,'path'))

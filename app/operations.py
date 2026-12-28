@@ -92,9 +92,29 @@ def dto(record):
     }
 
 
+DEMO_BASE_TIME = datetime(2027, 7, 1, 9, 41, 0, tzinfo=timezone.utc)
+
+
 class Operations:
     def __init__(self, database):
         self.db = database
+        self.clock_offset_hours = 0
+
+    def demo_clock(self):
+        now = DEMO_BASE_TIME + timedelta(hours=self.clock_offset_hours)
+        return {
+            'data_referencia': now.date().isoformat(),
+            'agora_simulado': now.isoformat().replace('+00:00', 'Z'),
+            'offset_horas': self.clock_offset_hours,
+        }
+
+    def advance_demo_clock(self, horas=24):
+        self.clock_offset_hours += horas
+        return self.demo_clock()
+
+    def reset_demo_clock(self):
+        self.clock_offset_hours = 0
+        return self.demo_clock()
 
     def client(self, db, client):
         value = one(db,'SELECT * FROM clientes WHERE id_cliente=?',(client,))
@@ -144,20 +164,38 @@ class Operations:
         latest=one(db,'SELECT acao FROM consentimentos_ofertas WHERE id_cliente=? AND tipo_oferta=? ORDER BY id_consentimento DESC LIMIT 1',(client,tipo_oferta))
         return bool(latest and latest['acao']=='AUTORIZADA')
 
+    def pix_credit_consent_status(self,db,client):
+        row=one(db,"SELECT acao,carencia_ate FROM consentimentos_ofertas WHERE id_cliente=? AND tipo_oferta='CREDITO_NO_PIX' ORDER BY id_consentimento DESC LIMIT 1",(client,))
+        authorized=bool(row and row['acao']=='AUTORIZADA')
+        carencia_ate=row['carencia_ate'] if authorized else None
+        clock=self.demo_clock()
+        in_grace=bool(authorized and carencia_ate and clock['agora_simulado']<carencia_ate)
+        return {
+            'autorizado':authorized,
+            'em_carencia':in_grace,
+            'liberado':bool(authorized and not in_grace),
+            'carencia_ate':carencia_ate,
+            'data_referencia':clock['data_referencia'],
+            'agora_simulado':clock['agora_simulado'],
+        }
+
     def offer_preferences_flags(self,client):
         with self.db.connect() as db:
             self.client(db,client)
-            rows,latest=self._offer_consent_state(db,client)
-            pix_row=latest.get('CREDITO_NO_PIX')
+            rows,_=self._offer_consent_state(db,client)
+            pix_state=self.pix_credit_consent_status(db,client)
             return {
                 'preferencias_ofertas_pendentes':len(rows)==0,
-                'credito_no_pix_autorizado':bool(pix_row and pix_row['acao']=='AUTORIZADA'),
+                'credito_no_pix_autorizado':pix_state['autorizado'],
+                'credito_no_pix_em_carencia':pix_state['em_carencia'],
+                'credito_no_pix_liberado':pix_state['liberado'],
             }
 
     def get_offer_preferences(self,client):
         with self.db.connect() as db:
             self.client(db,client)
             rows,latest=self._offer_consent_state(db,client)
+            pix_state=self.pix_credit_consent_status(db,client)
         itens=[]
         for code,name,norm,term,purpose in OFFER_CATALOG:
             row=latest.get(code)
@@ -167,15 +205,18 @@ class Operations:
                 'status_atual':status,'autorizada':status=='AUTORIZADA',
                 'atualizado_em':row['ocorrido_em'] if row else None,
                 'carencia_ate':row['carencia_ate'] if row and status=='AUTORIZADA' else None,
+                'em_carencia':pix_state['em_carencia'] if code=='CREDITO_NO_PIX' else False,
                 'evidencia_id':row['evidencia_id'] if row else None,
             })
         historico=[{**row,'nome':OFFER_BY_CODE[row['tipo_oferta']]['nome']} for row in rows]
-        pix_ok=bool(latest.get('CREDITO_NO_PIX') and latest['CREDITO_NO_PIX']['acao']=='AUTORIZADA')
         return {
-            'data_referencia':'2027-07-01',
+            'data_referencia':pix_state['data_referencia'],
             'vigencia_resolucoes':{'bcb_602':'2027-03-31','bcb_603':'2027-07-01','em_vigor':True},
             'pendente_configuracao_inicial':len(rows)==0,
-            'credito_no_pix_autorizado':pix_ok,
+            'credito_no_pix_autorizado':pix_state['autorizado'],
+            'credito_no_pix_em_carencia':pix_state['em_carencia'],
+            'credito_no_pix_liberado':pix_state['liberado'],
+            'carencia_ate':pix_state['carencia_ate'],
             'caminho_alteracao':'Menu → Preferências de Ofertas',
             'itens':itens,
             'historico':historico,
@@ -202,7 +243,7 @@ class Operations:
                 else:
                     continue
                 evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
-                carencia_ate=twenty_four_hours_later(ocorrido_em) if code=='CREDITO_NO_PIX' and acao=='AUTORIZADA' else None
+                carencia_ate=twenty_four_hours_later(self.demo_clock()['agora_simulado']) if code=='CREDITO_NO_PIX' and acao=='AUTORIZADA' else None
                 digest=authorization_hash({
                     'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
                     'tipo_oferta':code,'norma_referencia':meta['norma_referencia'],'acao':acao,
@@ -767,14 +808,18 @@ class Operations:
             require(record,404,'CHAVE_AUSENTE','Chave fictícia inexistente ou inativa.')
             require(record['id_cliente']!=client,422,'MESMO_TITULAR','Não é permitido enviar Pix para o próprio titular.')
             require(record['status_conta']=='ATIVA' and record['status_cadastro']=='ATIVO',409,'DESTINO_INATIVO','O destino não está ativo.')
-            pix_credit_ok=self.has_offer_authorization(db,client,'CREDITO_NO_PIX')
-            card=one(db,"SELECT * FROM cartoes_credito WHERE id_cliente=? AND status_cartao='ATIVO' ORDER BY id_cartao LIMIT 1",(client,)) if pix_credit_ok else None
+            pix_state=self.pix_credit_consent_status(db,client)
+            card=one(db,"SELECT * FROM cartoes_credito WHERE id_cliente=? AND status_cartao='ATIVO' ORDER BY id_cartao LIMIT 1",(client,)) if pix_state['autorizado'] else None
             return {
                 'id_chave_pix':record['id_chave_pix'],
                 'id_conta_destino':record['id_conta'],
                 'destinatario':{'id_cliente':record['id_cliente'],'nome_completo':record['nome_completo']},
                 'ativa':True,
-                'credito_no_pix_autorizado':pix_credit_ok,
+                'data_referencia':pix_state['data_referencia'],
+                'credito_no_pix_autorizado':pix_state['autorizado'],
+                'credito_no_pix_em_carencia':pix_state['em_carencia'],
+                'credito_no_pix_liberado':pix_state['liberado'],
+                'carencia_ate':pix_state['carencia_ate'],
                 'cartao_credito_disponivel':dto(card) if card else None,
             }
 
@@ -795,7 +840,11 @@ class Operations:
             e2e=str(uuid4());destination_balance=destination['saldo_atual']+value
             own_key=one(db,'SELECT valor_chave FROM chaves_pix WHERE id_conta=? AND ativa=1 ORDER BY id_chave_pix LIMIT 1',(source['id_conta'],))
             if body.forma_pagamento=='CARTAO_CREDITO':
-                require(self.has_offer_authorization(db,client,'CREDITO_NO_PIX'),403,'CREDITO_NO_PIX_NAO_AUTORIZADO','Autorize ofertas de crédito no Pix (Res. BCB nº 603) em Preferências de Ofertas para usar o cartão no Pix.')
+                pix_state=self.pix_credit_consent_status(db,client)
+                require(pix_state['autorizado'],403,'CREDITO_NO_PIX_NAO_AUTORIZADO','Autorize ofertas de crédito no Pix (Res. BCB nº 603) em Preferências de Ofertas para usar o cartão no Pix.')
+                if pix_state['em_carencia']:
+                    release_br='/'.join(reversed(pix_state['carencia_ate'][:10].split('-')))
+                    raise BusinessError(403,'CARENCIA_24H_ATIVA',f'Carência obrigatória de 24 horas ativa (Res. BCB nº 603). O cartão de crédito no Pix será liberado em {release_br}.')
                 if body.id_cartao is not None:
                     card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(body.id_cartao,))
                     require(card,404,'CARTAO_AUSENTE','Cartão de crédito não encontrado.')

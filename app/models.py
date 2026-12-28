@@ -69,6 +69,10 @@ class Reset(Input):
     confirmar: StrictBool
 
 
+class AdvanceClockInput(Input):
+    horas: Annotated[int, Field(strict=True, ge=1, le=720)] = 24
+
+
 class ExternalAuthorizationInput(Input):
     servico_externo: Literal['CAIXA_FGTS', 'RECEITA_IRPF', 'OPEN_FINANCE', 'SCR']
 

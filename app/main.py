@@ -255,13 +255,17 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
     @app.get('/api/v1/saude',response_model=m.Envelope,tags=['Demo'])
     async def health(request:Request):return response(request,{'status':'ok','versao':'1.0'})
+    @app.get('/api/v1/demo/relogio',response_model=m.Envelope,tags=['Demo'])
+    async def demo_clock(request:Request):return response(request,operations.demo_clock())
+    @app.post('/api/v1/demo/relogio/avancar',response_model=m.Envelope,tags=['Demo'])
+    async def advance_demo_clock(request:Request,body:m.AdvanceClockInput):return response(request,operations.advance_demo_clock(body.horas))
     @app.post('/api/v1/demo/reset',response_model=m.Envelope,tags=['Demo'])
     async def reset(request:Request,body:m.Reset):
         require(body.confirmar,422,'CONFIRMACAO_NECESSARIA','Confirme o reinício da demonstração.')
-        database.reset();app.state.trace.clear()
+        database.reset();operations.reset_demo_clock();app.state.trace.clear()
         try:database.backup()
         except (OSError,sqlite3.Error):app.state.backup_status='FALHOU'
-        return response(request,{'reiniciado':True})
+        return response(request,{'reiniciado':True,'relogio':operations.demo_clock()})
     @app.get('/api/v1/observabilidade/interacoes/{interacao_id}/chamadas',response_model=m.Envelope,tags=['Observabilidade'])
     async def trace(request:Request,interacao_id:str,apos_cursor:Annotated[int,Query(ge=0)]=0):return response(request,app.state.trace.read(interacao_id,apos_cursor))
 

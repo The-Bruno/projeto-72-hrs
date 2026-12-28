@@ -8,6 +8,12 @@ const uuid=()=>crypto.randomUUID();
 const account=()=>state.accounts.find(a=>a.id_conta===state.account)||state.selectedAccount||null;
 const initials=(person=state.person)=>person.nome_completo.split(' ').slice(0,2).map(n=>n[0]).join('');
 const bankDate=iso=>esc(iso.slice(0,10).split('-').reverse().join('/'));
+function syncPhoneDate(isoDate){
+ if(!isoDate)return;
+ state.demoDate=isoDate;
+ const el=$('#phone-date');
+ if(el)el.textContent=isoDate.slice(0,10).split('-').reverse().join('/');
+}
 function loanBadge(status){
  const labels={INADIMPLENTE:'Em atraso',QUITADO:'Quitado',APROVADO:'Aprovado',SOLICITADO:'Solicitado',ATRASADA:'Atrasada',PAGA:'Paga',PENDENTE:'Pendente'};
  return `<span class="loan-status" data-status="${esc(status)}">${esc(labels[status]||status)}</span>`;
@@ -667,14 +673,14 @@ const screens={
  },
  preferences(){
    const data=state.offerPrefs||{itens:[],historico:[]};
-   const rowHTML=o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}" ${o.autorizada?'checked':''}><span><strong>${esc(o.nome)}</strong><small>Status: ${esc(offerStatusLabels[o.status_atual]||o.status_atual)}${o.carencia_ate?' · Carência 24h até '+new Date(o.carencia_ate).toLocaleString('pt-BR'):''}</small></span></label>`;
+   const rowHTML=o=>`<label class="offer-check"><input type="checkbox" name="offer" value="${esc(o.tipo_oferta)}" ${o.autorizada?'checked':''}><span><strong>${esc(o.nome)}</strong><small>Status: ${esc(offerStatusLabels[o.status_atual]||o.status_atual)}${o.carencia_ate?(o.em_carencia?' · Em carência 24h até '+bankDate(o.carencia_ate):' · Carência 24h cumprida ('+bankDate(o.carencia_ate)+')'):''}</small></span></label>`;
    const items602=data.itens.filter(o=>o.norma_referencia==='BCB_602').map(rowHTML).join('');
    const items603=data.itens.filter(o=>o.norma_referencia==='BCB_603').map(rowHTML).join('');
    const histHTML=data.historico.length?data.historico.map(h=>`
      <article class="contract-item">
        <strong>${esc(h.nome)} · ${esc(offerStatusLabels[h.acao]||h.acao)}</strong>
        <small>${esc(h.norma_referencia.replace('_',' '))} · ${new Date(h.ocorrido_em).toLocaleString('pt-BR')}</small>
-       ${h.carencia_ate?`<small>Carência 24h (Res. 603): ${new Date(h.carencia_ate).toLocaleString('pt-BR')}</small>`:''}
+       ${h.carencia_ate?`<small>Carência 24h (Res. 603): liberado em ${bankDate(h.carencia_ate)}</small>`:''}
        <small>Retenção até ${bankDate(h.retencao_ate)} · Protocolo ${esc(h.evidencia_id.slice(0,8))} · SHA-256 ${esc(h.hash_sha256.slice(0,12))}…</small>
      </article>`).join(''):'<p>Nenhum registro de consentimento de ofertas ainda.</p>';
    return page('Preferências de Ofertas',`<p class="hint">Escolha individualmente quais ofertas deseja receber (Res. BCB nº 602 e 603). Desmarcar uma oferta autorizada grava revogação imutável.</p><form data-form="save-preferences"><div class="offer-group"><h3>Ofertas de crédito (Res. BCB nº 602)</h3>${items602}</div><div class="offer-group is-pix"><h3>Crédito na iniciação do Pix (Res. BCB nº 603)</h3>${items603}</div><button type="submit" class="primary">Salvar alterações</button></form><hr class="divider"><h3>Histórico auditável (5 anos)</h3>${histHTML}`);
@@ -714,10 +720,13 @@ const screens={
  statement(){return page('Extrato',`<h3>${money(state.statement.saldo_atual)}</h3>${hint('Saldo atual · conta '+account().numero_conta)}${state.statement.itens.map(t=>`<article class="contract-item"><strong>${t.natureza==='CREDITO'?'+':'−'} ${money(t.valor)}</strong><small>${esc(t.descricao)}</small><small>${new Date(t.ocorrida_em).toLocaleString('pt-BR')} · Saldo ${money(t.saldo_apos_operacao)}</small></article>`).join('')}`);},
  pix(){const targets=pixCatalog.filter(k=>k.client!==state.client);return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key">${targets.map(k=>`<option value="${esc(k.key)}">${esc(k.key)}</option>`).join('')}</select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('keys','Minhas chaves Pix','secondary')}`);},
  recipient(){
-   const a=account(),card=state.query?.credito_no_pix_autorizado?state.query.cartao_credito_disponivel:null;
+   const a=account();
+   const inGrace=Boolean(state.query?.credito_no_pix_autorizado&&state.query?.credito_no_pix_em_carencia);
+   const card=state.query?.credito_no_pix_liberado?state.query.cartao_credito_disponivel:null;
    if(!card&&state.pixPaymentMethod==='CARTAO_CREDITO')state.pixPaymentMethod='SALDO_CONTA';
+   const graceBanner=inGrace?`<div class="callout warning" data-pix-carencia="true">Cartão de crédito no Pix em carência obrigatória de 24h (Res. 603). Liberado a partir de <strong>${bankDate(state.query.carencia_ate)}</strong>.</div>`:'';
    const cardOption=card?`<label class="pay-option" data-pix-credit-option="true"><input type="radio" name="pix_pay" value="CARTAO_CREDITO" ${state.pixPaymentMethod==='CARTAO_CREDITO'?'checked':''}><span><strong>Cartão de crédito (limite no Pix)</strong><small>${esc(card.bandeira)} final ${esc(card.ultimos_digitos)} · Disponível ${money(card.limite_disponivel)} · Res. 603</small></span></label>`:'';
-   return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div><h3>Forma de pagamento</h3><div class="pay-options"><label class="pay-option"><input type="radio" name="pix_pay" value="SALDO_CONTA" ${state.pixPaymentMethod!=='CARTAO_CREDITO'?'checked':''}><span><strong>Saldo da conta</strong><small>Disponível: ${money(a?.saldo_atual)}</small></span></label>${cardOption}</div>${hint(card?'Cartão de crédito exibido por autorização na Res. BCB nº 603 (em produção aplica-se carência de 24h).':'Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);
+   return page('Confirmar Pix',`<h3>É para esta pessoa?</h3><div class="recipient-card"><strong>${esc(state.query.destinatario.nome_completo)}</strong><small>Conta ${state.query.id_conta_destino} · Banco demonstrativo</small><strong>${money(state.pixAmount)}</strong></div><h3>Forma de pagamento</h3><div class="pay-options"><label class="pay-option"><input type="radio" name="pix_pay" value="SALDO_CONTA" ${state.pixPaymentMethod!=='CARTAO_CREDITO'?'checked':''}><span><strong>Saldo da conta</strong><small>Disponível: ${money(a?.saldo_atual)}</small></span></label>${cardOption}</div>${graceBanner}${hint(card?'Cartão de crédito liberado após carência de 24h (Res. BCB nº 603).':inGrace?'Enquanto a carência de 24h estiver ativa, use o saldo da conta.':'Pagamento com saldo da conta. Confira o destinatário antes de confirmar.')}${button('transfer','Sim, confirmar Pix')}${button('pix','Conferir a chave','secondary')}`);
  },
  cards(){return page('Cartões e limites',state.cards.length?state.cards.map(c=>`<article class="contract-item"><strong>${esc(c.bandeira)} · final ${esc(c.ultimos_digitos)}</strong><small>Limite total: ${money(c.limite_total)}</small><p>Disponível: <strong>${money(c.limite_disponivel)}</strong></p><small>${esc(c.status_cartao)}</small></article>`).join(''):'<p>Nenhum cartão cadastrado.</p>');},
  loans(){
@@ -867,6 +876,23 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
  else if(target.dataset.history!==undefined)selectHistory(Number(target.dataset.history));
  else if(target.dataset.expandJson)openJSON(target.dataset.expandJson,target);
+ else if(target.dataset.tool==='advance-24h'){
+   $('.tools').removeAttribute('open');
+   state.busy=true;
+   try{
+     const r=await api('api/v1/demo/relogio/avancar','POST',{horas:24},null,true);
+     if(!r.ok)return;
+     syncPhoneDate(r.data.data_referencia);
+     toast(`Data simulada avançada para ${r.data.data_referencia.slice(0,10).split('-').reverse().join('/')} (+24h).`);
+     if(state.screen==='recipient'&&state.pixKey){
+       const q=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey},null,true);
+       if(q.ok){state.query=q.data;render();}
+     }else if(state.screen==='preferences'){
+       const p=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'GET',null,null,true);
+       if(p.ok){state.offerPrefs=p.data;render();}
+     }
+   }finally{state.busy=false;}
+ }
  else if(target.dataset.tool==='reset'){$('.tools').removeAttribute('open');$('#dialog-title').textContent='Resetar Demo';$('#dialog-content').innerHTML='<p>Restaurar os dados fictícios iniciais? O extrato atual será substituído.</p><button class="primary" data-reset>Confirmar reinício</button>';$('#tool-dialog').showModal();}
  else if(target.hasAttribute('data-reset')){
    state.busy=true;
@@ -925,7 +951,8 @@ window.addEventListener('resize',()=>{queueFlowConnections();queueJSONLayout();}
 const jsonResize=new ResizeObserver(queueJSONLayout);jsonResize.observe($('#json-panels'));document.fonts.ready.then(queueJSONLayout);
 setInterval(()=>{$('#phone-time').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});},1000);
 async function loadClients(){
- const r=await api('api/v1/clientes','GET',null,null,true);
+ const [r,clk]=await Promise.all([api('api/v1/clientes','GET',null,null,true),api('api/v1/demo/relogio','GET',null,null,true)]);
+ if(clk?.ok&&clk.data?.data_referencia)syncPhoneDate(clk.data.data_referencia);
  if(!r.ok||!r.data.itens.length)throw new Error('Reabra a página para carregar os perfis.');
  state.clients=r.data.itens;
  selectClient(state.clients[0]);
