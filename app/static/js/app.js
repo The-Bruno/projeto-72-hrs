@@ -31,6 +31,7 @@ const offerCatalog=[
  {tipo_oferta:'CREDITO_NO_PIX',nome:'Ofertas de crédito no Pix (Cartão de crédito)',norma_referencia:'BCB_603'}
 ];
 const offerStatusLabels={AUTORIZADA:'Autorizada',RECUSADA:'Recusada',REVOGADA:'Revogada',NAO_CONFIGURADA:'Não configurada'};
+const modalityNameMap=Object.fromEntries(offerCatalog.filter(o=>o.norma_referencia==='BCB_602').map(o=>[o.tipo_oferta,o.nome]));
 const obligationTypeLabels={OPERACAO_CREDITO:'Operação de crédito',CARTAO_POS_PAGO:'Cartão pós-pago',CHEQUE_ESPECIAL:'Cheque especial',OUTROS_CREDITOS:'Outros créditos'};
 const criterioLabels={ULTIMO_DIA_MES_ANTERIOR:'Último dia do mês anterior',OPEN_FINANCE_DATA_APRESENTACAO:'Data de hoje (Open Finance)'};
 let debtChartsInstances=[];
@@ -41,6 +42,7 @@ function selectClient(person){
    offerConsentModal:false,offerSavedNotice:false,accountsModal:false,offerPrefs:null,pixPaymentMethod:'SALDO_CONTA',
    debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
    debtSimResult:null,debtSimForm:{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12},debtSimAck:false,
+   fgtsSim:null,fgtsForm:{valor_solicitado:'1000.00',quantidade_parcelas:2},fgtsAck:false,fgtsContract:null,
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
@@ -734,17 +736,69 @@ const screens={
    let extra='';
    if(d.codigo==='SAQUE_FGTS'){
      const f=d.dados_externos?.fgts;
-     extra=`<h3>Saldo FGTS (Caixa)</h3>${f?.possui_fgts&&f.fgts?`<article class="contract-item"><strong>Saldo disponível: ${money(f.fgts.saldo_disponivel)}</strong><small>Saldo total: ${money(f.fgts.saldo_total)}</small><small>Saque-Aniversário: ${f.fgts.saque_aniversario_ativo?'Ativo':'Inativo'}</small></article>`:callout('Sem conta FGTS vinculada a este perfil.')}`;
+     const fgtsCard=f?.possui_fgts&&f.fgts?`<article class="contract-item"><strong>Saldo disponível: ${money(f.fgts.saldo_disponivel)}</strong><small>Saldo total: ${money(f.fgts.saldo_total)}</small><small>Saque-Aniversário: ${f.fgts.saque_aniversario_ativo?'Ativo':'Inativo'}</small></article>`:callout('Sem conta FGTS vinculada a este perfil.');
+     let simBlock='';
+     if(d.elegivel){
+       const ff=state.fgtsForm||{valor_solicitado:'1000.00',quantidade_parcelas:2};
+       let simOut='';
+       if(state.fgtsSim){
+         const sf=state.fgtsSim.simulacao_fgts;
+         const alertsHTML=(state.fgtsSim.alertas_risco||[]).map(a=>callout(a.mensagem,a.severidade==='ALTA'?'error':'')).join('');
+         const schedHTML=(sf.cronograma_anual||[]).map(p=>`<article class="contract-item"><strong>Parcela anual ${p.numero_parcela} · ${money(p.valor_total)}</strong><small>Desconto previsto no FGTS em ${bankDate(p.data_vencimento)}</small><small>Principal ${money(p.valor_principal)} · Juros ${money(p.valor_juros)}</small></article>`).join('');
+         simOut=`
+           <hr class="divider">
+           <h3>Simulação Saque FGTS</h3>
+           <div class="debt-kpi-grid">
+             <div class="debt-kpi is-ok"><small>Cai na sua conta</small><strong>${money(sf.valor_solicitado)}</strong><small>Taxa 1,79% a.m.</small></div>
+             <div class="debt-kpi"><small>Bloqueio na Caixa</small><strong>${money(sf.valor_total_bloqueio_fgts)}</strong><small>Juros: ${money(sf.total_juros)}</small></div>
+             <div class="debt-kpi"><small>FGTS restante</small><strong>${money(sf.saldo_fgts_restante_estimado)}</strong><small>Sem débito na conta</small></div>
+             <div class="debt-kpi"><small>Parcelas anuais</small><strong>${sf.quantidade_parcelas_anuais}x</strong><small>Desconto no aniversário</small></div>
+           </div>
+           ${alertsHTML}
+           ${schedHTML}
+           ${!state.account?callout('Selecione ou possua uma conta ativa para receber o valor do Saque FGTS.','error'):''}
+           <div class="offer-group">
+             <label class="offer-check"><input type="checkbox" name="fgts_ack" ${state.fgtsAck?'checked':''}><span>Li e concordo com o bloqueio do saldo FGTS na Caixa e estou ciente dos custos e alertas.</span></label>
+           </div>
+           ${button('contract-fgts','Contratar Saque FGTS','primary',(!state.fgtsAck||!state.account)?'disabled':'')}`;
+       }
+       simBlock=`
+         <h3>Simular antecipação</h3>
+         <form data-form="fgts-sim">
+           <label>Valor que deseja receber (R$)<input name="amount" type="number" min="100" max="9999999" step="0.01" value="${esc(ff.valor_solicitado)}" required></label>
+           <label>Parcelas anuais (anos antecipados)<select name="years"><option value="1" ${ff.quantidade_parcelas===1?'selected':''}>1 ano</option><option value="2" ${ff.quantidade_parcelas===2?'selected':''}>2 anos</option><option value="3" ${ff.quantidade_parcelas===3?'selected':''}>3 anos</option></select></label>
+           ${button('','Simular Saque FGTS','primary','type="submit"')}
+         </form>
+         ${simOut}`;
+     }
+     extra=`<h3>Saldo FGTS (Caixa)</h3>${fgtsCard}${simBlock}`;
    }else if(d.codigo==='ANTECIPACAO_CREDITO'){
      const dec=d.detalhes?.decimo_terceiro,irDet=d.detalhes?.restituicao_ir,ir=d.dados_externos?.restituicao_ir;
      extra=`<h3>Antecipação do 13º Salário</h3><article class="contract-item"><strong>${dec?.elegivel?'Elegível':'Indisponível'}</strong>${dec?.elegivel?`<small>Direito estimado: ${dec.avos_13}/12 avos · Teto estimado (70%): ${money(dec.teto_estimado)}</small>`:`<small>${esc(dec?.motivo_indisponibilidade||'')}</small>`}</article><h3>Restituição IR (Receita Federal)</h3>${ir?.possui_restituicao&&ir.restituicao?`<article class="contract-item"><strong>${money(ir.restituicao.valor_restituicao)} · Exercício ${esc(ir.restituicao.ano_exercicio)}</strong><small>Banco de destino: ${esc(ir.restituicao.banco_destino_restituicao)} · Lote: ${esc(statusIR[ir.restituicao.status_lote]||ir.restituicao.status_lote)}</small><small>${irDet?.elegivel?'Elegível · Teto estimado (70%): '+money(irDet.teto_estimado):esc(irDet?.motivo_indisponibilidade||'')}</small></article>`:callout('Sem restituição de IR cadastrada.')}`;
    }
-   return page(d.nome,`<h3>${esc(d.nome)} ${d.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</h3><p>${esc(d.descricao)}</p>${d.elegivel?callout('Modalidade elegível para o seu perfil.','success'):callout('Indisponível para o seu perfil: '+(d.motivo_indisponibilidade||'critério não atendido.'),'error')}${extra}${hint('Simulação e contratação desta modalidade serão definidas na etapa específica.')}`);
+   return page(d.nome,`<h3>${esc(d.nome)} ${d.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</h3><p>${esc(d.descricao)}</p>${d.elegivel?callout('Modalidade elegível para o seu perfil.','success'):callout('Indisponível para o seu perfil: '+(d.motivo_indisponibilidade||'critério não atendido.'),'error')}${extra}${d.codigo==='SAQUE_FGTS'?'':hint('Simulação e contratação desta modalidade serão definidas na etapa específica.')}`);
+ },
+ fgtsSuccess(){
+   const c=state.fgtsContract;if(!c)return page('Saque FGTS','<p>Nenhuma contratação recente.</p>');
+   const l=c.emprestimo,b=c.bloqueio_caixa;
+   return page('Saque FGTS contratado',`
+     <div class="result-icon">✓</div>
+     <h3>Valor creditado na sua conta!</h3>
+     ${callout(money(l.valor_liberado)+' creditados na sua conta · Novo saldo: '+money(c.saldo_conta_atual),'success')}
+     <article class="contract-item">
+       <strong>Bloqueio confirmado na Caixa</strong>
+       <small>Valor bloqueado: ${money(b.valor_bloqueado)}</small>
+       <small>Saldo FGTS disponível restante: ${money(b.saldo_disponivel_restante)}</small>
+       <small>Contrato #${l.id_emprestimo} · ${l.quantidade_parcelas} parcela(s) anual(is)</small>
+     </article>
+     <button class="primary" data-loan="${l.id_emprestimo}">Visualizar parcelas</button>
+     ${button('statement','Ver extrato','secondary')}
+     ${button('home','Voltar ao início','secondary')}`);
  },
  contracts(){
    return page('Meus contratos',state.loans.length?state.loans.map(l=>`
      <article class="contract-item">
-       <strong>Empréstimo ${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong>
+       <strong>${esc(modalityNameMap[l.codigo_modalidade]||'Empréstimo')} #${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong>
        <small>Valor liberado ${money(l.valor_liberado)}</small>
        <small>${l.quantidade_parcelas} parcelas de ${money(l.valor_parcela)}</small>
        <small>${l.id_conta_destino===null?'Sem conta de destino':'Conta de destino '+l.id_conta_destino}</small>
@@ -789,12 +843,13 @@ const actions={
  contracts:async()=>{const r=await api(`api/v1/clientes/${state.client}/emprestimos`);if(r.ok){state.loans=r.data.itens;go('contracts');}},
  'cancel-consent':()=>{state.pendingConsent=null;render();},
  'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;if(pending.returnTo==='debtPanel'){const p=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(p.ok){state.debtPanel=p.data;render();}}else{await openModality(pending.codigo);}}},
+ 'contract-fgts':async()=>{if(state.busy||!state.fgtsAck||!state.account||!state.fgtsSim)return;state.busy=true;renderBusy(true);try{const sf=state.fgtsSim.simulacao_fgts;const r=await api(`api/v1/clientes/${state.client}/saque-fgts/contratar`,'POST',{id_conta_destino:state.account,valor_solicitado:sf.valor_solicitado,quantidade_parcelas:sf.quantidade_parcelas_anuais,ciente_condicoes:true});if(r.ok){state.fgtsContract=r.data;state.fgtsSim=null;state.fgtsAck=false;updateBalance(r.data.saldo_conta_atual);go('fgtsSuccess');}}finally{state.busy=false;renderBusy(false);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
 async function openModality(codigo){
  const r=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo/${codigo}/elegibilidade`);
- if(r.ok){state.pendingConsent=null;state.modalityDetail=r.data;go('modality');}
+ if(r.ok){state.pendingConsent=null;state.modalityDetail=r.data;state.fgtsSim=null;state.fgtsAck=false;go('modality');}
  else if(r.status===403&&r.body?.erro?.codigo==='AUTORIZACAO_EXTERNA_NECESSARIA'&&modalityExternalService[codigo]){
    state.pendingConsent={servico:modalityExternalService[codigo],codigo};render();
  }
@@ -829,9 +884,17 @@ document.addEventListener('change',event=>{
  else if(event.target.name==='debt_filter_inst'){state.debtFilterInst=event.target.value;render();}
  else if(event.target.name==='debt_filter_mod'){state.debtFilterMod=event.target.value;render();}
  else if(event.target.name==='debt_sim_ack'){state.debtSimAck=event.target.checked;render();}
+ else if(event.target.name==='fgts_ack'){state.fgtsAck=event.target.checked;render();}
 });
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
  if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;state.pixPaymentMethod='SALDO_CONTA';const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}
+ else if(form.dataset.form==='fgts-sim'){
+   const valor_solicitado=amount(form.elements.amount);
+   const quantidade_parcelas=parseInt(form.elements.years.value,10);
+   state.fgtsForm={valor_solicitado,quantidade_parcelas};
+   const r=await api(`api/v1/clientes/${state.client}/saque-fgts/simular`,'POST',{valor_solicitado,quantidade_parcelas});
+   if(r.ok){state.fgtsSim=r.data;state.fgtsAck=false;render();}
+ }
  else if(form.dataset.form==='debt-sim'){
    const valor_solicitado=amount(form.elements.amount);
    const quantidade_parcelas=parseInt(form.elements.installments.value,10);
