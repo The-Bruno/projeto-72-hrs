@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS emprestimos (
   id_emprestimo INTEGER PRIMARY KEY CHECK (id_emprestimo > 0),
   id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
   id_conta_destino INTEGER REFERENCES contas(id_conta),
+  codigo_modalidade TEXT NOT NULL DEFAULT 'CREDITO_PESSOAL',
   valor_solicitado INTEGER NOT NULL CHECK (typeof(valor_solicitado)='integer' AND valor_solicitado BETWEEN 1 AND 999999999999999),
   valor_liberado INTEGER NOT NULL CHECK (typeof(valor_liberado)='integer' AND valor_liberado BETWEEN 0 AND 999999999999999),
   taxa_juros_mensal INTEGER NOT NULL CHECK (typeof(taxa_juros_mensal)='integer' AND taxa_juros_mensal BETWEEN 0 AND 999999),

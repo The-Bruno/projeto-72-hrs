@@ -104,6 +104,9 @@ class Database:
         cols = {r[1] for r in db.execute('PRAGMA table_info(dados_profissionais)')}
         if cols and 'banco_recebimento_salario' not in cols:
             db.execute("ALTER TABLE dados_profissionais ADD COLUMN banco_recebimento_salario TEXT NOT NULL DEFAULT 'BANESTES'")
+        loan_cols = {r[1] for r in db.execute('PRAGMA table_info(emprestimos)')}
+        if loan_cols and 'codigo_modalidade' not in loan_cols:
+            db.execute("ALTER TABLE emprestimos ADD COLUMN codigo_modalidade TEXT NOT NULL DEFAULT 'CREDITO_PESSOAL'")
 
     def seed_modalities(self, db):
         db.executemany(
@@ -185,7 +188,7 @@ class Database:
             (2, 2, 3, 'QUITADO', 120),
         ]:
             issued = days_ago(age)
-            db.execute("INSERT INTO emprestimos VALUES(?,?,?,30000,30000,0,3,10000,?,?)",
+            db.execute("INSERT INTO emprestimos(id_emprestimo,id_cliente,id_conta_destino,codigo_modalidade,valor_solicitado,valor_liberado,taxa_juros_mensal,quantidade_parcelas,valor_parcela,status_emprestimo,contratado_em) VALUES(?,?,?,'CREDITO_PESSOAL',30000,30000,0,3,10000,?,?)",
                        (loan, client, account, status, issued))
             balance = one(db, 'SELECT saldo_atual FROM contas WHERE id_conta=?', (account,))['saldo_atual'] + 30_000
             self.ledger(db, account, 'EMPRESTIMO_CREDITO', 'CREDITO', 30_000, balance, occurred=issued)
