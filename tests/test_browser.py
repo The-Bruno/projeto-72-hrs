@@ -343,37 +343,46 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     phone = page.locator('#screen')
     enter(page)
 
-    # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 bloco (CORE_BANESTES)
+    # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 bloco (CORE_BANESTES) e sem jargão técnico na tela do cliente
     phone.locator('.debt-banner').click()
     expect(phone.locator('.phone-heading h2')).to_have_text('Painel de Dívidas')
     expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    panel_text = phone.inner_text()
+    for jargon in ('Pipeline Medallion', 'Bronze', 'Silver', 'Gold', 'Retenção 5 anos', '(Core)'):
+        assert jargon not in panel_text
     expect(phone.locator('[data-connect-source="OPEN_FINANCE"]')).to_be_visible()
     expect(phone.locator('[data-connect-source="SCR"]')).to_be_visible()
 
-    # 2. Conectar Open Finance sob demanda -> card externo Open Finance · Bacen
+    # 2. Conectar Open Finance sob demanda -> modal amigável sem jargão técnico + card externo Open Finance · Bacen
     phone.locator('[data-connect-source="OPEN_FINANCE"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
+    modal_of_text = phone.locator('#consent-modal').inner_text()
+    assert 'TERMO_OPEN_FINANCE_V1' not in modal_of_text and 'data/hora UTC' not in modal_of_text and 'retenção de 5 anos' not in modal_of_text
+    assert 'Menu → Autorizações externas' in modal_of_text
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(phone.locator('#consent-modal')).to_have_count(0)
     expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Open Finance · Bacen')
 
-    # 3. Conectar SCR sob demanda -> 2 cards externos + 50,00% + alerta 40% + 1 duplicata removida
+    # 3. Conectar SCR sob demanda -> modal amigável + 2 cards externos + 50,00% + alerta 40% + Medallion preservado no Raio-X
     phone.locator('[data-connect-source="SCR"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
+    modal_scr_text = phone.locator('#consent-modal').inner_text()
+    assert 'TERMO_SCR_BACEN_V1' not in modal_scr_text and 'data/hora UTC' not in modal_scr_text and 'retenção de 5 anos' not in modal_scr_text
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text([
         '↗ EXTERNO · Open Finance · Bacen',
         '↗ EXTERNO · SCR · Bacen',
     ])
     expect(phone.locator('.phone-body')).to_contain_text('50,00%')
-    expect(phone.locator('.phone-body')).to_contain_text('1 duplicata removida')
     expect(phone.locator('.phone-body')).to_contain_text('Res. BCB 601, Art. 7º, IV')
+    expect(page.locator('#response-json')).to_contain_text('"duplicatas_removidas": 1')
+    expect(page.locator('#response-json')).to_contain_text('BCB_5_ANOS_IMUTAVEL')
 
     # 4. Detalhamento e filtros por Instituição e Modalidade
     phone.locator('[data-action="debt-details"]').click()
     expect(phone.locator('.contract-item')).to_have_count(5)
     expect(phone.locator('.phone-body')).to_contain_text('Cheque especial')
-    expect(phone.locator('.phone-body')).to_contain_text('Deduplicado')
+    expect(phone.locator('.phone-body')).to_contain_text('Consolidado (Open Finance + SCR)')
     phone.locator('select[name="debt_filter_inst"]').select_option('SICOOB')
     expect(phone.locator('.contract-item')).to_have_count(3)
     phone.locator('select[name="debt_filter_mod"]').select_option('CHEQUE_ESPECIAL')

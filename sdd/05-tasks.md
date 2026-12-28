@@ -1,13 +1,15 @@
 # Backlog executável e rastreabilidade
 
-## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado; em implementação local)
+## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 
 [Proposta e dois critérios de aceite](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md) · RF-130, RF-131 e RNF-55.
 
 - [x] T-354 · Especificar remoção de jargões técnicos da tela do cliente (mantendo-os no Raio-X) em `CHG-47` e sincronizar documentos-base SDD.
 - [x] T-355 · Obter aprovação explícita do usuário para `CHG-47`.
-- [ ] T-356 · Atualizar textos em `consentModalHTML()`, `debtPanel()`, `debtDetails()` e `debtCharts()` em `app/static/js/app.js`.
-- [ ] T-357 · Atualizar testes Playwright, rodar `pytest` completo, registrar `validation/chg47.md`, commitar localmente e reiniciar servidor.
+- [x] T-356 · Atualizar textos em `consentModalHTML()`, `debtPanel()`, `debtDetails()` e `debtCharts()` em `app/static/js/app.js`.
+- [x] T-357 · Atualizar testes Playwright, rodar `pytest` completo (41 aprovados), registrar `validation/chg47.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 41 testes locais](../validation/chg47.md).
 
 ## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 

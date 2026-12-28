@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado; em implementação local)
+## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 
-[Plano e dois BDD](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md). Proposta Spec-First aguardando aprovação explícita antes do código: ajuste localizado em `app/static/js/app.js` (e testes Playwright) removendo textos técnicos do smartphone sem alterar backend, SQLite ou contratos REST.
+[Plano e dois BDD](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md) · [Validação](../validation/chg47.md). Implementado na branch `main`: ajuste localizado em `app/static/js/app.js` (e testes Playwright) removendo textos técnicos do smartphone sem alterar backend, SQLite ou contratos REST. 41 testes aprovados localmente.
 
 ## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 

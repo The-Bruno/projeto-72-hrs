@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado; em implementação local)
+## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado e implementado localmente)
 
-[Requisitos e dois BDD](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md). Proposta Spec-First aguardando aprovação explícita antes do código. Remove jargões técnicos (`Pipeline Medallion`, `Bronze/Silver/Gold`, `TERMO_*`, `UTC`, `retenção de 5 anos`, `Core`) das telas do smartphone no Painel de Dívidas e nos modais de autorização, preservando 100% desses metadados no banco SQLite e no Raio-X da API.
+[Requisitos e dois BDD](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md) · [Validação](../validation/chg47.md). Aprovado explicitamente antes do código. Removidos jargões técnicos (`Pipeline Medallion`, `Bronze/Silver/Gold`, `TERMO_*`, `UTC`, `retenção de 5 anos`, `Core`) das telas do smartphone no Painel de Dívidas e nos modais de autorização, preservando 100% desses metadados no banco SQLite e no Raio-X da API. 41 testes aprovados localmente.
 
 ## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 

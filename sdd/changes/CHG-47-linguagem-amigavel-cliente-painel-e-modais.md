@@ -1,6 +1,6 @@
 # CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e nos modais de autorização
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (41 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -39,5 +39,7 @@ Remover jargões técnicos de engenharia de dados e auditoria da **interface vol
 
 - [x] **T-354** — Especificar remoção de jargões técnicos da tela do cliente (mantendo-os no Raio-X) em `CHG-47` e sincronizar documentos-base SDD.
 - [x] **T-355** — Obter aprovação explícita do usuário para `CHG-47`.
-- [ ] **T-356** — Atualizar textos em `consentModalHTML()`, `debtPanel()`, `debtDetails()` e `debtCharts()` em `app/static/js/app.js`.
-- [ ] **T-357** — Atualizar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo, registrar `validation/chg47.md`, commitar localmente e reiniciar servidor.
+- [x] **T-356** — Atualizar textos em `consentModalHTML()`, `debtPanel()`, `debtDetails()` e `debtCharts()` em `app/static/js/app.js`.
+- [x] **T-357** — Atualizar testes Playwright em `tests/test_browser.py`, rodar `pytest` completo (41 aprovados), registrar `validation/chg47.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-47](../../validation/chg47.md).
