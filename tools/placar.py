@@ -30,7 +30,7 @@ class Coleta:
 def main():
     coleta = Coleta()
     codigo = pytest.main([str(ROOT / 'tests/aceite'), '-p', 'no:terminal', '--rootdir', str(ROOT)], plugins=[coleta])
-    print('PLACAR DOS SQUADS\n')
+    print('PLACAR DOS SQUADS (só o que ainda precisa ser feito)\n')
     for squad, nome in NOMES.items():
         p = coleta.placar[squad]
         total = sum(p.values())

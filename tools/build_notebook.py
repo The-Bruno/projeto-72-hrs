@@ -44,8 +44,8 @@ if sys.version_info < (3, 11):
 def executar(*comando):
     subprocess.run(comando, check=True)
 
-REPO = 'https://github.com/jorgyan-lab/desafio-72-hrs-v2.git'
-PROJECT = Path('/content/desafio-72-hrs-v2')
+REPO = 'https://github.com/The-Bruno/projeto-72-hrs.git'
+PROJECT = Path('/content/projeto-72-hrs')
 
 # Clona o repositório na primeira execução ou atualiza via fast-forward.
 if not (PROJECT / '.git').exists():

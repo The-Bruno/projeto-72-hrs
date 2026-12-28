@@ -1,11 +1,6 @@
 # O que mudou nesta versão
 
-Cópia de trabalho feita a partir do commit `b8c8418` de `jorgyan-lab/desafio-72-hrs-v2`. O repositório original não foi alterado. Para levar ao GitHub, o autor aplica `base-corrigida.patch` em uma branch e revisa:
-
-```bash
-git checkout -b base-corrigida b8c8418
-git apply --index base-corrigida.patch
-```
+Este repositório parte do commit `b8c8418` de [jorgyan-lab/desafio-72-hrs-v2](https://github.com/jorgyan-lab/desafio-72-hrs-v2), com o histórico do autor original preservado. Aqui está o que mudou desde então.
 
 ## Erros corrigidos
 

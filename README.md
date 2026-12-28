@@ -18,6 +18,33 @@ O que mudou nesta versão e por quê: [MUDANCAS.md](MUDANCAS.md). Formato combin
 
 Rota nova entra no `rotas.py` da pasta do squad. Não é preciso editar `app/main.py`.
 
+## Testar no Colab
+
+[Abrir o notebook dos squads](https://colab.research.google.com/github/The-Bruno/projeto-72-hrs/blob/main/colab/squads.ipynb): escolha a branch na célula 1 e rode as quatro células.
+
+## Como trabalhar nas branches
+
+| Branch | Quem usa |
+| --- | --- |
+| `main` | Versão que funciona. Só recebe código por pull request |
+| `squad-1-consentimento` | Squad 1 |
+| `squad-2-perfil` | Squad 2 |
+| `squad-3-painel` | Squad 3 |
+| `squad-4-ofertas` | Squad 4 |
+| `squad-5-contratos` | Squad 5 |
+
+```bash
+git clone https://github.com/The-Bruno/projeto-72-hrs.git
+cd projeto-72-hrs
+git switch squad-2-perfil      # a branch do seu squad
+# ... faça as mudanças e rode: python -m pytest -q
+git add -A
+git commit -m "feat(perfil): classifica cliente vulnerável"
+git push
+```
+
+Terminou uma demanda? Abra um pull request da sua branch para a `main`. Para receber o que os outros já entregaram, rode `git pull origin main` na sua branch.
+
 ## Acompanhar o que falta
 
 `pytest tests/aceite -rs` mostra, por squad, o que já está pronto e o que ainda é resposta de exemplo.
@@ -59,7 +86,7 @@ A seleção de cliente é contexto demonstrativo, não autenticação bancária.
 
 ## Google Colab
 
-[Abrir o simulador no Google Colab](https://colab.research.google.com/github/jorgyan-lab/desafio-72-hrs-v2/blob/main/colab/simulador_banestes.ipynb). Se uma versão anterior estiver aberta, reabra o link e reinicie a sessão antes de executar.
+[Abrir o simulador no Google Colab](https://colab.research.google.com/github/The-Bruno/projeto-72-hrs/blob/main/colab/simulador_banestes.ipynb). Se uma versão anterior estiver aberta, reabra o link e reinicie a sessão antes de executar.
 
 Selecione **Ambiente de execução → Executar tudo** e abra o link da célula 4. Mantenha a sessão conectada enquanto usar o simulador. A primeira célula mostra o commit baixado da branch `main`. A execução padrão dispensa Drive e túnel público.
 

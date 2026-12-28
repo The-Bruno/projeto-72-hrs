@@ -138,3 +138,16 @@ def test_ca143_ca144_confluence_link_and_colab_secrets(monkeypatch):
     cell3 = ''.join(codes[2]['source'])
     assert 'BANESTES_CONFLUENCE_URL' in cell3 and 'CONFLUENCE_URL' in cell3 and 'userdata.get' in cell3
     assert 'atlassian.net' not in ''.join(''.join(c['source']) for c in notebook['cells'])
+
+
+def test_squads_notebook_points_to_this_repository():
+    """O notebook dos squads baixa deste repositório e oferece uma branch por squad."""
+    notebook = json.loads(Path('colab/squads.ipynb').read_text(encoding='utf-8'))
+    codes = [''.join(c['source']) for c in notebook['cells'] if c['cell_type'] == 'code']
+    assert len(codes) == 4
+    for code in codes:
+        ast.parse(code)
+    assert 'https://github.com/The-Bruno/projeto-72-hrs.git' in codes[0]
+    for folder in ('s1_consentimento', 's2_perfil', 's3_painel', 's4_ofertas', 's5_contratos'):
+        assert f"squad-{folder[1:].replace('_', '-')}" in codes[0]
+    assert 'cenarios=True' in codes[1] and 'tools/placar.py' in codes[3]
