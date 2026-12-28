@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-53 — Rotas técnicas de relógio simulado e bloqueio `CARENCIA_24H_ATIVA` (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 2 rotas técnicas (**35 caminhos / 37 operações** OpenAPI 3.0.3): `GET /api/v1/demo/relogio` e `POST /api/v1/demo/relogio/avancar`, adiciona `credito_no_pix_em_carencia`/`credito_no_pix_liberado`/`carencia_ate` nos retornos de preferências e consulta Pix, e retorna `HTTP 403 CARENCIA_24H_ATIVA` antes do fim das 24h.
+
 ## CHG-52 — Preservação dos contratos com link opcional do Confluence em Opções (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-52-link-documentacao-confluence-em-opcoes.md) · [Validação](../validation/chg52.md). Preservados integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas; nenhuma rota nova foi adicionada e a URL do Confluence é injetada apenas em tempo de execução via `BANESTES_CONFLUENCE_URL`.

@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (proposta aguardando aprovação)
+
+[Requisitos e três BDD](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md). Proposta Spec-First aguardando aprovação explícita antes do código. Impõe na prática o bloqueio `HTTP 403 CARENCIA_24H_ATIVA` nas 24h após autorizar `CREDITO_NO_PIX`, adiciona `GET /api/v1/demo/relogio` e `POST /api/v1/demo/relogio/avancar` (**35 caminhos / 37 operações**) e o botão **`Opções → Avançar +24h (Res. 603)`** atualizando ao vivo a data (`01/07/2027` → `02/07/2027`) na barra superior do smartphone.
+
 ## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (aprovado, implementado e publicado)
 
 [Requisitos e dois BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md) · [Validação](../validation/chg52.md). Aprovado explicitamente antes do código e do `git push`. Adicionado item opcional **Documentação (Confluence)** no menu **Opções** alimentado somente por variável de ambiente (`BANESTES_CONFLUENCE_URL`) ou **Colab Secrets** na Célula 3 do notebook, com validação `https://` e sem gravar nenhuma URL privada no GitHub. 47 testes aprovados.

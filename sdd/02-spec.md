@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (proposta aguardando aprovação)
+
+[RF-145…RF-147, RNF-61 e três cenários BDD](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha 100% da Res. BCB nº 603 bloqueando Pix com cartão durante a carência de 24h (`CARENCIA_24H_ATIVA`) e permitindo demonstrar a liberação ao vivo via `Opções → Avançar +24h (Res. 603)` com mudança da data na barra superior do smartphone.
+
 ## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (aprovado, implementado e publicado)
 
 [RF-143, RF-144, RNF-60 e dois cenários BDD](changes/CHG-52-link-documentacao-confluence-em-opcoes.md) · [Validação](../validation/chg52.md). Aprovado explicitamente antes do código e do `git push`. Exibe o link `Documentação (Confluence)` em **Opções** apenas quando `BANESTES_CONFLUENCE_URL` (`https://`) estiver configurada em ambiente ou **Colab Secrets**, mantendo a URL fora do GitHub. 47 testes aprovados.
