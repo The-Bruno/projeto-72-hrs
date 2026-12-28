@@ -82,7 +82,12 @@ def iniciar_tunel_cloudflare(
             binary.chmod(0o755)
         else:
             downloader(binary)
-    cmd = [str(binary), 'tunnel', '--url', f'http://127.0.0.1:{porta}', '--no-autoupdate']
+    cmd = [
+        str(binary), 'tunnel',
+        '--protocol', 'http2',
+        '--url', f'http://127.0.0.1:{porta}',
+        '--no-autoupdate',
+    ]
     proc = launcher(cmd) if launcher else subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,

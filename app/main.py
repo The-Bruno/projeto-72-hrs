@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.openapi.utils import get_openapi
 from starlette.exceptions import HTTPException
+from starlette.middleware.gzip import GZipMiddleware
 from app import models as m
 from app.database import Database
 from app.operations import Operations, BusinessError, require
@@ -27,6 +28,7 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     app=FastAPI(title='Banestes • Núcleo bancário simples',version='2.0.0',docs_url=None,redoc_url=None,lifespan=lifespan,responses=errors)
     app.state.database=database;app.state.operations=operations;app.state.trace=Trace();app.state.transport=transport
     install_capture(app)
+    app.add_middleware(GZipMiddleware,minimum_size=1000)
 
     def client(request,target=None):
         raw=request.headers.get('X-Cliente-ID')
