@@ -2,7 +2,7 @@
 
 Base do **Simulador Banestes** para o desafio das Resoluções BCB 601, 602 e 603. Dados 100% fictícios, FastAPI e SQLite em uma porta, com o app no smartphone, o fluxo das chamadas HTTP e o Raio-X da API.
 
-O que mudou nesta versão e por quê: [MUDANCAS.md](MUDANCAS.md). Formato combinado entre os squads: [docs/contratos-dos-squads.md](docs/contratos-dos-squads.md).
+O que mudou nesta versão e por quê: [MUDANCAS.md](MUDANCAS.md). Formato combinado entre os squads: [docs/contratos-dos-squads.md](docs/contratos-dos-squads.md). Contexto para assistentes de IA: [ia/README.md](ia/README.md).
 
 ## Onde cada squad mexe
 
