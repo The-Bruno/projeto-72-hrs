@@ -14,6 +14,7 @@ from app.database import Database
 from app.operations import Operations, BusinessError, require
 from app.http import LocalHTTP, Trace, install_capture, response
 from app.modalidades import register_modalidades
+from app.squads import register_squads
 from app.web.rendering import render_page
 
 def create_app(db_path=None,backup_path=None,internal_base_url=None):
@@ -72,39 +73,6 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def professional_data(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.professional_data(id_cliente))
-    @app.get('/api/v1/clientes/{id_cliente}/preferencias-ofertas',response_model=m.Envelope,tags=['Preferências de Ofertas'])
-    async def get_offer_preferences(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.get_offer_preferences(id_cliente))
-    @app.post('/api/v1/clientes/{id_cliente}/preferencias-ofertas',response_model=m.Envelope,tags=['Preferências de Ofertas'])
-    async def save_offer_preferences(request:Request,id_cliente:m.Id,body:m.OfferPreferencesInput):
-        client(request,id_cliente)
-        return changed(request,operations.record_offer_preferences(id_cliente,body.escolhas,request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),200)
-    @app.get('/api/v1/clientes/{id_cliente}/autorizacoes-externas',response_model=m.Envelope,tags=['Autorizações Externas'])
-    async def list_authorizations(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.list_external_authorizations(id_cliente))
-    @app.post('/api/v1/clientes/{id_cliente}/autorizacoes-externas',response_model=m.Envelope,status_code=201,tags=['Autorizações Externas'])
-    async def grant_authorization(request:Request,id_cliente:m.Id,body:m.ExternalAuthorizationInput):
-        client(request,id_cliente)
-        return changed(request,operations.record_external_authorization(id_cliente,body.servico_externo,'CONCEDIDA',request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),201)
-    @app.post('/api/v1/clientes/{id_cliente}/autorizacoes-externas/{servico_externo}/revogar',response_model=m.Envelope,tags=['Autorizações Externas'])
-    async def revoke_authorization(request:Request,id_cliente:m.Id,servico_externo:str):
-        client(request,id_cliente)
-        return changed(request,operations.record_external_authorization(id_cliente,servico_externo,'REVOGADA',request.state.correlation,client_ip(request),request.headers.get('User-Agent','')),200)
-    @app.get('/api/v1/clientes/{id_cliente}/fgts',response_model=m.Envelope,tags=['Clientes'])
-    async def fgts(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
-        return response(request,await transport.call(request,'GET',f'/external/caixa/v1/fgts/{id_cliente}'))
-    @app.get('/external/caixa/v1/fgts/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
-    async def external_caixa_fgts(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.fgts(id_cliente))
-    @app.post('/external/caixa/v1/fgts/{id_cliente}/bloquear',response_model=m.Envelope,tags=['Integrações Externas'])
-    async def external_caixa_fgts_block(request:Request,id_cliente:m.Id,body:m.CaixaFgtsBlockInput):
-        client(request,id_cliente)
-        return changed(request,operations.block_caixa_fgts(id_cliente,body.valor_bloqueio),200)
     @app.get('/api/v1/clientes/{id_cliente}/restituicao-ir',response_model=m.Envelope,tags=['Clientes'])
     async def tax_refund(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
@@ -114,51 +82,6 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def external_receita_irpf(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.tax_refund(id_cliente))
-    @app.get('/external/open-finance/v1/obrigacoes/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
-    async def external_open_finance(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.external_open_finance(id_cliente))
-    @app.get('/external/scr/v1/carteira/{id_cliente}',response_model=m.Envelope,tags=['Integrações Externas'])
-    async def external_scr(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.external_scr(id_cliente))
-    @app.get('/api/v1/capacidades/painel-dividas/{id_cliente}',response_model=m.Envelope,tags=['Painel de Dívidas'])
-    async def painel_dividas(
-        request:Request,
-        id_cliente:m.Id,
-        consumidor:Annotated[str,Query(min_length=2,max_length=40)]='APP_PF_BANESTES',
-        modalidade:Annotated[str|None,Query(max_length=40)]=None,
-        instituicao:Annotated[str|None,Query(max_length=40)]=None,
-    ):
-        client(request,id_cliente)
-        status=operations.painel_dividas_sources_status(id_cliente)
-        of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
-        scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
-        return changed(request,operations.build_painel_dividas(id_cliente,request.state.correlation,consumidor,of_payload,scr_payload,modalidade,instituicao),200)
-    @app.get('/api/v1/capacidades/painel-dividas/{id_cliente}/evolucao',response_model=m.Envelope,tags=['Painel de Dívidas'])
-    async def painel_dividas_evolucao(
-        request:Request,
-        id_cliente:m.Id,
-        consumidor:Annotated[str,Query(min_length=2,max_length=40)]='APP_PF_BANESTES',
-    ):
-        client(request,id_cliente)
-        if operations.has_painel_gold_snapshot(id_cliente):
-            of_payload=scr_payload=None
-        else:
-            status=operations.painel_dividas_sources_status(id_cliente)
-            of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
-            scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
-        return changed(request,operations.painel_dividas_evolucao(id_cliente,request.state.correlation,consumidor,of_payload,scr_payload),200)
-    @app.post('/api/v1/capacidades/painel-dividas/{id_cliente}/simular',response_model=m.Envelope,tags=['Painel de Dívidas'])
-    async def painel_dividas_simular(request:Request,id_cliente:m.Id,body:m.PainelSimulationInput):
-        client(request,id_cliente)
-        if operations.has_painel_gold_snapshot(id_cliente):
-            of_payload=scr_payload=None
-        else:
-            status=operations.painel_dividas_sources_status(id_cliente)
-            of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
-            scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
-        return changed(request,operations.simulate_painel_dividas(id_cliente,body,request.state.correlation,of_payload,scr_payload),200)
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
     async def accounts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
@@ -184,50 +107,8 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def statement(request:Request,id_conta:m.Id,limite:Annotated[int,Query(ge=1,le=100)]=50):return response(request,operations.statement(id_conta,client(request),limite))
     @app.get('/api/v1/contas/{id_conta}/chaves-pix',response_model=m.Envelope,tags=['Pix'])
     async def keys(request:Request,id_conta:m.Id):return response(request,operations.keys(id_conta,client(request)))
-    @app.post('/api/v1/pix/consultas',response_model=m.Envelope,tags=['Pix'])
-    async def lookup(request:Request,body:m.PixLookup):
-        return response(request,operations.lookup(body.chave_pix,client(request)))
-    @app.post('/api/v1/pix/transferencias',response_model=m.Envelope,status_code=201,tags=['Pix'])
-    async def pix(request:Request,body:m.PixTransfer):
-        who=client(request)
-        identified=await transport.call(request,'POST','/api/v1/pix/consultas',{'chave_pix':body.chave_pix_destino})
-        return changed(request,operations.transfer(who,body,identified))
-    @app.get('/api/v1/clientes/{id_cliente}/cartoes',response_model=m.Envelope,tags=['Cartões'])
-    async def cards(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.products(id_cliente,'cartoes'))
-    @app.get('/api/v1/modalidades-emprestimo',response_model=m.Envelope,tags=['Empréstimos'])
-    async def list_loan_modalities(request:Request):
-        client(request)
-        return response(request,operations.catalog_loan_modalities())
-    @app.get('/api/v1/clientes/{id_cliente}/modalidades-emprestimo/{codigo}/elegibilidade',response_model=m.Envelope,tags=['Empréstimos'])
-    async def loan_modality_eligibility(request:Request,id_cliente:m.Id,codigo:str):
-        client(request,id_cliente)
-        operations.get_modality(codigo)
-        if codigo=='SAQUE_FGTS':
-            operations.require_external_authorization(id_cliente,'CAIXA_FGTS')
-            fgts_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/fgts')
-            return response(request,operations.loan_modality_eligibility(codigo,fgts_data=fgts_data))
-        if codigo=='ANTECIPACAO_CREDITO':
-            operations.require_external_authorization(id_cliente,'RECEITA_IRPF')
-            try:prof=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/dados-profissionais')
-            except BusinessError as exc:
-                if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
-                else:raise
-            ir_data=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/restituicao-ir')
-            return response(request,operations.loan_modality_eligibility(codigo,prof=prof,ir_data=ir_data))
-        try:prof=await transport.call(request,'GET',f'/api/v1/clientes/{id_cliente}/dados-profissionais')
-        except BusinessError as exc:
-            if exc.code=='DADOS_PROFISSIONAIS_AUSENTES':prof=None
-            else:raise
-        return response(request,operations.loan_modality_eligibility(codigo,prof=prof))
-    @app.get('/api/v1/clientes/{id_cliente}/emprestimos',response_model=m.Envelope,tags=['Empréstimos'])
-    async def loans(request:Request,id_cliente:m.Id):
-        client(request,id_cliente)
-        return response(request,operations.products(id_cliente,'emprestimos'))
+    register_squads(app,operations,transport,client,changed,client_ip)
     register_modalidades(app,operations,transport,client,changed)
-    @app.get('/api/v1/emprestimos/{id_emprestimo}/parcelas',response_model=m.Envelope,tags=['Empréstimos'])
-    async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
     @app.get('/api/v1/saude',response_model=m.Envelope,tags=['Demo'])
     async def health(request:Request):return response(request,{'status':'ok','versao':'1.0'})
     @app.get('/api/v1/demo/relogio',response_model=m.Envelope,tags=['Demo'])
