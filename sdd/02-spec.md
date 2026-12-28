@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
-[RF-148, RF-149, RNF-62 e dois cenários BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md). Proposta Spec-First aguardando aprovação explícita antes do código. Modulariza as modalidades de crédito em `app/modalidades/` (com `saque_fgts.py` funcionando como referência, `_template.py`, 6 módulos isolados e `docs/guia-devs-modalidades.md`), preservando 100% dos contratos e testes.
+[RF-148, RF-149, RNF-62 e dois cenários BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · [Validação](../validation/chg54.md). Aprovado explicitamente antes do código e do `git push`. Modularizadas as modalidades de crédito em `app/modalidades/` (com `saque_fgts.py` funcionando como referência, `_template.py`, 6 módulos isolados e `docs/guia-devs-modalidades.md` pronto para Confluence), preservando 100% dos contratos e testes (48 aprovados).
 
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 

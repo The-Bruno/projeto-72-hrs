@@ -1,6 +1,6 @@
 # CHG-54 — Arquitetura modular `app/modalidades/` (Saque FGTS extraído, molde e guia para 3 devs)
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (48 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -40,5 +40,5 @@ Desacoplar as modalidades de crédito do monólito `app/operations.py`/`app/main
 
 - [x] **T-386** — Especificar `CHG-54` (arquitetura modular `app/modalidades/` + guia para 3 devs) e sincronizar os documentos-base SDD.
 - [x] **T-387** — Obter aprovação explícita do usuário para `CHG-54` e autorização para publicar em `origin/main`.
-- [ ] **T-388** — Criar `app/modalidades/` (`__init__.py`, `saque_fgts.py`, `_template.py` e 6 módulos isolados), conectar em `app/main.py` e escrever `docs/guia-devs-modalidades.md`.
-- [ ] **T-389** — Adicionar teste estrutural para `CA148-01`/`CA149-01`, rodar suíte completa `pytest`, registrar `validation/chg54.md`, commitar, publicar `origin/main` e reiniciar servidor local.
+- [x] **T-388** — Criar `app/modalidades/` (`__init__.py`, `saque_fgts.py`, `_template.py` e 6 módulos isolados), conectar em `app/main.py`, suportar `APIRouter` em `app/http.py` e escrever `docs/guia-devs-modalidades.md`.
+- [x] **T-389** — Adicionar teste estrutural para `CA148-01`/`CA149-01`, rodar suíte completa `pytest` (48 aprovados), registrar `validation/chg54.md`, commitar, publicar `origin/main` e reiniciar servidor local.

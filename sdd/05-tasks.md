@@ -1,13 +1,15 @@
 # Backlog executável e rastreabilidade
 
-## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · RF-148, RF-149 e RNF-62.
 
 - [x] T-386 · Especificar `CHG-54` (arquitetura modular `app/modalidades/` + guia para 3 devs) e sincronizar os documentos-base SDD.
 - [x] T-387 · Obter aprovação explícita do usuário para `CHG-54` e autorização para publicar em `origin/main`.
-- [ ] T-388 · Criar `app/modalidades/` (`__init__.py`, `saque_fgts.py`, `_template.py` e 6 módulos isolados), conectar em `app/main.py` e escrever `docs/guia-devs-modalidades.md`.
-- [ ] T-389 · Adicionar teste estrutural para `CA148-01`/`CA149-01`, rodar `pytest` completo, registrar `validation/chg54.md`, commitar, publicar `origin/main` e reiniciar servidor local.
+- [x] T-388 · Criar `app/modalidades/` (`__init__.py`, `saque_fgts.py`, `_template.py` e 6 módulos isolados), conectar em `app/main.py`, suportar `APIRouter` em `app/http.py` e escrever `docs/guia-devs-modalidades.md`.
+- [x] T-389 · Adicionar teste estrutural para `CA148-01`/`CA149-01`, rodar `pytest` completo (48 aprovados), registrar `validation/chg54.md`, commitar, publicar `origin/main` e reiniciar servidor local.
+
+[Resultados dos 48 testes locais](../validation/chg54.md).
 
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 

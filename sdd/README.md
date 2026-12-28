@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
-[Requisitos e dois BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md). Proposta Spec-First aguardando aprovação explícita antes do código. Extrai **Saque FGTS** para `app/modalidades/saque_fgts.py` como referência real, cria `_template.py` + 6 arquivos isolados já plugados via `APIRouter` em `app/main.py` (evitando conflitos de merge entre os 3 devs) e adiciona `docs/guia-devs-modalidades.md`.
+[Requisitos e dois BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · [Validação](../validation/chg54.md). Aprovado explicitamente antes do código e do `git push`. Extraído **Saque FGTS** para `app/modalidades/saque_fgts.py` como referência real, criados `_template.py` + 6 arquivos isolados já plugados via `APIRouter` em `app/main.py` (com suporte a `_IncludedRouter` no trace `app/http.py`) e adicionado `docs/guia-devs-modalidades.md` pronto para o Confluence. 48 testes aprovados.
 
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 

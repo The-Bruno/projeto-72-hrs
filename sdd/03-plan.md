@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (aprovado, implementado e publicado)
 
-[Plano e dois BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md). Proposta Spec-First aguardando aprovação explícita antes do código: cria `app/modalidades/` com `APIRouter` por modalidade (`saque_fgts.py` extraído + `_template.py` + 6 arquivos isolados registrados por `register_modalidades` em `app/main.py`) e guia `docs/guia-devs-modalidades.md`, preservando 22 tabelas e 35/37 rotas.
+[Plano e dois BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · [Validação](../validation/chg54.md). Implementado na branch `main`: `app/modalidades/` com `APIRouter` por modalidade (`saque_fgts.py` extraído + `_template.py` + 6 arquivos isolados registrados por `register_modalidades` em `app/main.py`, suporte `_IncludedRouter` em `app/http.py`) e guia `docs/guia-devs-modalidades.md` pronto para Confluence, preservando 22 tabelas e 35/37 rotas. 48 testes aprovados.
 
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 
