@@ -62,6 +62,7 @@ def test_notebook_four_main_cells_valid_and_reproducible():
 def test_ca139_cloudflare_tunnel_url_capture_and_error(tmp_path):
     bin_path = tmp_path / 'cloudflared'
     bin_path.write_text('stub', encoding='utf-8')
+    seen_cmd = []
 
     class FakeProc:
         def __init__(self, lines):
@@ -70,18 +71,42 @@ def test_ca139_cloudflare_tunnel_url_capture_and_error(tmp_path):
         def terminate(self):
             self.terminated = True
 
+    def launch(cmd):
+        seen_cmd.extend(cmd)
+        return FakeProc([
+            'INF Requesting new quick Tunnel...\n',
+            'INF |  https://demo-banestes-123.trycloudflare.com  |\n',
+        ])
+
     proc, url = iniciar_tunel_cloudflare(
         porta=8000,
         timeout=5,
         binario=bin_path,
-        launcher=lambda cmd: FakeProc([
-            'INF Requesting new quick Tunnel...\n',
-            'INF |  https://demo-banestes-123.trycloudflare.com  |\n',
-        ]),
+        launcher=launch,
     )
     assert url == 'https://demo-banestes-123.trycloudflare.com' and not proc.terminated
+    assert '--protocol' in seen_cmd and 'http2' in seen_cmd
 
     failing = FakeProc(['ERR unable to connect to cloudflare\n'])
     with pytest.raises(RuntimeError, match='URL pública do Cloudflare'):
         iniciar_tunel_cloudflare(porta=8000, timeout=2, binario=bin_path, launcher=lambda cmd: failing)
     assert failing.terminated
+
+
+def test_ca142_inline_index_is_lightweight_and_gzipped(tmp_path):
+    import gzip
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from app.web.rendering import render_page
+
+    raw = render_page().body
+    assert len(raw) < 1_000_000
+    assert len(gzip.compress(raw)) < 450_000
+
+    app = create_app(db_path=tmp_path / 'gzip.db')
+    with TestClient(app) as client:
+        res = client.get('/', headers={'Accept-Encoding': 'gzip'})
+        assert res.status_code == 200
+        assert res.headers.get('cache-control') == 'no-store'
+        assert res.headers.get('content-encoding') == 'gzip'
+        assert 'data:image/png;base64,' in res.text and 'data:font/ttf;base64,' in res.text

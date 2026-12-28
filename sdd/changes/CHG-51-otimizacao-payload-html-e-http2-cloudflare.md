@@ -1,6 +1,6 @@
 # CHG-51 — Otimização do payload HTML inline, GZip e protocolo HTTP/2 no túnel Cloudflare
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (46 testes) e publicado em `origin/main`.**
 
 ## 1. Diagnóstico do problema em produção (Cloudflare Quick Tunnel)
 
@@ -43,5 +43,5 @@ Duas causas combinadas explicam o travamento:
 
 - [x] **T-373** — Diagnosticar timeout de `GET /` via Cloudflare e especificar `CHG-51` sincronizando documentos-base SDD.
 - [x] **T-374** — Obter aprovação explícita do usuário para `CHG-51` e para publicar a correção em `origin/main`.
-- [ ] **T-375** — Adicionar `--protocol http2` em `tools/colab_runtime.py`, habilitar `GZipMiddleware` em `app/main.py`, otimizar as 3 imagens pesadas e cachear `render_page()` em `app/web/rendering.py`.
-- [ ] **T-376** — Adicionar testes para `CA141-01` e `CA142-01`, rodar suíte completa `pytest`, registrar `validation/chg51.md`, commitar e publicar `git push origin main`.
+- [x] **T-375** — Adicionar `--protocol http2` em `tools/colab_runtime.py`, habilitar `GZipMiddleware` em `app/main.py`, otimizar as 3 imagens pesadas e cachear `render_page()` em `app/web/rendering.py`.
+- [x] **T-376** — Adicionar testes para `CA141-01` e `CA142-01`, rodar suíte completa `pytest` (46 aprovados), registrar `validation/chg51.md`, commitar e publicar `git push origin main`.

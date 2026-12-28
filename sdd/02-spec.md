@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (proposta aguardando aprovação)
+## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (aprovado, implementado e publicado)
 
-[RF-141, RF-142, RNF-59 e dois cenários BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Garante abertura rápida da URL pública Cloudflare com `--protocol http2`, `GZipMiddleware`, imagens otimizadas e HTML `< 1 MB` bruto / `< 450 KB` comprimido.
+[RF-141, RF-142, RNF-59 e dois cenários BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · [Validação](../validation/chg51.md). Aprovado explicitamente antes do código e do `git push`. Garante abertura rápida da URL pública Cloudflare com `--protocol http2`, `GZipMiddleware`, imagens otimizadas e HTML de `853 KB` bruto / `372 KB` comprimido. 46 testes aprovados.
 
 ## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
