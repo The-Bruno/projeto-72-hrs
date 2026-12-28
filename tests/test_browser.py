@@ -314,10 +314,18 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     expect(phone.locator('.phone-body')).to_contain_text('Carência 24h')
     phone.get_by_role('button', name='Voltar', exact=True).click()
 
-    # 5. Pix com CREDITO_NO_PIX autorizado exibe Cartão de crédito e debita do limite
+    # 5. Pix com CREDITO_NO_PIX autorizado em 01/07/2027 exibe aviso de carência 24h até 02/07/2027; após Opções -> Avançar +24h libera o cartão
     phone.get_by_role('button', name='Pix', exact=True).click()
     phone.locator('input[name="amount"]').fill('50.00')
     phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    expect(phone.locator('[data-pix-carencia]')).to_be_visible()
+    expect(phone.locator('[data-pix-carencia]')).to_contain_text('02/07/2027')
+    expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)
+
+    page.locator('.tools summary').click()
+    page.locator('[data-tool="advance-24h"]').click()
+    expect(page.locator('#phone-date')).to_have_text('02/07/2027')
+    expect(phone.locator('[data-pix-carencia]')).to_have_count(0)
     expect(phone.locator('[data-pix-credit-option]')).to_be_visible()
     phone.locator('input[name="pix_pay"][value="CARTAO_CREDITO"]').check()
     phone.get_by_role('button', name='Sim, confirmar Pix', exact=True).click()
@@ -326,7 +334,7 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone.get_by_role('button', name='Voltar ao início', exact=True).click()
     expect(phone.locator('.balance strong')).to_contain_text('1.000,00')
 
-    # 6. Revogar CREDITO_NO_PIX em Preferências -> grava Revogada e opção some do Pix
+    # 6. Revogar CREDITO_NO_PIX em Preferências -> grava Revogada e opção some do Pix; Reset restaura 01/07/2027
     page.locator('#home-menu').click()
     phone.locator('.menu-row[data-action="preferences"]').click()
     phone.locator('input[name="offer"][value="CREDITO_NO_PIX"]').uncheck()
@@ -337,6 +345,10 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     phone.get_by_role('button', name='Pix', exact=True).click()
     phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
     expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)
+    page.locator('.tools summary').click()
+    page.locator('[data-tool="reset"]').click()
+    page.locator('[data-reset]').click()
+    expect(page.locator('#phone-date')).to_have_text('01/07/2027')
 
 
 def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page):

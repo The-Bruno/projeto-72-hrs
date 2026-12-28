@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==33
-    assert sum(len(methods) for methods in schema['paths'].values())==35
+    assert len(schema['paths'])==35
+    assert sum(len(methods) for methods in schema['paths'].values())==37
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -435,11 +435,28 @@ def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo)
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("DELETE FROM consentimentos_ofertas WHERE id_consentimento=?", (pix_ev['id_consentimento'],))
 
-    # Agora consulta Pix expõe cartão e transferência no cartão debita limite sem mexer no saldo da conta
+    # Relógio simulado começa em 01/07/2027 (CA145-01)
+    clk0 = demo.client.get('/api/v1/demo/relogio')
+    assert clk0.status_code == 200 and clk0.json()['dados']['data_referencia'] == '2027-07-01' and clk0.json()['dados']['offset_horas'] == 0
+
+    # Em 01/07/2027, consulta Pix indica carência de 24h ativa e transferência no cartão é bloqueada com 403 CARENCIA_24H_ATIVA (CA146-01)
     lk1 = demo.client.post('/api/v1/pix/consultas', json={'chave_pix': 'mariana.demo@example.invalid'})
     assert lk1.status_code == 200
     assert lk1.json()['dados']['credito_no_pix_autorizado'] is True
+    assert lk1.json()['dados']['credito_no_pix_em_carencia'] is True
+    assert lk1.json()['dados']['credito_no_pix_liberado'] is False
+    assert lk1.json()['dados']['carencia_ate'] == '2027-07-02T09:41:00Z'
     assert lk1.json()['dados']['cartao_credito_disponivel']['ultimos_digitos'] == '1001'
+
+    grace_blocked = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='50.00', forma_pagamento='CARTAO_CREDITO'))
+    assert grace_blocked.status_code == 403 and grace_blocked.json()['erro']['codigo'] == 'CARENCIA_24H_ATIVA'
+    assert demo.client.get('/api/v1/contas/3', headers={'X-Cliente-ID': '2'}).json()['dados']['saldo_atual'] == '2000.00'
+
+    # Avançar +24h -> 02/07/2027 libera o cartão no Pix e debita limite sem mexer no saldo da conta
+    clk1 = demo.client.post('/api/v1/demo/relogio/avancar', json={'horas': 24})
+    assert clk1.status_code == 200 and clk1.json()['dados']['data_referencia'] == '2027-07-02' and clk1.json()['dados']['offset_horas'] == 24
+    lk2 = demo.client.post('/api/v1/pix/consultas', json={'chave_pix': 'mariana.demo@example.invalid'})
+    assert lk2.status_code == 200 and lk2.json()['dados']['credito_no_pix_em_carencia'] is False and lk2.json()['dados']['credito_no_pix_liberado'] is True
 
     ok_pix = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='50.00', forma_pagamento='CARTAO_CREDITO'))
     assert ok_pix.status_code == 201
@@ -459,6 +476,11 @@ def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo)
     assert len(rd['eventos_registrados']) == 1 and rd['eventos_registrados'][0]['acao'] == 'REVOGADA'
     assert rd['credito_no_pix_autorizado'] is False and len(rd['historico']) == 9
     assert demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='10.00', forma_pagamento='CARTAO_CREDITO')).status_code == 403
+
+    # Reset restaura o relógio simulado para 2027-07-01
+    rst = demo.client.post('/api/v1/demo/reset', json={'confirmar': True})
+    assert rst.status_code == 200 and rst.json()['dados']['relogio']['data_referencia'] == '2027-07-01'
+    assert demo.client.get('/api/v1/demo/relogio').json()['dados']['offset_horas'] == 0
 
     # Mariana também possui cartão ativo no seed (final 2002, R$ 4.000,00)
     m_cards = demo.client.get('/api/v1/clientes/2/cartoes', headers={'X-Cliente-ID': '2'}).json()['dados']['itens']

@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (proposta aguardando aprovação)
+## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 
-[Plano e três BDD](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md). Proposta Spec-First aguardando aprovação explícita antes do código: relógio simulado em `Operations` (base `2027-07-01T09:41:00Z`, zerado no reset), bloqueio `CARENCIA_24H_ATIVA`, rotas técnicas `/api/v1/demo/relogio` e `/api/v1/demo/relogio/avancar` e botão `Avançar +24h (Res. 603)` em `Opções` sincronizando `#phone-date`. Sem novas tabelas (22 preservadas).
+[Plano e três BDD](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md) · [Validação](../validation/chg53.md). Implementado na branch `main`: relógio simulado em `Operations` (base `2027-07-01T09:41:00Z`, zerado no reset), bloqueio `CARENCIA_24H_ATIVA`, rotas técnicas `/api/v1/demo/relogio` e `/api/v1/demo/relogio/avancar` e botão `Avançar +24h (Res. 603)` em `Opções` sincronizando `#phone-date`. Sem novas tabelas (22 preservadas). 47 testes aprovados.
 
 ## CHG-52 — Link opcional para Documentação (Confluence) no menu Opções (aprovado, implementado e publicado)
 

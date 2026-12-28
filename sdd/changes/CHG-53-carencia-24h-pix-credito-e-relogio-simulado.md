@@ -1,6 +1,6 @@
 # CHG-53 — Bloqueio real da carência de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h)
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (47 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -47,6 +47,6 @@ Concluir **100% da Resolução BCB nº 603** impondo na prática a **janela obri
 
 - [x] **T-381** — Especificar `CHG-53` (carência real de 24h no Pix + relógio simulado `+24h` com atualização da data na barra do celular) e sincronizar os documentos-base SDD.
 - [x] **T-382** — Obter aprovação explícita do usuário para `CHG-53` e autorização para publicação em `origin/main`.
-- [ ] **T-383** — Implementar relógio simulado e trava `CARENCIA_24H_ATIVA` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
-- [ ] **T-384** — Implementar `Avançar +24h (Res. 603)` em `app/templates/index.html`, atualização de `#phone-date` e aviso/liberação na tela Pix em `app/static/js/app.js`.
-- [ ] **T-385** — Atualizar/adicionar testes BDD e Playwright, rodar suíte completa `pytest`, registrar `validation/chg53.md`, commitar e reiniciar servidor local.
+- [x] **T-383** — Implementar relógio simulado e trava `CARENCIA_24H_ATIVA` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
+- [x] **T-384** — Implementar `Avançar +24h (Res. 603)` em `app/templates/index.html`, atualização de `#phone-date` e aviso/liberação na tela Pix em `app/static/js/app.js`.
+- [x] **T-385** — Atualizar/adicionar testes BDD e Playwright, rodar suíte completa `pytest` (47 aprovados), registrar `validation/chg53.md`, commitar, publicar `origin/main` e reiniciar servidor local.
