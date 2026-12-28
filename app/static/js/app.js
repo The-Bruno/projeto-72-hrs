@@ -892,7 +892,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      }else if(state.screen==='preferences'){
        const p=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'GET',null,null,true);
        if(p.ok){state.offerPrefs=p.data;render();}
-     }else if(['debtPanel','debtDetails','debtCharts','debtSimulator','installments','loans','modality'].includes(state.screen)){
+     }else if(['debtPanel','debtDetails','debtCharts','debtSimulator','installments','loans','contracts','modality'].includes(state.screen)){
        // Estas telas mostram valores do dia anterior; voltar ao início evita ler número velho.
        state.debtSimResult=null;state.fgtsSim=null;state.stack=[];go('home',false);
      }

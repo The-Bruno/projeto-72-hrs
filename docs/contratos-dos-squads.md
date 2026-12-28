@@ -63,9 +63,9 @@ Resposta:
       "ip_origem": "127.0.0.1",
       "user_agent": "carga",
       "ocorrido_em": "2027-04-02T09:41:00Z",
-      "registrado_em": "2026-12-28T15:00:12.937257Z",
+      "registrado_em": "2026-12-28T15:02:29.053239Z",
       "retencao_ate": "2032-04-02T09:41:00Z",
-      "hash_sha256": "dc01a6914033ee58ac7e7d2e9014404574d3fd345062ad5d87a46e8394257f57",
+      "hash_sha256": "2469e6c7fa647f60933942b52297bc2588bb84a40991b35ed8f5870866360458",
       "nome": "Renegociacao"
     }
   ]
@@ -168,7 +168,7 @@ Resposta:
 
 ```json
 {
-  "id_simulacao": "fab48c55-1c1a-4a6a-8176-fc7339bc4aa7",
+  "id_simulacao": "1f643958-57c9-4c45-8996-c1eb41df10eb",
   "consumidor": "APP_PF_BANESTES",
   "simulacao": {
     "codigo_modalidade": "CREDITO_PESSOAL",
@@ -224,12 +224,12 @@ Resposta:
   ],
   "ciencia_formal_obrigatoria": true,
   "auditoria": {
-    "evidencia_id": "fab48c55-1c1a-4a6a-8176-fc7339bc4aa7",
-    "correlation_id": "bc9e324d-0807-4ccc-a2cd-a2aac4c4057a",
+    "evidencia_id": "1f643958-57c9-4c45-8996-c1eb41df10eb",
+    "correlation_id": "ffc696e0-42a5-4d10-96d1-aaee2d03d8f7",
     "ocorrido_em": "2027-07-01T09:41:00Z",
     "retencao_ate": "2032-07-01T09:41:00Z",
     "politica_retencao": "BCB_5_ANOS_IMUTAVEL",
-    "hash_sha256": "ee46b061ce15103d79ea2fbb1986a513a8822eda7de97b7a2f1daf9f10a82092"
+    "hash_sha256": "a190e0d6b1b1dfed68c5896bf0f35c9a1e431e1580ac291e3dfad0136060f0f9"
   }
 }
 ```
@@ -261,7 +261,7 @@ Resposta:
 ```json
 {
   "exemplo": true,
-  "id_decisao": "f99b39fb-da6c-47af-bac4-01bc55421849",
+  "id_decisao": "8936042c-62d5-4816-87cb-7542d5ae1874",
   "id_cliente": 105,
   "tipo_oferta": "CREDITO_PESSOAL",
   "canal": "APP",
