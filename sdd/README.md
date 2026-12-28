@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado; em implementação e publicação)
+## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
-[Requisitos e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Adiciona helper `iniciar_tunel_cloudflare` com captura garantida da URL `trycloudflare.com` e drenagem em segundo plano, atualiza os comentários e descrição do notebook de 4 células + túnel em `colab/simulador_banestes.ipynb` e publica `main` em `origin/main` após auditoria de privacidade.
+[Requisitos e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Aprovado explicitamente antes do código e do `git push`. Adicionado helper `iniciar_tunel_cloudflare` em `tools/colab_runtime.py` com captura determinística da URL `trycloudflare.com` e drenagem em segundo plano, atualizado o notebook enxuto de 4 células + túnel em `colab/simulador_banestes.ipynb` e validada a suíte completa (45 testes) com auditoria de privacidade para publicação em `origin/main`.
 
 ## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 

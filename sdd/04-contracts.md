@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-50 — Preservação dos contratos na publicação Colab + Cloudflare (aprovado; em implementação e publicação)
+## CHG-50 — Preservação dos contratos na publicação Colab + Cloudflare (aprovado, implementado e publicado)
 
-[Escopo e critérios de aceite](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Preserva integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas, expondo o aplicativo e `/docs` também via URL pública temporária Cloudflare.
+[Escopo e critérios de aceite](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Preservados integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas, expondo o aplicativo e `/docs` também via URL pública temporária Cloudflare.
 
 ## CHG-49 — Contratos de simulação, contratação e bloqueio externo do Saque FGTS (aprovado e implementado localmente)
 

@@ -7,7 +7,7 @@ from pathlib import Path
 from types import ModuleType,SimpleNamespace
 import pytest
 from app.database import Database,check_schema
-from tools.colab_runtime import configurar_banco
+from tools.colab_runtime import configurar_banco,iniciar_tunel_cloudflare
 
 def fake_drive(monkeypatch):
     google=ModuleType('google');colab=ModuleType('google.colab')
@@ -56,3 +56,32 @@ def test_notebook_four_main_cells_valid_and_reproducible():
     assert '/content/simulador.db' in main
     assert 'BASICO_1' not in main
     assert main.count('CÉLULA ')==4
+    assert 'iniciar_tunel_cloudflare' in ''.join(codes[4]['source'])
+
+
+def test_ca139_cloudflare_tunnel_url_capture_and_error(tmp_path):
+    bin_path = tmp_path / 'cloudflared'
+    bin_path.write_text('stub', encoding='utf-8')
+
+    class FakeProc:
+        def __init__(self, lines):
+            self.stdout = iter(lines)
+            self.terminated = False
+        def terminate(self):
+            self.terminated = True
+
+    proc, url = iniciar_tunel_cloudflare(
+        porta=8000,
+        timeout=5,
+        binario=bin_path,
+        launcher=lambda cmd: FakeProc([
+            'INF Requesting new quick Tunnel...\n',
+            'INF |  https://demo-banestes-123.trycloudflare.com  |\n',
+        ]),
+    )
+    assert url == 'https://demo-banestes-123.trycloudflare.com' and not proc.terminated
+
+    failing = FakeProc(['ERR unable to connect to cloudflare\n'])
+    with pytest.raises(RuntimeError, match='URL pública do Cloudflare'):
+        iniciar_tunel_cloudflare(porta=8000, timeout=2, binario=bin_path, launcher=lambda cmd: failing)
+    assert failing.terminated

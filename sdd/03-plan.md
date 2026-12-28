@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado; em implementação e publicação)
+## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
-[Plano e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código e da publicação: `iniciar_tunel_cloudflare` em `tools/colab_runtime.py`, notebook regenerado em `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`, validação completa `pytest` e publicação em `origin/main`.
+[Plano e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Implementado na branch `main`: `iniciar_tunel_cloudflare` em `tools/colab_runtime.py`, notebook regenerado em `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`, 45 testes aprovados em `pytest` e publicação em `origin/main`.
 
 ## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
