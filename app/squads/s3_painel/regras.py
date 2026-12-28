@@ -158,7 +158,7 @@ class Painel:
             if possui_atraso:
                 alertas.append({'codigo':'OBRIGACOES_VENCIDAS','artigo':'Res. BCB 601, Art. 7º, III','severidade':'ALTA' if maior_atraso>30 else 'MODERADA','mensagem':f"Existem valores vencidos em aberto (R$ {reais(total_vencido)}; maior atraso {maior_atraso} dias)."})
             if flag_vuln=='ALTA':
-                alertas.append({'codigo':'ENDIVIDAMENTO_DESPROPORCIONAL','artigo':'Res. BCB 601, Art. 7º, II e III','severidade':'ALTA','mensagem':'Indício de endividamento elevado; novas ofertas/contratações sujeitas a proteção contra superendividamento.'})
+                alertas.append({'codigo':'ENDIVIDAMENTO_DESPROPORCIONAL','artigo':'Res. BCB 601, Art. 7º, II e III','severidade':'ALTA','mensagem':'Indício de endividamento elevado. Confira suas dívidas antes de assumir um novo crédito.'})
             resumo_gold={
                 'salario_mensal':reais(gold['salario_mensal']),
                 'divida_total_consolidada':reais(gold['divida_total_consolidada']),

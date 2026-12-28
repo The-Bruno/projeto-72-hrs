@@ -34,7 +34,7 @@ def main():
     for squad, nome in NOMES.items():
         p = coleta.placar[squad]
         total = sum(p.values())
-        print(f"Squad {squad} · {nome}: {p['passed']} de {total} prontos" + (f", {p['failed']} com erro" if p['failed'] else ''))
+        print(f"Squad {squad} · {nome}: {p['passed']} de {total} testes prontos" + (f", {p['failed']} com erro" if p['failed'] else ''))
         for motivo in sorted(coleta.motivos[squad]):
             print(f'   - {motivo}')
     return 1 if codigo not in (0, 5) else 0

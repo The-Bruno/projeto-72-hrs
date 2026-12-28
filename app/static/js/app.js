@@ -588,7 +588,7 @@ const screens={
      <h3>Resumo consolidado</h3>
      <div class="debt-kpi-grid">
        <div class="debt-kpi"><small>Dívida total</small><strong>${money(g.divida_total_consolidada)}</strong><small>Vencido: ${money(g.total_vencido)}</small></div>
-       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Nível de risco: ${esc(g.flag_vulnerabilidade)}</small></div>
+       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Nível de risco: ${{ALTA:'alto',MODERADA:'moderado',BAIXA:'baixo'}[g.flag_vulnerabilidade]||esc(g.flag_vulnerabilidade)}</small></div>
        <div class="debt-kpi"><small>Parcela mensal</small><strong>${money(g.parcela_mensal_consolidada)}</strong><small>Renda: ${money(g.salario_mensal)}</small></div>
        <div class="debt-kpi"><small>Capacidade residual</small><strong>${money(g.capacidade_mensal_residual)}</strong><small>A vencer: ${money(g.total_vincendo)}</small></div>
      </div>
@@ -892,6 +892,9 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      }else if(state.screen==='preferences'){
        const p=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'GET',null,null,true);
        if(p.ok){state.offerPrefs=p.data;render();}
+     }else if(['debtPanel','debtDetails','debtCharts','debtSimulator','installments','loans','modality'].includes(state.screen)){
+       // Estas telas mostram valores do dia anterior; voltar ao início evita ler número velho.
+       state.debtSimResult=null;state.fgtsSim=null;state.stack=[];go('home',false);
      }
    }finally{state.busy=false;}
  }
