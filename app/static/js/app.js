@@ -495,7 +495,7 @@ function back(){if(state.screen==='login')go('desktop',false);else go(state.stac
 function consentModalHTML(){
  if(!state.pendingConsent)return '';
  const term=externalTerms[state.pendingConsent.servico];if(!term)return '';
- return `<div id="consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="consent-title"><section><header><h2 id="consent-title">${esc(term.titulo)}</h2><button type="button" data-action="cancel-consent" aria-label="Fechar">×</button></header><p>${esc(term.finalidade)}</p><p class="hint">Órgão externo: ${esc(term.entidade)} · Termo ${esc(term.versao)}. Registro auditável com data/hora UTC e retenção de 5 anos. Você pode revogar em Menu → Autorizações externas.</p><button type="button" class="primary" data-action="confirm-consent">Autorizar consulta</button><button type="button" class="secondary" data-action="cancel-consent">Agora não</button></section></div>`;
+ return `<div id="consent-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="consent-title"><section><header><h2 id="consent-title">${esc(term.titulo)}</h2><button type="button" data-action="cancel-consent" aria-label="Fechar">×</button></header><p>${esc(term.finalidade)}</p><p class="hint">Você pode cancelar esta autorização a qualquer momento em Menu → Autorizações externas.</p><button type="button" class="primary" data-action="confirm-consent">Autorizar consulta</button><button type="button" class="secondary" data-action="cancel-consent">Agora não</button></section></div>`;
 }
 function offerConsentModalHTML(){
  if(state.offerConsentModal){
@@ -553,12 +553,12 @@ const screens={
  menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['preferences','Preferências de Ofertas'],['debt-panel','Painel de Dívidas'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
  debtPanel(){
    const d=state.debtPanel;if(!d)return page('Painel de Dívidas','<p>Carregando painel…</p>');
-   const g=d.resumo_gold,f=d.fontes,arch=d.arquitetura_dados,pct=Number(g.comprometimento_renda_pct||0);
+   const g=d.resumo_gold,f=d.fontes,pct=Number(g.comprometimento_renda_pct||0);
    const fillClass=pct>=40?'is-danger':pct>30?'is-warn':'';
    const alertsHTML=(d.alertas_risco||[]).map(a=>callout(`${a.mensagem} (${a.artigo})`,'error')).join('');
    const srcRow=(name,sub,ok,code)=>`<div class="source-row"><div><strong>${esc(name)}</strong><small>${esc(sub)}</small></div>${ok?'<span class="source-ok">Conectado ✓</span>':`<button type="button" class="source-connect" data-connect-source="${esc(code)}">Conectar</button>`}</div>`;
    return page('Painel de Dívidas',`
-     <h3>Resumo consolidado (Gold)</h3>
+     <h3>Resumo consolidado</h3>
      <div class="debt-kpi-grid">
        <div class="debt-kpi"><small>Dívida total</small><strong>${money(g.divida_total_consolidada)}</strong><small>Vencido: ${money(g.total_vencido)}</small></div>
        <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Vulnerab.: ${esc(g.flag_vulnerabilidade)}</small></div>
@@ -567,16 +567,15 @@ const screens={
      </div>
      <div class="debt-meter"><div class="debt-meter-bar"><div class="debt-meter-fill ${fillClass}" style="width:${Math.min(100,Math.max(0,pct))}%"></div><div class="debt-meter-mark" title="Limite alerta 40%"></div></div><div class="debt-meter-legend"><span>0%</span><span>Alerta BCB: 40%</span><span>100%</span></div></div>
      ${alertsHTML}
-     <div class="medallion-pill"><strong>Pipeline Medallion:</strong> Bronze (${arch.bronze_registros_ingeridos}) → Silver (${arch.silver_contratos_unicos} únicos · ${arch.duplicatas_removidas} ${arch.duplicatas_removidas===1?'duplicata removida':'duplicatas removidas'}) → Gold · Retenção 5 anos (${esc(d.auditoria.evidencia_id.slice(0,8))})</div>
-     <h3>Fontes conectadas (Res. 601)</h3>
-     ${srcRow('Banestes (Core)','Posição interna da instituição',true,'')}
-     ${srcRow('Open Finance · Bacen','Posição atual de outras instituições',f.open_finance_autorizado,'OPEN_FINANCE')}
-     ${srcRow('SCR · Bacen','Carteira consolidada SFN (mês anterior)',f.scr_autorizado,'SCR')}
+     <h3>Fontes conectadas</h3>
+     ${srcRow('Banestes','Suas dívidas nesta instituição',true,'')}
+     ${srcRow('Open Finance','Dados atualizados de outros bancos',f.open_finance_autorizado,'OPEN_FINANCE')}
+     ${srcRow('SCR (Banco Central)','Resumo de crédito do mês anterior',f.scr_autorizado,'SCR')}
      <div class="modality-list">
        <button type="button" class="menu-row" data-action="debt-details"><span>Detalhamento e filtros (${d.obrigacoes.length})</span><b>›</b></button>
        <button type="button" class="menu-row" data-action="debt-charts"><span>Gráficos de evolução</span><b>›</b></button>
      </div>
-     ${hint('Gerencie ou revogue Open Finance e SCR em Menu → Autorizações externas.')}`);
+     ${hint('Gerencie ou cancele suas autorizações em Menu → Autorizações externas.')}`);
  },
  debtDetails(){
    const d=state.debtPanel;if(!d)return page('Detalhamento','<p>Volte ao Painel de Dívidas.</p>');
@@ -585,7 +584,7 @@ const screens={
    const cards=list.length?list.map(o=>`
      <article class="contract-item">
        <strong>${esc(o.instituicao)} · ${esc(obligationTypeLabels[o.tipo_obrigacao]||o.tipo_obrigacao)}</strong>
-       <small>Modalidade: ${esc(o.codigo_modalidade.replaceAll('_',' '))} ${o.duplicata_removida?'<span class="badge-new">Deduplicado</span>':''}</small>
+       <small>Modalidade: ${esc(o.codigo_modalidade.replaceAll('_',' '))} ${o.duplicata_removida?'<span class="badge-new">Consolidado (Open Finance + SCR)</span>':''}</small>
        <p>Saldo nominal: <strong>${money(o.saldo_devedor_nominal)}</strong> · Parcela: <strong>${money(o.parcela_mensal)}</strong></p>
        <small>A vencer: ${money(o.valor_vincendo)} · Vencido: ${money(o.valor_vencido)} · ${o.parcelas_vincendas} parc. vincendas</small>
        <small>${esc(criterioLabels[o.criterio_apuracao]||o.criterio_apuracao)} (${bankDate(o.data_base)})</small>
@@ -602,7 +601,7 @@ const screens={
    return page('Gráficos de evolução',`
      <div class="chart-card"><h3>Evolução da dívida consolidada (R$)</h3><div class="chart-box"><canvas id="debt-total-chart"></canvas></div></div>
      <div class="chart-card"><h3>Comprometimento mensal (%) · Alerta 40%</h3><div class="chart-box"><canvas id="debt-pct-chart"></canvas></div></div>
-     ${hint('Série histórica sob demanda (Res. BCB nº 601, Art. 4º, § 1º, III). Evidência auditável: '+ev.auditoria.evidencia_id.slice(0,8))}`);
+     ${hint('Evolução dos últimos 6 meses com marcação de alerta em 40% da renda.')}`);
  },
  preferences(){
    const data=state.offerPrefs||{itens:[],historico:[]};
