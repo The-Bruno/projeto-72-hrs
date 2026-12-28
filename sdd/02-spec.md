@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+
+[RF-148, RF-149, RNF-62 e dois cenários BDD](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md). Proposta Spec-First aguardando aprovação explícita antes do código. Modulariza as modalidades de crédito em `app/modalidades/` (com `saque_fgts.py` funcionando como referência, `_template.py`, 6 módulos isolados e `docs/guia-devs-modalidades.md`), preservando 100% dos contratos e testes.
+
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 
 [RF-145…RF-147, RNF-61 e três cenários BDD](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md) · [Validação](../validation/chg53.md). Aprovado explicitamente antes do código e do `git push`. Fecha **100% da Res. BCB nº 603** bloqueando Pix com cartão durante a carência de 24h (`CARENCIA_24H_ATIVA`) e permitindo demonstrar a liberação ao vivo via `Opções → Avançar +24h (Res. 603)` com mudança da data na barra superior do smartphone. 47 testes aprovados.

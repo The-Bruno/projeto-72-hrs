@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-54 — Arquitetura modular `app/modalidades/` e guia para 3 devs (proposta aguardando aprovação)
+
+[Proposta e dois critérios de aceite](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md) · RF-148, RF-149 e RNF-62.
+
+- [x] T-386 · Especificar `CHG-54` (arquitetura modular `app/modalidades/` + guia para 3 devs) e sincronizar os documentos-base SDD.
+- [x] T-387 · Obter aprovação explícita do usuário para `CHG-54` e autorização para publicar em `origin/main`.
+- [ ] T-388 · Criar `app/modalidades/` (`__init__.py`, `saque_fgts.py`, `_template.py` e 6 módulos isolados), conectar em `app/main.py` e escrever `docs/guia-devs-modalidades.md`.
+- [ ] T-389 · Adicionar teste estrutural para `CA148-01`/`CA149-01`, rodar `pytest` completo, registrar `validation/chg54.md`, commitar, publicar `origin/main` e reiniciar servidor local.
+
 ## CHG-53 — Carência real de 24h no Crédito no Pix (Res. 603) e Relógio Simulado (+24h) (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md) · RF-145…RF-147 e RNF-61.

@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-54 — Preservação dos contratos na modularização `app/modalidades/` (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-54-arquitetura-modular-modalidades-para-devs.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva integralmente os **35 caminhos / 37 operações** OpenAPI 3.0.3 e as 22 tabelas SQLite, movendo as rotas do Saque FGTS para `app/modalidades/saque_fgts.py` e preparando o registro modular para as 6 modalidades restantes.
+
 ## CHG-53 — Rotas técnicas de relógio simulado e bloqueio `CARENCIA_24H_ATIVA` (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-53-carencia-24h-pix-credito-e-relogio-simulado.md) · [Validação](../validation/chg53.md). Acrescentadas 2 rotas técnicas (**35 caminhos / 37 operações** OpenAPI 3.0.3): `GET /api/v1/demo/relogio` e `POST /api/v1/demo/relogio/avancar`, adicionados `credito_no_pix_em_carencia`/`credito_no_pix_liberado`/`carencia_ate` nos retornos de preferências e consulta Pix, e imposto `HTTP 403 CARENCIA_24H_ATIVA` antes do fim das 24h.
