@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==30
-    assert sum(len(methods) for methods in schema['paths'].values())==32
+    assert len(schema['paths'])==33
+    assert sum(len(methods) for methods in schema['paths'].values())==35
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -621,3 +621,64 @@ def test_ca132_ca133_painel_simulator_costs_alerts_and_audit(demo):
     # Verifica registros SIMULACAO_CREDITO em evidencias_painel_dividas
     with demo.database.connect() as db:
         assert db.execute("SELECT COUNT(*) FROM evidencias_painel_dividas WHERE acao='SIMULACAO_CREDITO'").fetchone()[0] == 4
+
+
+def test_ca136_ca137_saque_fgts_simulate_block_and_contract(demo):
+    # Sem consentimento CAIXA_FGTS -> 403 sem chamar Caixa
+    no_auth = demo.client.post('/api/v1/clientes/1/saque-fgts/simular', json={'valor_solicitado': '1000.00', 'quantidade_parcelas': 2})
+    assert no_auth.status_code == 403 and no_auth.json()['erro']['codigo'] == 'AUTORIZACAO_EXTERNA_NECESSARIA'
+
+    # Autorizar CAIXA_FGTS para Carlos e Pedro
+    assert demo.client.post('/api/v1/clientes/1/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers={'X-Cliente-ID': '1'}).status_code == 201
+    assert demo.client.post('/api/v1/clientes/3/autorizacoes-externas', json={'servico_externo': 'CAIXA_FGTS'}, headers={'X-Cliente-ID': '3'}).status_code == 201
+
+    # Pedro (sem FGTS) -> 422 FGTS_INELEGIVEL
+    pedro_sim = demo.client.post('/api/v1/clientes/3/saque-fgts/simular', json={'valor_solicitado': '500.00', 'quantidade_parcelas': 1}, headers={'X-Cliente-ID': '3'})
+    assert pedro_sim.status_code == 422 and pedro_sim.json()['erro']['codigo'] == 'FGTS_INELEGIVEL'
+
+    # CA136-01: Carlos simula 1.000 em 2 anos -> encadeamento real Caixa + Painel de Dívidas
+    inter_sim = str(uuid4())
+    sim = demo.client.post('/api/v1/clientes/1/saque-fgts/simular', json={'valor_solicitado': '1000.00', 'quantidade_parcelas': 2}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_sim})
+    assert sim.status_code == 200
+    sd = sim.json()['dados']
+    assert sd['pode_contratar'] is True and len(sd['simulacao_fgts']['cronograma_anual']) == 2
+    assert Decimal(sd['simulacao_fgts']['valor_total_bloqueio_fgts']) > Decimal('1000.00')
+    assert Decimal(sd['simulacao_fgts']['valor_total_bloqueio_fgts']) <= Decimal('4500.00')
+    sim_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_sim}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in sim_calls] == [
+        '/api/v1/clientes/1/saque-fgts/simular',
+        '/api/v1/clientes/1/fgts',
+        '/external/caixa/v1/fgts/1',
+        '/api/v1/capacidades/painel-dividas/1/simular',
+    ]
+    assert sim_calls[2]['origem_api'] == 'EXTERNA_CAIXA' and sim_calls[2]['entidade_externa'] == 'Caixa'
+
+    # Saldo insuficiente (4.500 em 3 anos com juros excede 4.500 disponível) -> 422 SALDO_FGTS_INSUFICIENTE
+    over = demo.client.post('/api/v1/clientes/1/saque-fgts/simular', json={'valor_solicitado': '4500.00', 'quantidade_parcelas': 3})
+    assert over.status_code == 422 and over.json()['erro']['codigo'] == 'SALDO_FGTS_INSUFICIENTE'
+
+    # CA137-01: Contratar sem ciência formal -> 422
+    no_ack = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': False})
+    assert no_ack.status_code == 422
+
+    # Contratar com ciência formal -> bloqueia na Caixa, cria contrato SAQUE_FGTS + 2 parcelas e credita conta 1 (1000 -> 2000)
+    inter_ct = str(uuid4())
+    ct = demo.client.post('/api/v1/clientes/1/saque-fgts/contratar', json={'id_conta_destino': 1, 'valor_solicitado': '1000.00', 'quantidade_parcelas': 2, 'ciente_condicoes': True}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ct})
+    assert ct.status_code == 201
+    cd = ct.json()['dados']
+    assert cd['emprestimo']['codigo_modalidade'] == 'SAQUE_FGTS' and cd['emprestimo']['status_emprestimo'] == 'APROVADO'
+    assert len(cd['parcelas']) == 2 and cd['saldo_conta_atual'] == '2000.00'
+    assert Decimal(cd['bloqueio_caixa']['saldo_disponivel_restante']) == Decimal('4500.00') - Decimal(cd['bloqueio_caixa']['valor_bloqueado'])
+    ct_calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_ct}/chamadas').json()['dados']['itens']
+    assert '/external/caixa/v1/fgts/1/bloquear' in [c['endpoint'] for c in ct_calls]
+    block_call = next(c for c in ct_calls if c['endpoint'] == '/external/caixa/v1/fgts/1/bloquear')
+    assert block_call['origem_api'] == 'EXTERNA_CAIXA' and block_call['entidade_externa'] == 'Caixa'
+
+    # Confirma saldo da conta, extrato e saldo FGTS reduzido na Caixa
+    assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual'] == '2000.00'
+    ext = demo.client.get('/api/v1/contas/1/extrato').json()['dados']['itens']
+    assert ext[0]['tipo_operacao'] == 'EMPRESTIMO_CREDITO' and ext[0]['valor'] == '1000.00'
+    fgts_after = demo.client.get('/api/v1/clientes/1/fgts').json()['dados']['fgts']
+    assert fgts_after['saldo_disponivel'] == cd['bloqueio_caixa']['saldo_disponivel_restante']
+    loans = demo.client.get('/api/v1/clientes/1/emprestimos').json()['dados']['itens']
+    assert any(l['codigo_modalidade'] == 'SAQUE_FGTS' and l['id_emprestimo'] == cd['emprestimo']['id_emprestimo'] for l in loans)

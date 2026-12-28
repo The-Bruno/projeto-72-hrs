@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado; em implementação local)
+## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
 [Proposta e três critérios de aceite](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md) · RF-135…RF-138 e RNF-57.
 
 - [x] T-363 · Especificar simulação, bloqueio externo na Caixa, contratação atômica e jornada UI do **Saque FGTS** em `CHG-49`, sincronizando documentos-base SDD.
 - [x] T-364 · Obter aprovação explícita do usuário para `CHG-49`.
-- [ ] T-365 · Adicionar coluna aditiva `codigo_modalidade` em `emprestimos` e implementar rotas `saque-fgts/simular`, `saque-fgts/contratar` e `/external/caixa/v1/fgts/{id}/bloquear`.
-- [ ] T-366 · Implementar fluxo completo de simulação, ciência formal, contratação, confirmação e rótulo de modalidade em **Meus contratos** em `app/static/js/app.js` + READMEs.
-- [ ] T-367 · Adicionar testes BDD e Playwright, rodar `pytest` completo, registrar `validation/chg49.md`, commitar localmente e reiniciar servidor.
+- [x] T-365 · Adicionar coluna aditiva `codigo_modalidade` em `emprestimos` e implementar rotas `saque-fgts/simular`, `saque-fgts/contratar` e `/external/caixa/v1/fgts/{id}/bloquear`.
+- [x] T-366 · Implementar fluxo completo de simulação, ciência formal, contratação, confirmação e rótulo de modalidade em **Meus contratos** em `app/static/js/app.js` + READMEs.
+- [x] T-367 · Adicionar testes BDD e Playwright, rodar `pytest` completo (44 aprovados), registrar `validation/chg49.md`, commitar localmente e reiniciar servidor.
+
+[Resultados dos 44 testes locais](../validation/chg49.md).
 
 ## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 

@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado; em implementação local)
+## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
-[RF-135…RF-138, RNF-57 e três cenários BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha a modalidade **Saque FGTS** de ponta a ponta: simulação (1 a 3 parcelas anuais, 1,79% a.m.) integrada à Caixa e ao Painel de Dívidas, ciência formal, bloqueio do saldo FGTS na Caixa, geração de contrato/parcelas, crédito na conta corrente e exibição em **Meus contratos**.
+[RF-135…RF-138, RNF-57 e três cenários BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md) · [Validação](../validation/chg49.md). Aprovado explicitamente antes do código. Modalidade **Saque FGTS** concluída de ponta a ponta: simulação (1 a 3 parcelas anuais, 1,79% a.m.) integrada à Caixa e ao Painel de Dívidas, ciência formal, bloqueio do saldo FGTS na Caixa, geração de contrato/parcelas, crédito na conta corrente e exibição em **Meus contratos**. 44 testes aprovados localmente.
 
 ## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 

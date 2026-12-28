@@ -1,6 +1,6 @@
 # CHG-49 — Modalidade #1: Saque FGTS (Simular com Painel de Dívidas, Bloqueio na Caixa e Contratação)
 
-**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementação local em andamento na branch `main`, sem publicação remota.**
+**Aprovado explicitamente pelo usuário antes da codificação (`AGENTS.md` §1.4). Implementado e validado localmente na branch `main` (44 testes aprovados), sem publicação remota.**
 
 ## 1. Objetivo e escopo
 
@@ -50,6 +50,8 @@ Implementar a primeira modalidade de crédito completa de ponta a ponta (**#1 ma
 
 - [x] **T-363** — Especificar simulação, bloqueio externo na Caixa, contratação atômica e jornada UI do **Saque FGTS** em `CHG-49`, sincronizando documentos-base SDD.
 - [x] **T-364** — Obter aprovação explícita do usuário para `CHG-49`.
-- [ ] **T-365** — Adicionar coluna aditiva `codigo_modalidade` em `emprestimos` (`app/schema.sql`, `app/database.py`), DTOs (`app/models.py`), sanitização (`app/http.py`) e regras/rotas (`app/operations.py`, `app/main.py`).
-- [ ] **T-366** — Implementar simulação, ciência formal, contratação, confirmação e rótulo de modalidade em **Meus contratos** em `app/static/js/app.js`, mais `README.md`/`app/README.md`.
-- [ ] **T-367** — Adicionar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo, registrar `validation/chg49.md`, commitar localmente e reiniciar servidor.
+- [x] **T-365** — Adicionar coluna aditiva `codigo_modalidade` em `emprestimos` (`app/schema.sql`, `app/database.py`), DTOs (`app/models.py`), sanitização (`app/http.py`) e regras/rotas (`app/operations.py`, `app/main.py`).
+- [x] **T-366** — Implementar simulação, ciência formal, contratação, confirmação e rótulo de modalidade em **Meus contratos** em `app/static/js/app.js`, mais `README.md`/`app/README.md`.
+- [x] **T-367** — Adicionar testes BDD e Playwright (`tests/test_acceptance_sdd.py`, `tests/test_browser.py`), rodar `pytest` completo (44 aprovados), registrar `validation/chg49.md`, commitar localmente e reiniciar servidor.
+
+[Relatório de validação do CHG-49](../../validation/chg49.md).

@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado; em implementação local)
+## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
-[Requisitos e três BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md). Proposta Spec-First aguardando aprovação explícita antes do código. Entrega a primeira modalidade de crédito completa (**Saque FGTS**): coluna aditiva `emprestimos.codigo_modalidade`, bloqueio externo na Caixa (`POST /external/caixa/v1/fgts/{id}/bloquear`), simulação encadeada com o Painel de Dívidas (`Art. 5º`) e contratação atômica creditando a conta e gravando parcelas anuais (**33 caminhos / 35 operações**).
+[Requisitos e três BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md) · [Validação](../validation/chg49.md). Aprovado explicitamente antes do código. Entregue a primeira modalidade de crédito completa (**Saque FGTS**): coluna aditiva `emprestimos.codigo_modalidade`, bloqueio externo na Caixa (`POST /external/caixa/v1/fgts/{id}/bloquear`), simulação encadeada com o Painel de Dívidas (`Art. 5º`) e contratação atômica creditando a conta e gravando parcelas anuais (**33 caminhos / 35 operações**). 44 testes aprovados localmente.
 
 ## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 

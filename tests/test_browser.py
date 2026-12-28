@@ -416,3 +416,44 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
         assert jargon not in sim_text
     phone.locator('input[name="debt_sim_ack"]').check()
     expect(phone.locator('.phone-body')).to_contain_text('Ciência formal confirmada')
+
+
+def test_ca138_saque_fgts_end_to_end_browser(page):
+    phone = page.locator('#screen')
+    enter(page)
+
+    # 1. Empréstimos -> Saque FGTS -> autorizar Caixa -> simular 1.000 em 2 anos
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
+    expect(phone.locator('#consent-modal')).to_be_visible()
+    phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('4.500,00')
+
+    phone.locator('form[data-form="fgts-sim"] input[name="amount"]').fill('1000.00')
+    phone.locator('form[data-form="fgts-sim"] select[name="years"]').select_option('2')
+    phone.get_by_role('button', name='Simular Saque FGTS', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('Simulação Saque FGTS')
+    expect(phone.locator('[data-action="contract-fgts"]')).to_be_disabled()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(page.locator('#flow-blocks')).to_contain_text('/capacidades/painel-dividas/1/simular')
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+
+    # 2. Marcar ciência formal e contratar -> exibe bloqueio Caixa, novo saldo 2.000,00 e card externo /bloquear
+    phone.locator('input[name="fgts_ack"]').check()
+    expect(phone.locator('[data-action="contract-fgts"]')).to_be_enabled()
+    phone.locator('[data-action="contract-fgts"]').click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Saque FGTS contratado')
+    expect(phone.locator('.phone-body')).to_contain_text('2.000,00')
+    expect(phone.locator('.phone-body')).to_contain_text('Bloqueio confirmado na Caixa')
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(5)
+    expect(page.locator('#flow-blocks')).to_contain_text('/external/caixa/v1/fgts/1/bloquear')
+
+    # 3. Visualizar parcelas (2 parcelas anuais) -> voltar ao início -> Meus contratos exibe "Saque FGTS"
+    phone.get_by_role('button', name='Visualizar parcelas', exact=True).click()
+    expect(phone.locator('.phone-body .contract-item')).to_have_count(2)
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar ao início', exact=True).click()
+    expect(phone.locator('.balance strong')).to_contain_text('2.000,00')
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-action="contracts"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Saque FGTS #')

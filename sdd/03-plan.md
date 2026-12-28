@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado; em implementação local)
+## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
-[Plano e três BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md). Proposta Spec-First aguardando aprovação explícita antes do código: coluna aditiva `codigo_modalidade` em `emprestimos` (migração segura, 22 tabelas), bloqueio externo na Caixa (`POST /external/caixa/v1/fgts/{id}/bloquear`), rotas `saque-fgts/simular` e `saque-fgts/contratar` encadeadas com Caixa + Painel de Dívidas e fluxo completo no smartphone.
+[Plano e três BDD](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md) · [Validação](../validation/chg49.md). Implementado na branch `main`: coluna aditiva `codigo_modalidade` em `emprestimos` (migração segura, 22 tabelas), bloqueio externo na Caixa (`POST /external/caixa/v1/fgts/{id}/bloquear`), rotas `saque-fgts/simular` e `saque-fgts/contratar` encadeadas com Caixa + Painel de Dívidas e fluxo completo no smartphone. 44 testes aprovados localmente.
 
 ## CHG-48 — Simulador de custos, comprometimento futuro e alertas no Painel de Dívidas (aprovado e implementado localmente)
 
