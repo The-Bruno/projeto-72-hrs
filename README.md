@@ -1,6 +1,6 @@
 # Banestes • Núcleo bancário simples
 
-Base do **Simulador Banestes**, conforme os CHG-30 a CHG-45 aprovados: schema SQLite extensível (22 tabelas, incluindo fontes Open Finance/SCR, pipeline Medallion Bronze/Silver/Gold e trilhas *append-only* de 5 anos), dados fictícios e 31 operações REST (incluindo capacidade reutilizável do Painel de Dívidas Res. 601, preferências de ofertas Res. 602/603, Pix com cartão condicional, Caixa FGTS e Receita Federal IRPF). O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
+Base do **Simulador Banestes**, conforme os CHG-30 a CHG-48 aprovados: schema SQLite extensível (22 tabelas, incluindo fontes Open Finance/SCR, pipeline Medallion Bronze/Silver/Gold e trilhas *append-only* de 5 anos), dados fictícios e 32 operações REST (incluindo Painel de Dívidas completo Res. 601 com simulador de custos/projeção futura/alertas 40%, preferências de ofertas Res. 602/603, Pix com cartão condicional, Caixa FGTS e Receita Federal IRPF). O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
 
 ## Executar localmente
 

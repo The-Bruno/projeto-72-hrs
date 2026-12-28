@@ -40,6 +40,7 @@ function selectClient(person){
    loans:[],modalities:[],modalityDetail:null,authorizations:null,pendingConsent:null,
    offerConsentModal:false,offerSavedNotice:false,accountsModal:false,offerPrefs:null,pixPaymentMethod:'SALDO_CONTA',
    debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
+   debtSimResult:null,debtSimForm:{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12},debtSimAck:false,
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
@@ -514,7 +515,25 @@ function accountsModalHTML(){
  return `<div id="accounts-modal" class="offer-notice" role="dialog" aria-modal="true" aria-labelledby="accounts-modal-title"><section><header><h2 id="accounts-modal-title">Minhas contas</h2><button type="button" data-action="close-accounts-modal" aria-label="Fechar">×</button></header><p>Selecione a conta que deseja visualizar na tela inicial.</p>${body}<button type="button" class="secondary" data-action="close-accounts-modal">Fechar</button></section></div>`;
 }
 function mountDebtCharts(){
- if(state.screen!=='debtCharts'||!state.debtEvolution||typeof Chart==='undefined')return;
+ if(typeof Chart==='undefined')return;
+ if(state.screen==='debtSimulator'&&state.debtSimResult){
+  const fut=state.debtSimResult.evolucao_futura||[];
+  const simCanvas=$('#sim-future-chart');
+  if(simCanvas){
+   const labels=fut.map(m=>m.competencia.split('-').reverse().join('/'));
+   debtChartsInstances.push(new Chart(simCanvas.getContext('2d'),{
+    type:'line',
+    data:{labels,datasets:[
+     {label:'Atual (%)',data:fut.map(m=>Number(m.comprometimento_sem_operacao_pct)),borderColor:'#64748b',borderDash:[3,3],tension:.2,pointRadius:2},
+     {label:'Com este crédito (%)',data:fut.map(m=>Number(m.comprometimento_com_operacao_pct)),borderColor:'#0052e0',backgroundColor:'#0052e022',fill:true,tension:.2,pointRadius:3},
+     {label:'Alerta 40%',data:fut.map(()=>40),borderColor:'#c7382b',borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:9}}}},scales:{x:{ticks:{font:{size:9}}},y:{beginAtZero:true,suggestedMax:55,ticks:{font:{size:9}}}}}
+   }));
+  }
+  return;
+ }
+ if(state.screen!=='debtCharts'||!state.debtEvolution)return;
  const meses=state.debtEvolution.meses||[];
  const labels=meses.map(m=>m.competencia.split('-').reverse().join('/'));
  const totalCanvas=$('#debt-total-chart'),pctCanvas=$('#debt-pct-chart');
@@ -574,6 +593,7 @@ const screens={
      <div class="modality-list">
        <button type="button" class="menu-row" data-action="debt-details"><span>Detalhamento e filtros (${d.obrigacoes.length})</span><b>›</b></button>
        <button type="button" class="menu-row" data-action="debt-charts"><span>Gráficos de evolução</span><b>›</b></button>
+       <button type="button" class="menu-row" data-action="debt-simulator"><span>Simular novo crédito</span><b>›</b></button>
      </div>
      ${hint('Gerencie ou cancele suas autorizações em Menu → Autorizações externas.')}`);
  },
@@ -602,6 +622,46 @@ const screens={
      <div class="chart-card"><h3>Evolução da dívida consolidada (R$)</h3><div class="chart-box"><canvas id="debt-total-chart"></canvas></div></div>
      <div class="chart-card"><h3>Comprometimento mensal (%) · Alerta 40%</h3><div class="chart-box"><canvas id="debt-pct-chart"></canvas></div></div>
      ${hint('Evolução dos últimos 6 meses com marcação de alerta em 40% da renda.')}`);
+ },
+ debtSimulator(){
+   const f=state.debtSimForm||{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12};
+   const mods=offerCatalog.filter(o=>o.norma_referencia==='BCB_602');
+   const res=state.debtSimResult;
+   let resultHTML='';
+   if(res){
+     const s=res.simulacao,ratePct=(Number(s.taxa_juros_mensal)*100).toFixed(2).replace('.',',');
+     const alertsHTML=(res.alertas_risco||[]).map(a=>callout(a.mensagem,a.severidade==='ALTA'?'error':'')).join('');
+     const statusNote=s.recomendacao==='BLOQUEADO_RISCO'
+       ? callout('Atenção: esta simulação ultrapassa o limite seguro para sua renda atual. Parcela máxima sugerida: '+money(s.parcela_maxima_segura)+'.','error')
+       : (s.recomendacao==='ALERTA_SUITABILITY'
+         ? callout('Confira os alertas acima antes de decidir se esta modalidade é a melhor para você.')
+         : callout('Simulação dentro da sua capacidade mensal de pagamento.','success'));
+     resultHTML=`
+       <hr class="divider">
+       <h3>Resultado da simulação</h3>
+       <div class="debt-kpi-grid">
+         <div class="debt-kpi"><small>Parcela estimada</small><strong>${money(s.valor_parcela)}</strong><small>Taxa ${ratePct}% a.m. · ${s.quantidade_parcelas}x</small></div>
+         <div class="debt-kpi"><small>Peso da nova parcela</small><strong>${esc(s.percentual_nova_parcela_pct.replace('.',','))}%</strong><small>${s.desconto_direto_fgts?'Desconto no saldo FGTS':'da sua renda mensal'}</small></div>
+         <div class="debt-kpi ${s.alerta_40_pct_projetado?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(s.comprometimento_atual_pct.replace('.',','))}% → ${esc(s.comprometimento_projetado_pct.replace('.',','))}%</strong><small>Alerta a partir de 40%</small></div>
+         <div class="debt-kpi ${Number(s.capacidade_mensal_residual)<600?'is-danger':''}"><small>Renda mensal livre</small><strong>${money(s.capacidade_mensal_residual)}</strong><small>Total a pagar: ${money(s.valor_total_pagar)}</small></div>
+       </div>
+       ${alertsHTML}
+       ${statusNote}
+       <div class="chart-card"><h3>Projeção dos próximos 6 meses (%)</h3><div class="chart-box"><canvas id="sim-future-chart"></canvas></div></div>
+       <div class="offer-group">
+         <label class="offer-check"><input type="checkbox" name="debt_sim_ack" ${state.debtSimAck?'checked':''}><span>Li e estou ciente dos custos, do comprometimento da minha renda e dos alertas desta simulação.</span></label>
+         ${state.debtSimAck?callout('Ciência formal confirmada para esta simulação.','success'):''}
+       </div>`;
+   }
+   return page('Simular crédito',`
+     <p class="hint">Simule o valor das parcelas e veja como um novo crédito impacta seu orçamento antes de contratar.</p>
+     <form data-form="debt-sim">
+       <label>Modalidade<select name="modality">${mods.map(m=>`<option value="${esc(m.tipo_oferta)}" ${f.codigo_modalidade===m.tipo_oferta?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>
+       <label>Valor desejado (R$)<input name="amount" type="number" min="100" max="9999999" step="0.01" value="${esc(f.valor_solicitado)}" required></label>
+       <label>Quantidade de parcelas<input name="installments" type="number" min="1" max="360" step="1" value="${esc(f.quantidade_parcelas)}" required></label>
+       ${button('','Simular custos e impacto','primary','type="submit"')}
+     </form>
+     ${resultHTML}`);
  },
  preferences(){
    const data=state.offerPrefs||{itens:[],historico:[]};
@@ -713,6 +773,7 @@ const actions={
  'debt-panel':async()=>{const r=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(r.ok){state.debtPanel=r.data;state.debtFilterInst='';state.debtFilterMod='';go('debtPanel');}},
  'debt-details':()=>go('debtDetails'),
  'debt-charts':async()=>{const r=await api(`api/v1/capacidades/painel-dividas/${state.client}/evolucao?consumidor=APP_PF_BANESTES`);if(r.ok){state.debtEvolution=r.data;go('debtCharts');}},
+ 'debt-simulator':()=>{state.debtSimResult=null;state.debtSimAck=false;go('debtSimulator');},
  home:()=>{state.stack=[];state.accountsModal=false;go('home',false);},eye:()=>{state.hiddenBalance=!state.hiddenBalance;render();},
  banestes:()=>go(state.lastBanestes||'login',false),logout:()=>{state.stack=[];state.accountsModal=false;go('login',false);},
  enter:async()=>{const r=await api('api/v1/sessao/entrar','POST',{id_cliente:state.client});if(r.ok){state.person=r.data.cliente;state.selectedAccount=r.data.conta_selecionada||null;state.accounts=r.data.contas||[];state.account=r.data.id_conta_selecionada;state.offerConsentModal=Boolean(r.data.preferencias_ofertas_pendentes);state.offerSavedNotice=false;state.accountsModal=false;state.stack=[];go('home',false);}},
@@ -767,9 +828,18 @@ document.addEventListener('change',event=>{
  if(event.target.name==='pix_pay'){state.pixPaymentMethod=event.target.value;}
  else if(event.target.name==='debt_filter_inst'){state.debtFilterInst=event.target.value;render();}
  else if(event.target.name==='debt_filter_mod'){state.debtFilterMod=event.target.value;render();}
+ else if(event.target.name==='debt_sim_ack'){state.debtSimAck=event.target.checked;render();}
 });
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
  if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;state.pixPaymentMethod='SALDO_CONTA';const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}
+ else if(form.dataset.form==='debt-sim'){
+   const valor_solicitado=amount(form.elements.amount);
+   const quantidade_parcelas=parseInt(form.elements.installments.value,10);
+   const codigo_modalidade=form.elements.modality.value;
+   state.debtSimForm={codigo_modalidade,valor_solicitado,quantidade_parcelas};
+   const r=await api(`api/v1/capacidades/painel-dividas/${state.client}/simular`,'POST',{codigo_modalidade,valor_solicitado,quantidade_parcelas,consumidor:'APP_PF_BANESTES'});
+   if(r.ok){state.debtSimResult=r.data;state.debtSimAck=false;render();}
+ }
  else if(form.dataset.form==='offer-consent-popup'||form.dataset.form==='save-preferences'){
    const selected=new Set([...form.querySelectorAll('input[name="offer"]:checked')].map(el=>el.value));
    const escolhas=offerCatalog.map(o=>({tipo_oferta:o.tipo_oferta,autorizada:selected.has(o.tipo_oferta)}));

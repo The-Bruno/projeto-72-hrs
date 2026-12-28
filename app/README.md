@@ -4,7 +4,7 @@ A versão anterior foi substituída pelo CHG-30 aprovado, recuperável na refer�
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| main.py | Fábrica FastAPI e 31 operações aprovadas (incluindo capacidade reutilizável Painel de Dívidas Res. 601 com Open Finance/SCR e Medallion, preferências Res. 602/603, Pix com cartão condicional, autorizações externas *append-only*, Caixa FGTS e Receita Federal IRPF). |
+| main.py | Fábrica FastAPI e 32 operações aprovadas (incluindo Painel de Dívidas completo Res. 601 com Open Finance/SCR, Medallion e simulador de custos/alertas 40%, preferências Res. 602/603, Pix com cartão condicional, autorizações externas *append-only*, Caixa FGTS e Receita Federal IRPF). |
 | models.py | DTOs pequenos, dinheiro como string decimal em reais. |
 | operations.py | Leituras e operações bancárias diretas. |
 | database.py / schema.sql | Dez tabelas, seed, conexões e transações financeiras. |
