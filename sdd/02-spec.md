@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-47 — Linguagem amigável ao cliente no Painel de Dívidas e modais (aprovado; em implementação local)
+
+[RF-130, RF-131, RNF-55 e dois cenários BDD](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md). Proposta Spec-First aguardando aprovação explícita antes do código. Separa claramente a experiência do cliente final (linguagem simples no smartphone) da visão técnica (Medallion Bronze/Silver/Gold, termos e guarda de 5 anos mantidos no Raio-X da API).
+
 ## CHG-46 — Tela self-service do Painel de Dívidas e gráficos Chart.js (aprovado e implementado localmente)
 
 [RF-126…RF-129, RNF-54 e três cenários BDD](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · [Validação](../validation/chg46.md). Aprovado explicitamente antes do código. Entregue no smartphone o **Painel de Dívidas** completo em modo *self-service* (resumo Gold, alertas 40%, conexão sob demanda a Open Finance/SCR via modal auditável, detalhamento individual com filtros por instituição/modalidade e 2 gráficos Chart.js sob demanda). 41 testes aprovados localmente.

@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-47 — Preservação dos contratos técnicos no Raio-X com UI limpa ao cliente (aprovado; em implementação local)
+
+[Escopo e critérios de aceite](changes/CHG-47-linguagem-amigavel-cliente-painel-e-modais.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva integralmente os **29 caminhos / 31 operações** OpenAPI 3.0.3, as 22 tabelas e todos os campos técnicos (`arquitetura_dados`, `auditoria`, `versao_termo`, `retencao_ate`, `hash_sha256`) no Raio-X da API.
+
 ## CHG-46 — Consumo self-service da capacidade do Painel de Dívidas pela UI (aprovado e implementado localmente)
 
 [Escopo e critérios de aceite](changes/CHG-46-tela-self-service-painel-dividas-e-graficos.md) · [Validação](../validation/chg46.md). Preservados integralmente os **29 caminhos / 31 operações** OpenAPI 3.0.3 e 22 tabelas; o app consome `GET /api/v1/capacidades/painel-dividas/{id}?consumidor=APP_PF_BANESTES`, `POST /api/v1/clientes/{id}/autorizacoes-externas` e `GET /api/v1/capacidades/painel-dividas/{id}/evolucao` sob demanda.
