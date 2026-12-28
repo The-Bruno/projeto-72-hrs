@@ -109,7 +109,7 @@ class Consentimento:
                 'em_carencia':pix_state['em_carencia'] if code=='CREDITO_NO_PIX' else False,
                 'evidencia_id':row['evidencia_id'] if row else None,
             })
-        historico=[{**row,'nome':OFFER_BY_CODE[row['tipo_oferta']]['nome']} for row in rows]
+        historico=[{**row,'nome':OFFER_BY_CODE.get(row['tipo_oferta'],{'nome':row['tipo_oferta'].replace('_',' ').title()})['nome']} for row in rows]
         return {
             'data_referencia':pix_state['data_referencia'],
             'vigencia_resolucoes':{'bcb_602':'2027-03-31','bcb_603':'2027-07-01','em_vigor':True},

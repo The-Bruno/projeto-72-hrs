@@ -39,4 +39,12 @@ def build_router(operations, transport, client, changed, client_ip):
     @router.get('/api/v1/emprestimos/{id_emprestimo}/parcelas',response_model=m.Envelope,tags=['Empréstimos'])
     async def installments(request:Request,id_emprestimo:m.Id):return response(request,operations.installments(id_emprestimo,client(request)))
 
+    @router.get('/api/v1/clientes/{id_cliente}/pix-credito',response_model=m.Envelope,tags=['Pix'])
+    async def pix_credit_contracts(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.pix_credit_contracts(id_cliente))
+    @router.post('/api/v1/pix/devolucoes',response_model=m.Envelope,status_code=201,tags=['Pix'])
+    async def pix_refund(request:Request,body:m.PixRefundInput):
+        return changed(request,operations.devolver_pix(client(request),body))
+
     return router

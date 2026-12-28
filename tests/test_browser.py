@@ -457,7 +457,7 @@ def test_ca138_saque_fgts_end_to_end_browser(page):
     expect(phone.locator('.phone-heading h2')).to_have_text('Saque FGTS contratado')
     expect(phone.locator('.phone-body')).to_contain_text('2.000,00')
     expect(phone.locator('.phone-body')).to_contain_text('Bloqueio confirmado na Caixa')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(5)
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)  # usa a simulação já aceita, sem simular de novo
     expect(page.locator('#flow-blocks')).to_contain_text('/external/caixa/v1/fgts/1/bloquear')
 
     # 3. Visualizar parcelas (2 parcelas anuais) -> voltar ao início -> Meus contratos exibe "Saque FGTS"

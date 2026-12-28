@@ -14,6 +14,7 @@ from app.database import Database
 from app.operations import Operations, BusinessError, require
 from app.http import LocalHTTP, Trace, install_capture, response
 from app.modalidades import register_modalidades
+from app.nucleo.cenarios import CENARIOS
 from app.squads import register_squads
 from app.web.rendering import render_page
 
@@ -116,6 +117,10 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None,cenarios=Non
     async def demo_clock(request:Request):return response(request,operations.demo_clock())
     @app.post('/api/v1/demo/relogio/avancar',response_model=m.Envelope,tags=['Demo'])
     async def advance_demo_clock(request:Request,body:m.AdvanceClockInput):return response(request,operations.advance_demo_clock(body.horas))
+    @app.get('/api/v1/demo/regras',response_model=m.Envelope,tags=['Demo'])
+    async def rules(request:Request):return response(request,operations.rules())
+    @app.get('/api/v1/demo/cenarios',response_model=m.Envelope,tags=['Demo'])
+    async def scenarios(request:Request):return response(request,{'ativos':database.cenarios,'itens':CENARIOS})
     @app.post('/api/v1/demo/reset',response_model=m.Envelope,tags=['Demo'])
     async def reset(request:Request,body:m.Reset):
         require(body.confirmar,422,'CONFIRMACAO_NECESSARIA','Confirme o reinício da demonstração.')

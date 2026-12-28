@@ -34,4 +34,9 @@ def build_router(operations, transport, client, changed, client_ip):
             else:raise
         return response(request,operations.loan_modality_eligibility(codigo,prof=prof))
 
+    @router.get('/api/v1/capacidades/avaliacao/{id_cliente}',response_model=m.Envelope,tags=['Perfil do cliente'])
+    async def avaliacao(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return changed(request,operations.avaliar_cliente(id_cliente),200)
+
     return router

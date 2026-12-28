@@ -37,7 +37,7 @@ def service(path):
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
     if path.startswith('/api/v1/clientes/') and path.endswith(('/simular','/contratar')):return 'emprestimos'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/capacidades/avaliacao','perfil'),('/capacidades/ofertas','ofertas'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/pix-credito','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/capacidades/avaliacao','perfil'),('/capacidades/ofertas','ofertas'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 
@@ -61,7 +61,7 @@ def safe_body(body):
             if isinstance(value,list):
                 result[key]=[{'tipo_oferta':i.get('tipo_oferta') if isinstance(i,dict) and i.get('tipo_oferta') in offer_codes else '[OFERTA_INVALIDA]','autorizada':i.get('autorizada') if isinstance(i,dict) and type(i.get('autorizada')) is bool else '[VALOR_INVALIDO]'} for i in value[:8]]
             else:result[key]='[ESCOLHAS_INVALIDAS]'
-        elif key.startswith('chave_pix'):result[key]=value if value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
+        elif key.startswith('chave_pix'):result[key]=value if isinstance(value,str) and re.fullmatch(r'teste1[0-9]{2}@example\.invalid',value) or value in ('carlos.demo@example.invalid','mariana.demo@example.invalid','pedro.demo@example.invalid') else '[CHAVE_NAO_CADASTRADA]'
         elif key in ('valor','valor_solicitado','valor_bloqueio','valor_dinheiro_novo'):result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,12})\.[0-9]{2}',value) else '[VALOR_INVALIDO]'
         elif key.startswith('id_'):result[key]=value if type(value) is int and 0<value<=2147483647 else '[ID_INVALIDO]'
         else:result[key]=value if type(value) is bool else '[CONFIRMACAO_INVALIDA]'
@@ -119,7 +119,7 @@ def install_capture(app):
         request.state.interaction=identifier(request.headers.get('X-Interacao-ID'))
         parent=request.headers.get('X-Parent-Call-ID');request.state.parent=identifier(parent) if parent else None
         path=request.url.path.removeprefix(request.scope.get('root_path',''))
-        technical=path in ('/api/v1/saude','/api/v1/demo/reset','/api/v1/demo/relogio','/api/v1/demo/relogio/avancar') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
+        technical=path=='/api/v1/saude' or path.startswith('/api/v1/demo/') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
         if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
             known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',route_path),path) for route_path in _iter_route_paths(app.routes))

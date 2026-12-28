@@ -117,6 +117,34 @@ class ContractInput(Input):
         return self
 
 
+class OfferDecisionInput(Input):
+    """Pergunta do canal ao Squad 4: esta oferta pode ser apresentada a este cliente?"""
+    tipo_oferta: Literal[
+        'CONSIGNADO', 'EMPRESTIMO_CLT', 'CREDITO_PESSOAL', 'ANTECIPACAO_CREDITO', 'CREDITO_IMOBILIARIO',
+        'FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS', 'CREDITO_NO_PIX', 'CARTAO_CREDITO', 'CHEQUE_ESPECIAL',
+        'RENEGOCIACAO', 'PORTABILIDADE',
+    ]
+    iniciativa: Literal['BANCO', 'CLIENTE'] = 'BANCO'
+    canal: Literal['APP', 'EMAIL', 'SMS', 'TELEFONE', 'GERENTE', 'PIX'] = 'APP'
+    valor: Money
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=360)]
+    taxa_juros_mensal: Annotated[str, Field(pattern=r'^0\.[0-9]{4}$')]
+    id_contrato_origem: StrictId | None = None
+    valor_dinheiro_novo: Money = '0.00'
+
+
+class PixRefundInput(Input):
+    codigo_e2e_pix: SimulationId
+    valor: Money
+    motivo: Literal['PEDIDO_RECEBEDOR', 'MED'] = 'PEDIDO_RECEBEDOR'
+
+    @model_validator(mode='after')
+    def positive(self):
+        if Decimal(self.valor) <= 0:
+            raise ValueError('Informe um valor positivo.')
+        return self
+
+
 class SaqueFgtsSimulateInput(Input):
     valor_solicitado: Money
     quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=3)]
