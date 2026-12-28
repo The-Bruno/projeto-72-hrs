@@ -634,7 +634,8 @@ const screens={
  },
  debtSimulator(){
    const f=state.debtSimForm||{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12};
-   const mods=offerCatalog.filter(o=>o.norma_referencia==='BCB_602');
+   // Cartão, renegociação e afins entram nas preferências, mas têm simulação própria.
+   const mods=offerCatalog.filter(o=>o.norma_referencia==='BCB_602'&&!['CARTAO_CREDITO','CHEQUE_ESPECIAL','RENEGOCIACAO','PORTABILIDADE'].includes(o.tipo_oferta));
    const res=state.debtSimResult;
    let resultHTML='';
    if(res){

@@ -10,8 +10,12 @@ def refund(api, value, reason='PEDIDO_RECEBEDOR'):
     return data
 
 
+def contracts(api):
+    return api(112, 'GET', 'clientes/112/pix-credito', status=200)['itens']
+
+
 def contract(api):
-    return api(112, 'GET', 'clientes/112/pix-credito', status=200)['itens'][0]
+    return contracts(api)[-1]
 
 
 @pytest.mark.parametrize('reason', ['PEDIDO_RECEBEDOR', 'MED'])
@@ -29,9 +33,17 @@ def test_full_refund_settles_the_contract(api):
 
 
 def test_pix_on_card_becomes_a_contract(api):
-    before = len(api(112, 'GET', 'clientes/112/pix-credito')['itens'])
+    before = len(contracts(api))
+    ask = {'codigo_modalidade': 'CREDITO_NO_PIX', 'valor_solicitado': '50.00', 'quantidade_parcelas': 1}
+    used = api(112, 'POST', 'capacidades/painel-dividas/112/simular', ask, 200)['id_simulacao']
     body = {'id_conta_origem': 112, 'chave_pix_destino': 'teste101@example.invalid', 'id_conta_destino_confirmada': 101, 'valor': '50.00',
-            'confirmo_destinatario': True, 'forma_pagamento': 'CARTAO_CREDITO'}
-    api(112, 'POST', 'pix/transferencias', body)
-    if len(api(112, 'GET', 'clientes/112/pix-credito')['itens']) == before:
+            'confirmo_destinatario': True, 'forma_pagamento': 'CARTAO_CREDITO', 'id_simulacao': used, 'quantidade_parcelas': 1, 'ciente_condicoes': True}
+    done = api(112, 'POST', 'pix/transferencias', body, 201)
+    if len(contracts(api)) == before:
         pytest.skip('Squad 5: Pix no cartão ainda não cria contrato')
+    new = contracts(api)[0]
+    assert new['id_simulacao'] == used and new['ciencia_em'] and new['codigo_e2e_pix'] == done['codigo_e2e_pix']
+    # Sem ciência ou com a simulação já usada, nada é enviado.
+    assert 'codigo' in api(112, 'POST', 'pix/transferencias', {**body, 'ciente_condicoes': False})
+    assert 'codigo' in api(112, 'POST', 'pix/transferencias', body)
+    assert len(contracts(api)) == before + 1

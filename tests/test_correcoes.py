@@ -224,6 +224,9 @@ def test_renegotiation_swaps_the_contract_without_new_money(tmp_path):
     from app.nucleo.contratos import registrar_contrato
     from app.operations import Operations
     ops = Operations(Database(tmp_path / 'troca.db', cenarios=True))
+    with ops.db.transaction() as db:
+        # Só o contrato importa aqui; as faturas do cliente 107 entram no Painel pelo Squad 3.
+        db.execute('DELETE FROM faturas_cartao WHERE id_cartao=107')
 
     def swap(value):
         body = SimpleNamespace(codigo_modalidade='RENEGOCIACAO', valor_solicitado=value, quantidade_parcelas=12, consumidor='TESTE', id_contrato_origem=1107)
@@ -242,3 +245,29 @@ def test_renegotiation_swaps_the_contract_without_new_money(tmp_path):
     with ops.db.connect() as db:
         assert db.execute('SELECT status_emprestimo FROM emprestimos WHERE id_emprestimo=1107').fetchone()[0] == 'QUITADO'
     assert ops.build_painel_dividas(107, 'x')['resumo_gold']['parcela_mensal_consolidada'] == '104.02'
+
+
+def test_contract_joins_an_open_transaction(tmp_path):
+    """Pix no crédito: se a transferência falhar depois, o contrato também não fica gravado."""
+    from types import SimpleNamespace
+    from app.nucleo.calculos import cronograma, taxa_mensal
+    from app.nucleo.contratos import registrar_contrato
+    from app.operations import Operations
+    ops = Operations(Database(tmp_path / 'junto.db', cenarios=True))
+    body = SimpleNamespace(codigo_modalidade='CREDITO_NO_PIX', valor_solicitado='50.00', quantidade_parcelas=1, consumidor='TESTE', id_contrato_origem=None)
+    sim = ops.simulate_painel_dividas(112, body, 'x')
+    rate = taxa_mensal('CREDITO_NO_PIX')
+
+    def record(fail):
+        with ops.db.transaction() as db:
+            registrar_contrato(ops, 112, codigo='CREDITO_NO_PIX', id_simulacao=sim['id_simulacao'], id_conta_destino=112, valor_cents=5_000, prazo=1, taxa=rate,
+                               parcelas=cronograma('CREDITO_NO_PIX', 5_000, rate, 1), creditar_em_conta=False, codigo_e2e_pix=str(uuid4()), db=db)
+            if fail:
+                raise RuntimeError('falha depois do contrato')
+
+    with pytest.raises(RuntimeError):
+        record(True)
+    assert len(ops.pix_credit_contracts(112)['itens']) == 1
+    record(False)
+    assert len(ops.pix_credit_contracts(112)['itens']) == 2
+    assert ops.account_details(112, 112)['saldo_atual'] == '500.00'

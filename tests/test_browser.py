@@ -283,7 +283,7 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     expect(page.locator('#response-json')).to_contain_text('2027-07-01')
     expect(page.locator('#response-json')).to_contain_text('"pendente_configuracao_inicial": true')
     boxes = modal.locator('input[name="offer"]')
-    expect(boxes).to_have_count(8)
+    expect(boxes).to_have_count(page.evaluate('offerCatalog.length'))
     for i in range(8):
         expect(boxes.nth(i)).not_to_be_checked()
     assert 'marcar todas' not in modal.inner_text().lower()

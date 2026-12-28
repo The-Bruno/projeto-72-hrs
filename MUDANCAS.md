@@ -36,6 +36,7 @@ Cada linha tem teste em `tests/test_correcoes.py`.
 - **Respostas de exemplo** para avaliação do cliente, decisão de oferta e devolução de Pix, com `"exemplo": true`.
 - **Testes de aceite por squad** em `tests/aceite/`. Ficam pulados enquanto a resposta for de exemplo.
 - **Molde pronto** para as modalidades: copiar, trocar quatro itens e testar.
+- **Contratação junto com outra operação**: `registrar_contrato` aceita uma transação já aberta, para o Pix no crédito entrar inteiro ou não entrar.
 - **Renegociação**: simulação que troca a parcela antiga pela nova e quitação do contrato antigo.
 - **Cheque especial usado** em `contas` (antes o banco só guardava o limite) e cartão, cheque especial, renegociação e portabilidade aceitos como tipos de oferta.
 - Menu **Opções → Avançar +30 dias**, para ver atraso e vencimentos.

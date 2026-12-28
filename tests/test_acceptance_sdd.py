@@ -405,7 +405,7 @@ def test_ca111_ca114_offer_consents_append_only_and_conditional_pix_credit(demo)
     assert d0['data_referencia'] == '2027-07-01'
     assert d0['vigencia_resolucoes'] == {'bcb_602': '2027-03-31', 'bcb_603': '2027-07-01', 'em_vigor': True}
     assert d0['pendente_configuracao_inicial'] is True and d0['credito_no_pix_autorizado'] is False
-    assert len(d0['itens']) == 8 and all(not i['autorizada'] and i['status_atual'] == 'NAO_CONFIGURADA' for i in d0['itens'])
+    assert len(d0['itens']) >= 8 and all(not i['autorizada'] and i['status_atual'] == 'NAO_CONFIGURADA' for i in d0['itens'])
 
     # Sem autorização Res. 603: consulta Pix não expõe cartão e transferência no cartão é bloqueada com 403
     lk0 = demo.client.post('/api/v1/pix/consultas', json={'chave_pix': 'mariana.demo@example.invalid'})

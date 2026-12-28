@@ -9,7 +9,8 @@ Numa transação só: parcelas_emprestimo (abatimento), emprestimos (quitação)
 conta de quem recebeu o Pix (sai o valor) e devolucoes_pix (registro que nunca é alterado).
 
 Falta também: em `transfer` (regras.py), o Pix no cartão ainda não cria contrato. Use o caminho de
-app/nucleo/contratos.py com codigo='CREDITO_NO_PIX', creditar_em_conta=False e codigo_e2e_pix.
+app/nucleo/contratos.py com codigo='CREDITO_NO_PIX', creditar_em_conta=False, codigo_e2e_pix e db=db,
+para gravar na mesma transação do Pix. PixTransfer já aceita id_simulacao, quantidade_parcelas e ciente_condicoes.
 """
 from app.database import many, one, stamp
 from app.models import cents, reais

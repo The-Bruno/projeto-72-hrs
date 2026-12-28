@@ -4,6 +4,7 @@
     registrar_contrato  grava contrato, parcelas, crédito em conta e extrato em uma transação (tudo ou nada).
 """
 import json
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from app.database import many, one, stamp
 from app.models import MAX_MONEY, reais
@@ -35,14 +36,15 @@ def conferir_simulacao(operations, id_cliente, id_simulacao, codigo, valor_cents
 
 
 def registrar_contrato(operations, id_cliente, *, codigo, id_simulacao, id_conta_destino, valor_cents, prazo, taxa, parcelas,
-                       creditar_em_conta=True, id_contrato_origem=None, codigo_e2e_pix=None):
+                       creditar_em_conta=True, id_contrato_origem=None, codigo_e2e_pix=None, db=None):
     """Chame só depois de o cliente confirmar a ciência. `parcelas` vem de app.nucleo.calculos.cronograma().
 
     creditar_em_conta=False  o dinheiro não passa pela conta do cliente (vendedor do bem, Pix no crédito).
+    db                       passe a transação já aberta para gravar junto com outra operação (Pix no crédito): ou entra tudo, ou nada.
     id_contrato_origem       renegociação: o valor tem de ser o saldo devedor, sem dinheiro novo, e o contrato antigo é quitado.
     """
     agora = stamp()
-    with operations.db.transaction() as db:
+    with nullcontext(db) if db else operations.db.transaction() as db:
         simulacao = _conferir(operations, db, id_cliente, id_simulacao, codigo, valor_cents, prazo, id_contrato_origem)
         if id_contrato_origem:
             origem = contrato_de_origem(db, id_cliente, id_contrato_origem)

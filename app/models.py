@@ -7,6 +7,7 @@ Id = Annotated[int, Field(gt=0, le=2147483647)]
 StrictId = Annotated[int, Field(strict=True, gt=0, le=2147483647)]
 Money = Annotated[str, Field(pattern=r'^(0|[1-9][0-9]{0,12})\.[0-9]{2}$')]
 MAX_MONEY = 999999999999999
+SimulationId = Annotated[str, Field(pattern=r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')]
 
 
 class Input(BaseModel):
@@ -30,6 +31,10 @@ class PixTransfer(Input):
     confirmo_destinatario: StrictBool
     forma_pagamento: Literal['SALDO_CONTA', 'CARTAO_CREDITO'] = 'SALDO_CONTA'
     id_cartao: StrictId | None = None
+    # Pix no crédito vira contrato: o Squad 5 passa a exigir estes três campos em transfer().
+    id_simulacao: SimulationId | None = None
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=60)] = 1
+    ciente_condicoes: StrictBool = False
 
     @model_validator(mode='after')
     def confirmed(self):
@@ -100,9 +105,6 @@ class PainelSimulationInput(Input):
     consumidor: Annotated[str, Field(min_length=2, max_length=40)] = 'APP_PF_BANESTES'
     # Na renegociação, o contrato que será trocado: a parcela dele sai da conta.
     id_contrato_origem: StrictId | None = None
-
-
-SimulationId = Annotated[str, Field(pattern=r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')]
 
 
 class CaixaFgtsBlockInput(Input):
