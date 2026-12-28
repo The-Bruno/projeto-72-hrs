@@ -1,5 +1,15 @@
 # Backlog executável e rastreabilidade
 
+## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado; em implementação e publicação)
+
+[Proposta e dois critérios de aceite](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · RF-139, RF-140 e RNF-58.
+
+- [x] T-368 · Auditar privacidade do Git e especificar `CHG-50` (Colab + túnel Cloudflare confiável + publicação), sincronizando documentos-base SDD.
+- [x] T-369 · Obter aprovação explícita do usuário para `CHG-50` e para a publicação em `origin/main`.
+- [ ] T-370 · Implementar `iniciar_tunel_cloudflare` em `tools/colab_runtime.py`, atualizar `tools/build_notebook.py` e regenerar `colab/simulador_banestes.ipynb`.
+- [ ] T-371 · Adicionar teste em `tests/test_colab.py`, rodar `pytest` completo, registrar `validation/chg50.md` e commitar localmente.
+- [ ] T-372 · Publicar `git push origin main`, verificar SHA remoto e entregar link direto do Colab.
+
 ## CHG-49 — Modalidade #1: Saque FGTS (Simular, Bloqueio na Caixa e Contratar) (aprovado e implementado localmente)
 
 [Proposta e três critérios de aceite](changes/CHG-49-modalidade-saque-fgts-simular-e-contratar.md) · RF-135…RF-138 e RNF-57.
