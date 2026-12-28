@@ -39,6 +39,7 @@ const offerCatalog=[
 const offerStatusLabels={AUTORIZADA:'Autorizada',RECUSADA:'Recusada',REVOGADA:'Revogada',NAO_CONFIGURADA:'Não configurada'};
 const modalityNameMap=Object.fromEntries(offerCatalog.filter(o=>o.norma_referencia==='BCB_602').map(o=>[o.tipo_oferta,o.nome]));
 const obligationTypeLabels={OPERACAO_CREDITO:'Operação de crédito',CARTAO_POS_PAGO:'Cartão pós-pago',CHEQUE_ESPECIAL:'Cheque especial',OUTROS_CREDITOS:'Outros créditos'};
+const riskLabels={ALTA:'alto',MODERADA:'moderado',BAIXA:'baixo'};
 const criterioLabels={ULTIMO_DIA_MES_ANTERIOR:'Último dia do mês anterior',OPEN_FINANCE_DATA_APRESENTACAO:'Data de hoje (Open Finance)',DATA_DA_CONSULTA:'Posição de hoje'};
 let debtChartsInstances=[];
 function destroyDebtCharts(){for(const c of debtChartsInstances){try{c.destroy();}catch{}}debtChartsInstances=[];}
@@ -588,7 +589,7 @@ const screens={
      <h3>Resumo consolidado</h3>
      <div class="debt-kpi-grid">
        <div class="debt-kpi"><small>Dívida total</small><strong>${money(g.divida_total_consolidada)}</strong><small>Vencido: ${money(g.total_vencido)}</small></div>
-       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Nível de risco: ${{ALTA:'alto',MODERADA:'moderado',BAIXA:'baixo'}[g.flag_vulnerabilidade]||esc(g.flag_vulnerabilidade)}</small></div>
+       <div class="debt-kpi ${g.alerta_40_pct?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc(g.comprometimento_renda_pct.replace('.',','))}%</strong><small>Nível de risco: ${esc(riskLabels[g.flag_vulnerabilidade]||g.flag_vulnerabilidade)}</small></div>
        <div class="debt-kpi"><small>Parcela mensal</small><strong>${money(g.parcela_mensal_consolidada)}</strong><small>Renda: ${money(g.salario_mensal)}</small></div>
        <div class="debt-kpi"><small>Capacidade residual</small><strong>${money(g.capacidade_mensal_residual)}</strong><small>A vencer: ${money(g.total_vincendo)}</small></div>
      </div>
