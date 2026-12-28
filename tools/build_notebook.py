@@ -72,9 +72,25 @@ print('SQLite local:', LOCAL_DB, '· Backup no Drive:', bool(BACKUP_DB))
 ''')
 add('code','''
 # CÉLULA 3 — Subir o backend FastAPI/Uvicorn em segundo plano e validar prontidão
-import threading, uvicorn
+import os, threading, uvicorn
 from app.main import create_app
 from tools.colab_runtime import aguardar_servidor
+
+# Opcional: link privado da documentação no Confluence (aparece em Opções).
+# Recomendado: salve o segredo BANESTES_CONFLUENCE_URL no ícone de chave (Secrets) à esquerda do Colab.
+CONFLUENCE_URL = "" #@param {type:"string"}
+_confluence = CONFLUENCE_URL.strip()
+if not _confluence:
+    try:
+        from google.colab import userdata
+        _confluence = (userdata.get('BANESTES_CONFLUENCE_URL') or '').strip()
+    except Exception:
+        _confluence = ''
+if _confluence:
+    os.environ['BANESTES_CONFLUENCE_URL'] = _confluence
+    print('Documentação (Confluence) habilitada no menu Opções (link protegido fora do GitHub).')
+else:
+    os.environ.pop('BANESTES_CONFLUENCE_URL', None)
 
 if not globals().get('banestes_thread') or not banestes_thread.is_alive():
     banestes_app = create_app(
