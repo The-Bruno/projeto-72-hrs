@@ -28,7 +28,7 @@ PARAMETROS = [
     ('RENOVACAO_AUTORIZACAO', 12, 'MESES', 'Validade da autorização do cliente vulnerável', 'NORMA', 'Res. BCB 602, art. 5º, § 2º'),
     ('AVISO_REVOGACAO', 6, 'MESES', 'Intervalo do aviso sobre o direito de revogar', 'NORMA', 'Res. BCB 602, art. 7º, parágrafo único'),
     ('CARENCIA_PIX', 24, 'HORAS', 'Espera entre autorizar e usar crédito no Pix', 'NORMA', 'Res. BCB 603, art. 15-F'),
-    ('MINIMO_EXISTENCIAL', 60_000, 'CENTAVOS', 'Renda livre mínima depois de despesas e parcelas', 'PROVISORIO', 'Valor do protótipo; validar com Riscos e Compliance'),
+    ('MINIMO_EXISTENCIAL', 60_000, 'CENTAVOS', 'Renda livre mínima depois de despesas e parcelas', 'PROVISORIO', 'Decreto 11.567/2023; validar com Riscos e Compliance'),
     ('IDADE_ATENCAO', 60, 'ANOS', 'Idade a partir da qual se verifica fragilidade', 'PROVISORIO', 'A norma cita idade sem fixar número; validar com Compliance'),
     ('VALIDADE_SIMULACAO', 24, 'HORAS', 'Prazo para contratar a partir de uma simulação', 'PROVISORIO', 'Proposta da equipe; validar com GECRE'),
 ]

@@ -1,4 +1,4 @@
-"""Registro central de modalidades de crédito — evita que os 3 devs precisem editar app/main.py.
+"""Registro central de modalidades de crédito — ninguém precisa editar app/main.py.
 
 Como funciona:
 - Cada modalidade vive em seu próprio arquivo nesta pasta (app/modalidades/<nome>.py);
@@ -13,18 +13,19 @@ from app.modalidades import (
     credito_pessoal,
     emprestimo_clt,
     financiamento_veiculos,
+    renegociacao,
     saque_fgts,
 )
 
-# Ordem canônica das 7 modalidades (da mais simples para a mais complexa)
 MODULES = (
-    saque_fgts,              # #1 Referência concluída (CHG-49 / CHG-54)
-    antecipacao_credito,     # #2 Dev 1
-    emprestimo_clt,          # #3 Dev 1
-    consignado,              # #4 Dev 2
-    credito_pessoal,         # #5 Dev 2
-    financiamento_veiculos,  # #6 Dev 3
-    credito_imobiliario,     # #7 Dev 3
+    saque_fgts,              # pronta: exemplo completo com integração externa
+    antecipacao_credito,     # Squad 1
+    emprestimo_clt,          # Squad 1
+    renegociacao,            # Squad 2
+    financiamento_veiculos,  # Squad 2
+    consignado,              # Squad 3
+    credito_pessoal,         # Squad 3
+    credito_imobiliario,     # depois do desafio
 )
 
 

@@ -1,37 +1,21 @@
-"""Modalidade #2 (Dev 1): Antecipação de Crédito (13º Salário e Restituição do IR).
+"""Antecipação de Crédito · Squad 1. Ainda não implementada.
 
-O QUE JÁ ESTÁ PRONTO NO BACKEND PARA REAPROVEITAR:
-- Elegibilidade (13º + Receita Federal IR, teto de 70%):
-    GET /api/v1/clientes/{id}/modalidades-emprestimo/ANTECIPACAO_CREDITO/elegibilidade
-- Consulta externa Receita Federal (com consentimento RECEITA_IRPF):
-    GET /api/v1/clientes/{id}/restituicao-ir
-- Simulador obrigatório do Painel de Dívidas (Res. BCB nº 601, Art. 5º):
-    POST /api/v1/capacidades/painel-dividas/{id}/simular  (consumidor='MOTOR_CREDITO_ANTECIPACAO')
+COMO FAZER: copie app/modalidades/_template.py para este arquivo e troque CODIGO, NOME e SLUG = 'antecipacao-credito'.
 
-ROTAS A IMPLEMENTAR NESTE ARQUIVO (siga `saque_fgts.py` e `_template.py`):
-- POST /api/v1/clientes/{id_cliente}/antecipacao-credito/simular   (HTTP 200)
-- POST /api/v1/clientes/{id_cliente}/antecipacao-credito/contratar (HTTP 201, parcela única)
+REGRAS DESTA MODALIDADE:
+- Teto de 70% do 13º ou da restituição de IR; o valor já vem calculado na elegibilidade.
+- Parcela única na data do 13º ou do lote do IR: use prazo 1 e ajuste data_vencimento antes de gravar.
+- A parcela sai do valor a receber, então não pesa na renda mensal (a base já trata isso).
+
+PRONTO QUANDO: cliente recusado recebe 422, a simulação mostra custo e impacto na renda, contratar sem
+ciência é recusado, e o contrato aparece em Meus Contratos, no extrato e no Painel de Dívidas.
 """
 from fastapi import APIRouter
 
 CODIGO = 'ANTECIPACAO_CREDITO'
 NOME = 'Antecipação de Crédito'
-DEV_RESPONSAVEL = 'Dev 1'
+DEV_RESPONSAVEL = 'Squad 1'
 
 
 def build_router(operations, transport, client_fn, changed_fn):
-    """Retorna o APIRouter desta modalidade (já plugado automaticamente em app/main.py)."""
-    router = APIRouter(tags=['Empréstimos'])
-
-    # PASSO 1 (Dev 1): defina os modelos Pydantic de entrada acima (herdando de `app.models.Input`).
-    # PASSO 2 (Dev 1): crie `@router.post('/api/v1/clientes/{id_cliente}/antecipacao-credito/simular', ...)`
-    #   - Valide titular com `client_fn(request, id_cliente)`
-    #   - Consulte elegibilidade / Receita (se antecipação de IR, exija `RECEITA_IRPF`)
-    #   - Valide teto de 70% do 13º ou da restituição de IR (usando `cents()`, `reais()` e `Decimal`)
-    #   - Chame `POST /api/v1/capacidades/painel-dividas/{id_cliente}/simular` via `transport.call(...)`
-    # PASSO 3 (Dev 1): crie `@router.post('/api/v1/clientes/{id_cliente}/antecipacao-credito/contratar', ...)`
-    #   - Exija `ciente_condicoes: true`, grave em `emprestimos` (`codigo_modalidade=CODIGO`),
-    #     `parcelas_emprestimo` (parcela única na data de pagamento do 13º/lote IR), credite `contas`
-    #     e registre no extrato com `operations.db.ledger(...)`, retornando via `changed_fn(..., 201)`.
-
-    return router
+    return APIRouter(tags=['Empréstimos'])

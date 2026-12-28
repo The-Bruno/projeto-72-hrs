@@ -1,6 +1,7 @@
 """Leitura das dívidas do próprio banco e fotografia do fim de cada mês."""
 from datetime import date
 from app.nucleo.calculos import parcela_na_renda
+from app.nucleo.comum import require
 
 
 def _linhas(db, sql, args=()):
@@ -32,6 +33,15 @@ def dividas_core(db, id_cliente, dia):
             'criterio_apuracao': 'DATA_DA_CONSULTA',
         })
     return itens
+
+
+def contrato_de_origem(db, id_cliente, id_emprestimo):
+    """Contrato em aberto do cliente, com o saldo devedor: base da renegociação."""
+    contrato = next(iter(_linhas(db, 'SELECT * FROM emprestimos WHERE id_emprestimo=? AND id_cliente=?', (id_emprestimo, id_cliente))), None)
+    require(contrato, 404, 'CONTRATO_AUSENTE', 'Contrato de origem não encontrado para este cliente.')
+    saldo = db.execute('SELECT COALESCE(SUM(valor_total-valor_pago),0) FROM parcelas_emprestimo WHERE id_emprestimo=?', (id_emprestimo,)).fetchone()[0]
+    require(saldo > 0, 409, 'CONTRATO_QUITADO', 'O contrato de origem já está quitado.')
+    return {**contrato, 'saldo_devedor': saldo}
 
 
 def registrar_posicoes_core(db, dia, clientes=None):

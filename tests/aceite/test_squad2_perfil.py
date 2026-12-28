@@ -14,7 +14,7 @@ def evaluate(api, who):
 def test_vulnerability_matches_answer_key(api, case):
     data = evaluate(api, case['id_cliente'])
     assert data['vulneravel'] is case['vulneravel'], case['explicacao']
-    assert [c['codigo'] for c in data['criterios'] if c['atendido']] == ([case['criterio']] if case['criterio'] else [])
+    assert [c['codigo'] for c in data['criterios'] if c['indica_vulnerabilidade']] == ([case['criterio']] if case['criterio'] else [])
 
 
 def test_day_ninety_changes_the_answer_without_touching_the_data(api):

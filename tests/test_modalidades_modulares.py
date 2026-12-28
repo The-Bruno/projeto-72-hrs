@@ -12,6 +12,7 @@ def test_ca148_ca149_modular_modalidades_and_dev_guide():
         'CREDITO_PESSOAL',
         'FINANCIAMENTO_VEICULOS_BENS',
         'CREDITO_IMOBILIARIO',
+        'RENEGOCIACAO',
     }
     assert {mod.CODIGO for mod in MODULES} == expected_codes
     for mod in MODULES:

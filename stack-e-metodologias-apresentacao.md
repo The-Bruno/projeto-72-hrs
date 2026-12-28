@@ -36,7 +36,7 @@
 - **OpenAPI 3.0 (Swagger):** contratos de API gerados automaticamente (`/openapi.json`) para interoperabilidade com os demais squads.
 - **Padrão *Adapter / Mapper*:** camada de tradução de payloads na borda da API para conversar com os contratos dos demais squads sem acoplar interface ou banco de dados.
 - **Envelope JSON Padronizado + `Correlation-ID`:** rastreabilidade ponta a ponta entre interface, API interna, APIs externas e auditoria.
-- **Trilha de Auditoria Imutável (*Append-Only*) com Guarda de 5 Anos:** tabela `audit_evidencias` com `evidencia_id` (UUID), `timestamp_utc` (ISO-8601), `retencao_ate (+5 anos)` e integridade criptográfica via **Hash SHA-256** (`hashlib`).
+- **Trilha de Auditoria Imutável (*Append-Only*) com Guarda de 5 Anos:** uma tabela por assunto (`consentimentos_ofertas`, `evidencias_painel_dividas`, `decisoes_oferta` e outras) com `evidencia_id` (UUID), `timestamp_utc` (ISO-8601), `retencao_ate (+5 anos)` e integridade criptográfica via **Hash SHA-256** (`hashlib`).
 - **Observabilidade ao Vivo (*API X-Ray* + Fluxograma Dinâmico):** visualização em tempo real do tráfego HTTP/JSON e do caminho entre APIs internas e externas durante a apresentação.
 - **Privacidade por Design (*Privacy by Design*):** 100% de dados fictícios na aplicação e bloqueio estrito de arquivos sensíveis via `.gitignore`.
 

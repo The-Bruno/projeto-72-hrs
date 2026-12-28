@@ -1,16 +1,18 @@
-# Núcleo bancário básico
+# Aplicação
 
-A versão anterior foi substituída pelo CHG-30 aprovado, recuperável na referência Git `baseline/chg30-antes`.
-
-| Arquivo | Responsabilidade |
+| Caminho | Responsabilidade |
 | --- | --- |
-| main.py | Fábrica FastAPI e 35 operações aprovadas (incluindo Painel de Dívidas completo Res. 601 com Open Finance/SCR, Medallion e simulador, modalidade Saque FGTS completa com bloqueio Caixa, preferências Res. 602/603, Pix com cartão condicional, autorizações externas *append-only* e Receita Federal IRPF). |
-| models.py | DTOs pequenos, dinheiro como string decimal em reais. |
-| operations.py | Leituras e operações bancárias diretas. |
-| database.py / schema.sql | Dez tabelas, seed, conexões e transações financeiras. |
-| http.py | Cliente HTTP loopback, metadados e captura temporária de chamadas reais. |
-| web/rendering.py / templates / static | Apresentação existente inline, sem fontes ou imagens externas. |
+| `main.py` | Monta o FastAPI e as rotas do núcleo. |
+| `operations.py` | Junta as regras dos squads em um objeto só. |
+| `squads/` | Regras e rotas de cada squad, uma pasta por squad. |
+| `modalidades/` | Simular e contratar cada modalidade, um arquivo por modalidade. |
+| `nucleo/relogio.py` | Data de negócio (simulada) e hora real da gravação. |
+| `nucleo/calculos.py` | Taxas, parcelas e percentuais, iguais para todos. |
+| `nucleo/dividas.py` | Dívidas do banco, atraso e fechamento do mês. |
+| `nucleo/contratos.py` | Caminho único para contratar, com simulação e ciência. |
+| `nucleo/cenarios.py` | Os 12 clientes de teste e o gabarito. |
+| `database.py`, `schema.sql` | Tabelas, carga inicial e atualização de bancos antigos. |
+| `http.py` | Chamadas internas e captura para o Raio-X. |
+| `web/`, `templates/`, `static/` | Tela do app, embutida em uma página. |
 
-Entrada → GET cliente → GET contas do cliente. Transferência Pix → POST consulta da chave → transação local de débito/crédito. Nenhum await ocorre dentro da transação SQLite. Leituras comuns não geram chamadas por tabela.
-
-Sem tabelas técnicas, motor, consentimentos, auditoria regulatória ou fontes externas nesta fase. Contexto `X-Cliente-ID` não é autenticação de produção. Não há retry automático nem idempotência durável de movimentações; uma nova confirmação é uma nova operação. O histórico HTTP é temporário e limitado a 200 interações.
+`X-Cliente-ID` identifica o cliente da demonstração; não é autenticação. O histórico HTTP é temporário, limitado a 200 interações.

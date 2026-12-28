@@ -23,6 +23,8 @@ def taxa_mensal(codigo, vinculo=None):
         'CREDITO_IMOBILIARIO': Decimal('0.0085'),
         'FINANCIAMENTO_VEICULOS_BENS': Decimal('0.0145'),
         'CREDITO_PESSOAL': Decimal('0.0390'),
+        'RENEGOCIACAO': Decimal('0.0200'),
+        'CREDITO_NO_PIX': Decimal('0.0390'),
     }[codigo]
 
 

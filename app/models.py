@@ -89,10 +89,12 @@ ModalityCode = Literal[
 
 
 class PainelSimulationInput(Input):
-    codigo_modalidade: ModalityCode
+    codigo_modalidade: ModalityCode | Literal['RENEGOCIACAO', 'CREDITO_NO_PIX']
     valor_solicitado: Money
     quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=360)]
     consumidor: Annotated[str, Field(min_length=2, max_length=40)] = 'APP_PF_BANESTES'
+    # Na renegociação, o contrato que será trocado: a parcela dele sai da conta.
+    id_contrato_origem: StrictId | None = None
 
 
 SimulationId = Annotated[str, Field(pattern=r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')]

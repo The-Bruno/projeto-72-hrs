@@ -6,7 +6,7 @@ from app.models import cents, reais, MAX_MONEY
 from app.nucleo import relogio
 from app.nucleo.calculos import FGTS_ANOS_MAX, FONTE_PAGAMENTO, bps, cronograma, inteiro, parcela_na_renda, parcela_price, pct, taxa_mensal
 from app.nucleo.comum import authorization_hash, dto, five_years_later, require
-from app.nucleo.dividas import dividas_core
+from app.nucleo.dividas import contrato_de_origem, dividas_core
 
 FONTES_EXTERNAS = {'OPEN_FINANCE': 'OPEN_FINANCE', 'SCR': 'SCR_BACEN'}
 
@@ -253,9 +253,11 @@ class Painel:
         latest=self._painel_atual(client,correlation_id,body.consumidor,open_finance_payload,scr_payload)
         with self.db.connect() as db:
             prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
-            mod=one(db,'SELECT * FROM modalidades_emprestimo WHERE codigo=? AND ativa=1',(codigo,))
+            mod=one(db,'SELECT * FROM modalidades_emprestimo WHERE codigo=?',(codigo,))
             savings_row=one(db,"SELECT COALESCE(SUM(c.saldo_atual),0) AS total FROM contas c JOIN tipos_contas t USING(id_tipo_conta) WHERE c.id_cliente=? AND c.status_conta='ATIVA' AND t.codigo='POUPANCA'",(client,))
             limite_alerta=self.regra(db,'ALERTA_COMPROMETIMENTO');minimo=self.regra(db,'MINIMO_EXISTENCIAL')
+            origem=contrato_de_origem(db,client,body.id_contrato_origem) if body.id_contrato_origem else None
+        parcela_trocada=parcela_na_renda(origem['valor_parcela'],origem['periodicidade'],origem['fonte_pagamento']) if origem else 0
         vinculo=prof['tipo_vinculo'] if prof else None
         poupanca_total=savings_row['total'] if savings_row else 0
         rate=taxa_mensal(codigo,vinculo)
@@ -269,7 +271,7 @@ class Painel:
         parcela_atual=latest['parcela_mensal_consolidada']
         fonte_pagamento=FONTE_PAGAMENTO.get(codigo,'RENDA')
         impacto_mensal=parcela_na_renda(pmt_cents,fonte=fonte_pagamento)
-        parcela_proj=parcela_atual+impacto_mensal
+        parcela_proj=parcela_atual-parcela_trocada+impacto_mensal
         peso_nova_bps=bps(impacto_mensal,salario)
         comp_atual_bps=latest['comprometimento_renda_bps']
         comp_proj_bps=bps(parcela_proj,salario)
@@ -308,8 +310,8 @@ class Painel:
             mes=relogio.somar_meses(relogio.hoje().replace(day=1),idx)
             fim=relogio.fim_do_mes(mes).isoformat()
             div_sem=max(0,latest['divida_total_consolidada']-parcela_atual*idx)
-            div_com=div_sem+sum(p['valor_total'] for p in parcelas if p['data_vencimento']>fim)
-            parc_m=parcela_atual+(impacto_mensal if idx<=n else 0)
+            div_com=max(0,div_sem-(valor_cents if origem else 0))+sum(p['valor_total'] for p in parcelas if p['data_vencimento']>fim)
+            parc_m=parcela_atual-parcela_trocada+(impacto_mensal if idx<=n else 0)
             evolucao_futura.append({
                 'competencia':mes.isoformat()[:7],
                 'divida_sem_operacao':reais(div_sem),
@@ -324,6 +326,7 @@ class Painel:
             'condicao_diferenciada':vinculo=='CLT_PUBLICO' and body.codigo_modalidade in ('CONSIGNADO','EMPRESTIMO_CLT'),
             'valor_solicitado':reais(valor_cents),
             'quantidade_parcelas':n,
+            'id_contrato_origem':body.id_contrato_origem,
             'taxa_juros_mensal':format(rate,'.4f'),
             'cet_anual_estimado_pct':cet_anual,
             'valor_parcela':reais(pmt_cents),

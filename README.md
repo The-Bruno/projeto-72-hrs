@@ -1,6 +1,26 @@
 # Banestes • Núcleo bancário simples
 
-Base do **Simulador Banestes**, conforme os CHG-30 a CHG-49 aprovados: schema SQLite extensível (22 tabelas, incluindo fontes Open Finance/SCR, pipeline Medallion Bronze/Silver/Gold e trilhas *append-only* de 5 anos), dados fictícios e 35 operações REST (incluindo Painel de Dívidas completo Res. 601, modalidade #1 Saque FGTS com bloqueio na Caixa e contratação atômica, preferências de ofertas Res. 602/603, Pix com cartão condicional, Caixa FGTS e Receita Federal IRPF). O aplicativo mantém o smartphone, o Fluxo HTTP causal e o Raio-X da API.
+Base do **Simulador Banestes** para o desafio das Resoluções BCB 601, 602 e 603. Dados 100% fictícios, FastAPI e SQLite em uma porta, com o app no smartphone, o fluxo das chamadas HTTP e o Raio-X da API.
+
+O que mudou nesta versão e por quê: [MUDANCAS.md](MUDANCAS.md). Formato combinado entre os squads: [docs/contratos-dos-squads.md](docs/contratos-dos-squads.md).
+
+## Onde cada squad mexe
+
+| Pasta | Dono | O que tem |
+| --- | --- | --- |
+| `app/squads/s1_consentimento/` | Squad 1 | Preferências de ofertas e autorizações externas |
+| `app/squads/s2_perfil/` | Squad 2 | Vulnerabilidade, perfil e elegibilidade |
+| `app/squads/s3_painel/` | Squad 3 | Painel de Dívidas, evolução e simulador |
+| `app/squads/s4_ofertas/` | Squad 4 | Decisão de oferta |
+| `app/squads/s5_contratos/` | Squad 5 | Pix, contratos, parcelas e FGTS |
+| `app/modalidades/` | Squads 1, 2 e 3 | Uma modalidade por arquivo ([guia](docs/guia-devs-modalidades.md)) |
+| `app/nucleo/`, `app/schema.sql`, `app/database.py` | Tech Lead | Relógio, cálculos, contratação, banco e clientes de teste |
+
+Rota nova entra no `rotas.py` da pasta do squad. Não é preciso editar `app/main.py`.
+
+## Acompanhar o que falta
+
+`pytest tests/aceite -rs` mostra, por squad, o que já está pronto e o que ainda é resposta de exemplo.
 
 ## Executar localmente
 
@@ -12,9 +32,11 @@ python -m venv .venv
 .venv/Scripts/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
+Para carregar também os 12 clientes de teste, defina `BANESTES_CENARIOS=1` antes de iniciar.
+
 Abra [o simulador](http://127.0.0.1:8000/) ou [OpenAPI](http://127.0.0.1:8000/docs). O cliente de dependências usa HTTP/TCP real na mesma porta. Para outra porta, configure `BANESTES_INTERNAL_BASE_URL` com o endereço loopback correspondente antes de iniciar.
 
-O banco novo fica em `runtime/simulador.db`. Um banco legado encontrado em outro caminho é recusado sem apagá-lo ou migrá-lo. A reconstrução local explicitamente aprovada do CHG-30 usa `tools/rebuild_local_database.py`, somente com o servidor parado, restrita a esse arquivo e seus sidecars. Não rode esse comando para atualizar uma base simples que deseja conservar.
+O banco novo fica em `runtime/simulador.db`. Um banco de versão anterior deste simulador é atualizado ao abrir, com cópia do original ao lado (`*.antes-da-atualizacao-*.db`); depois disso, use **Opções → Resetar Demo**, porque as datas antigas não combinam com o relógio simulado. Um banco de outro sistema é recusado sem ser alterado. A reconstrução local explicitamente aprovada do CHG-30 usa `tools/rebuild_local_database.py`, somente com o servidor parado, restrita a esse arquivo e seus sidecars. Não rode esse comando para atualizar uma base simples que deseja conservar.
 
 ## Primeira entrega
 
@@ -29,11 +51,11 @@ Em **Trocar**, selecione o perfil e toque em **Entrar → Empréstimos**.
 Em bancos anteriores, **Opções → Resetar Demo** ativa os novos perfis e substitui as movimentações fictícias. Só confirme se puder descartar o extrato atual. A abertura preserva bancos compatíveis. [Critérios dos perfis](sdd/changes/CHG-31-perfis-demonstrativos.md).
 
 - Pix com saldo atualiza o livro-razão atomicamente, em centavos, confirmando o destinatário antes da transferência. Depósito e saque foram removidos do app e da API ([CHG-32](sdd/changes/CHG-32-remover-saque-e-deposito.md)).
-- Cartões mostram limites; empréstimos mostram contratos cadastrados e parcelas. Não há nova contratação nesta fase.
+- Cartões mostram limites; empréstimos mostram contratos e parcelas. O Saque FGTS já simula e contrata; as demais modalidades estão com os squads.
 - Entrada chama cadastro e contas por HTTP. Pix reconsulta a chave por HTTP antes da transação. Ações locais e SQL não viram endpoints no Fluxo.
 - Opções oferece histórico, OpenAPI e Resetar Demo. Reset substitui os dados sintéticos atuais pelo seed inicial.
 
-Sem regras BCB, ofertas, consentimentos, SCR/Open Finance, Sicoob, Data Lake, motor ou sagas antecipadas. Essas funções serão adicionadas individualmente após novos pedidos/aceites. A seleção de cliente é contexto demonstrativo, não autenticação bancária.
+A seleção de cliente é contexto demonstrativo, não autenticação bancária.
 
 ## Google Colab
 

@@ -36,6 +36,6 @@ class Avaliacao:
             'avaliada_em': stamp(),
             'versao_regra': 'EXEMPLO',
             'vulneravel': caso.get('vulneravel', False),
-            'criterios': [{'codigo': c, 'artigo': artigo, 'atendido': c == atendido} for c, artigo in CRITERIOS.items()],
+            'criterios': [{'codigo': c, 'artigo': artigo, 'indica_vulnerabilidade': c == atendido} for c, artigo in CRITERIOS.items()],
             'adequacao': [{'tipo_oferta': codigo, 'adequado': codigo != fora} for codigo, *_ in OFFER_CATALOG],
         }

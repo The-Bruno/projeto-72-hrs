@@ -17,14 +17,14 @@ def rebuild():
     with socket.socket() as probe:
         if probe.connect_ex(('127.0.0.1',8000))==0:raise RuntimeError('Pare o servidor na porta 8000 antes de reconstruir.')
     for file in files:file.unlink(missing_ok=True)
-    from app.database import Database,TABLES
+    from app.database import Database,ALL_TABLES
     database=Database(target)
     with database.connect() as db:
         actual={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert actual==TABLES
+        assert actual==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
         assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-    print('Banco local recriado: dez tabelas, seeds fictícios, integridade e FKs válidas.')
+    print('Banco local recriado: todas as tabelas, seeds fictícios, integridade e FKs válidas.')
 
 
 if __name__=='__main__':rebuild()

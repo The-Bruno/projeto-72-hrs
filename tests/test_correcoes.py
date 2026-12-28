@@ -186,3 +186,59 @@ def test_scenarios_load_only_when_asked_and_survive_reset(tmp_path):
         for account in db.execute('SELECT id_conta,saldo_atual FROM contas').fetchall():
             total = db.execute("SELECT SUM(CASE natureza WHEN 'CREDITO' THEN valor ELSE -valor END) FROM transacoes WHERE id_conta=?", (account['id_conta'],)).fetchone()[0]
             assert total == account['saldo_atual']
+
+
+def test_template_is_a_working_modality(tmp_path, monkeypatch):
+    """O molde que os squads copiam precisa funcionar do jeito que está (aqui, como Consignado)."""
+    from pathlib import Path
+    from types import ModuleType
+    import httpx2 as httpx
+    from app import modalidades
+    from tests.conftest import running
+    source = Path('app/modalidades/_template.py').read_text(encoding='utf-8')
+    source = source.replace('EXEMPLO_MODALIDADE', 'CONSIGNADO').replace('exemplo-modalidade', 'consignado')
+    module = ModuleType('molde')
+    exec(compile(source, 'molde.py', 'exec'), module.__dict__)
+    monkeypatch.setattr(modalidades, 'MODULES', [module if m.CODIGO == 'CONSIGNADO' else m for m in modalidades.MODULES])
+    with running(tmp_path) as server, httpx.Client(base_url=server.url, trust_env=False, timeout=10) as client:
+        def post(who, action, body):
+            return client.post(f'/api/v1/clientes/{who}/consignado/{action}', headers={'X-Cliente-ID': str(who)}, json=body)
+        ask = {'valor_solicitado': '5000.00', 'quantidade_parcelas': 12}
+        assert post(1, 'simular', ask).json()['erro']['codigo'] == 'CLIENTE_INELEGIVEL'
+        sim = post(2, 'simular', ask).json()['dados']
+        assert sim['simulacao']['valor_parcela'] == '454.13' and sim['simulacao']['comprometimento_projetado_pct'] == '7.57'
+        body = {**ask, 'id_simulacao': sim['id_simulacao'], 'id_conta_destino': 3, 'ciente_condicoes': True}
+        assert post(2, 'contratar', {**body, 'ciente_condicoes': False}).status_code == 422
+        done = post(2, 'contratar', body)
+        assert done.status_code == 201 and done.json()['dados']['saldo_conta_atual'] == '7000.00' and len(done.json()['dados']['parcelas']) == 12
+        assert post(2, 'contratar', body).json()['erro']['codigo'] == 'SIMULACAO_JA_CONTRATADA'
+        panel_now = client.get('/api/v1/capacidades/painel-dividas/2', headers={'X-Cliente-ID': '2'}).json()['dados']['resumo_gold']
+        assert panel_now['comprometimento_renda_pct'] == '7.57'
+
+
+def test_renegotiation_swaps_the_contract_without_new_money(tmp_path):
+    from types import SimpleNamespace
+    from app.models import cents
+    from app.nucleo.calculos import cronograma, taxa_mensal
+    from app.nucleo.comum import BusinessError
+    from app.nucleo.contratos import registrar_contrato
+    from app.operations import Operations
+    ops = Operations(Database(tmp_path / 'troca.db', cenarios=True))
+
+    def swap(value):
+        body = SimpleNamespace(codigo_modalidade='RENEGOCIACAO', valor_solicitado=value, quantidade_parcelas=12, consumidor='TESTE', id_contrato_origem=1107)
+        sim = ops.simulate_painel_dividas(107, body, 'x')
+        rate = taxa_mensal('RENEGOCIACAO')
+        return sim, registrar_contrato(ops, 107, codigo='RENEGOCIACAO', id_simulacao=sim['id_simulacao'], id_conta_destino=107, valor_cents=cents(value),
+                                       prazo=12, taxa=rate, parcelas=cronograma('RENEGOCIACAO', cents(value), rate, 12), id_contrato_origem=1107)
+
+    with pytest.raises(BusinessError) as error:
+        swap('1500.00')
+    assert error.value.code == 'VALOR_DIVERGENTE'
+    sim, done = swap('1100.00')
+    assert sim['simulacao']['valor_parcela'] == '104.02' and sim['simulacao']['comprometimento_atual_pct'] == '2.00'
+    assert sim['simulacao']['comprometimento_projetado_pct'] == '2.08'
+    assert done['saldo_conta_atual'] == '500.00' and done['emprestimo']['id_contrato_origem'] == 1107
+    with ops.db.connect() as db:
+        assert db.execute('SELECT status_emprestimo FROM emprestimos WHERE id_emprestimo=1107').fetchone()[0] == 'QUITADO'
+    assert ops.build_painel_dividas(107, 'x')['resumo_gold']['parcela_mensal_consolidada'] == '104.02'
