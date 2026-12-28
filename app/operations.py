@@ -510,6 +510,119 @@ class Operations:
             'auditoria':auditoria,
         }
 
+    def simulate_painel_dividas(self,client,body,correlation_id,open_finance_payload=None,scr_payload=None):
+        valor_cents=cents(body.valor_solicitado)
+        require(0<valor_cents<=MAX_MONEY,422,'VALOR_INVALIDO','Informe um valor positivo dentro do limite permitido.')
+        n=body.quantidade_parcelas
+        with self.db.connect() as db:
+            self.client(db,client)
+            latest=one(db,'SELECT * FROM semantic_painel_dividas WHERE id_cliente=? ORDER BY id_semantic DESC LIMIT 1',(client,))
+            prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
+            mod=one(db,'SELECT * FROM modalidades_emprestimo WHERE codigo=? AND ativa=1',(body.codigo_modalidade,))
+            savings_row=one(db,"SELECT COALESCE(SUM(c.saldo_atual),0) AS total FROM contas c JOIN tipos_contas t USING(id_tipo_conta) WHERE c.id_cliente=? AND c.status_conta='ATIVA' AND t.codigo='POUPANCA'",(client,))
+        if latest is None:
+            self.build_painel_dividas(client,correlation_id,body.consumidor,open_finance_payload,scr_payload)
+            with self.db.connect() as db:
+                latest=one(db,'SELECT * FROM semantic_painel_dividas WHERE id_cliente=? ORDER BY id_semantic DESC LIMIT 1',(client,))
+        vinculo=prof['tipo_vinculo'] if prof else None
+        poupanca_total=savings_row['total'] if savings_row else 0
+        rates={
+            'CONSIGNADO':Decimal('0.0135') if vinculo=='CLT_PUBLICO' else Decimal('0.0155'),
+            'EMPRESTIMO_CLT':Decimal('0.0165') if vinculo=='CLT_PUBLICO' else Decimal('0.0195'),
+            'SAQUE_FGTS':Decimal('0.0179'),
+            'ANTECIPACAO_CREDITO':Decimal('0.0190'),
+            'CREDITO_IMOBILIARIO':Decimal('0.0085'),
+            'FINANCIAMENTO_VEICULOS_BENS':Decimal('0.0145'),
+            'CREDITO_PESSOAL':Decimal('0.0390'),
+        }
+        rate=rates[body.codigo_modalidade]
+        factor=(Decimal(1)+rate)**n
+        pmt_cents=int((Decimal(valor_cents)*rate*factor/(factor-Decimal(1))).quantize(Decimal('1'))) if rate>0 else int((Decimal(valor_cents)/Decimal(n)).quantize(Decimal('1')))
+        total_pagar=pmt_cents*n
+        total_juros=max(0,total_pagar-valor_cents)
+        cet_anual=format((((Decimal(1)+rate)**12)-Decimal(1))*Decimal(100),'.2f')
+        salario=latest['salario_mensal']
+        parcela_atual=latest['parcela_mensal_consolidada']
+        impacto_mensal=0 if body.codigo_modalidade=='SAQUE_FGTS' else pmt_cents
+        parcela_proj=parcela_atual+impacto_mensal
+        peso_nova_bps=int((Decimal(impacto_mensal)*Decimal(10000)/Decimal(salario)).quantize(Decimal('1'))) if salario>0 else 0
+        comp_atual_bps=latest['comprometimento_renda_bps']
+        comp_proj_bps=int((Decimal(parcela_proj)*Decimal(10000)/Decimal(salario)).quantize(Decimal('1'))) if salario>0 else 0
+        capacidade_residual=salario-parcela_proj
+        alerta_40=comp_proj_bps>=4000
+        max_40=max(0,int((Decimal(salario)*Decimal('0.3999')).quantize(Decimal('1')))-parcela_atual) if salario>0 else 0
+        max_min_ex=max(0,salario-60_000-parcela_atual) if salario>0 else 0
+        parcela_max_segura=min(max_40,max_min_ex)
+
+        alertas=[]
+        if body.codigo_modalidade=='EMPRESTIMO_CLT' and vinculo not in ('CLT_PRIVADO','CLT_PUBLICO'):
+            alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Modalidade Empréstimo CLT inadequada ao seu vínculo profissional atual.'})
+        elif body.codigo_modalidade=='CONSIGNADO' and vinculo not in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS'):
+            alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Modalidade Consignado inadequada ao seu vínculo profissional atual.'})
+        elif body.codigo_modalidade=='CREDITO_PESSOAL' and poupanca_total>=1_000_000:
+            alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Você possui reserva em poupança relevante; o Crédito Pessoal tem juros mais altos que alternativas com garantia ou uso parcial da reserva.'})
+        if salario>0 and capacidade_residual<60_000:
+            alertas.append({'codigo':'AFFORDABILITY','artigo':'Res. BCB 601, Art. 7º, II','severidade':'ALTA','mensagem':f'A renda mensal livre após parcelas (R$ {reais(capacidade_residual)}) fica abaixo do mínimo existencial de R$ 600,00.'})
+        if latest['possui_atraso'] or latest['flag_vulnerabilidade']=='ALTA':
+            alertas.append({'codigo':'ENDIVIDAMENTO_DESPROPORCIONAL','artigo':'Res. BCB 601, Art. 7º, III','severidade':'ALTA','mensagem':'Há indícios de endividamento elevado ou parcelas em atraso na consolidação atual.'})
+        if alerta_40:
+            alertas.append({'codigo':'COMPROMETIMENTO_40_PCT','artigo':'Res. BCB 601, Art. 7º, IV','severidade':'ALTA','mensagem':f"O comprometimento mensal projetado ({format(Decimal(comp_proj_bps)/100,'.2f')}%) atinge ou supera o alerta de 40%."})
+
+        if alerta_40 or (salario>0 and capacidade_residual<60_000) or latest['flag_vulnerabilidade']=='ALTA' or latest['maior_atraso_dias']>30:
+            recomendacao='BLOQUEADO_RISCO'
+        elif alertas:
+            recomendacao='ALERTA_SUITABILITY'
+        else:
+            recomendacao='APROVAVEL'
+
+        future_months=['2027-08','2027-09','2027-10','2027-11','2027-12','2028-01']
+        evolucao_futura=[]
+        for idx,comp in enumerate(future_months,start=1):
+            div_sem=max(0,latest['divida_total_consolidada']-parcela_atual*idx)
+            rem_new=max(0,total_pagar-pmt_cents*min(idx,n))
+            div_com=div_sem+rem_new
+            parc_m=parcela_atual+(impacto_mensal if idx<=n else 0)
+            comp_m_bps=int((Decimal(parc_m)*Decimal(10000)/Decimal(salario)).quantize(Decimal('1'))) if salario>0 else 0
+            evolucao_futura.append({
+                'competencia':comp,
+                'divida_sem_operacao':reais(div_sem),
+                'divida_com_operacao':reais(div_com),
+                'comprometimento_sem_operacao_pct':format(Decimal(comp_atual_bps)/100,'.2f'),
+                'comprometimento_com_operacao_pct':format(Decimal(comp_m_bps)/100,'.2f'),
+            })
+
+        resumo={
+            'codigo_modalidade':body.codigo_modalidade,
+            'nome_modalidade':mod['nome'] if mod else body.codigo_modalidade,
+            'condicao_diferenciada':vinculo=='CLT_PUBLICO' and body.codigo_modalidade in ('CONSIGNADO','EMPRESTIMO_CLT'),
+            'valor_solicitado':reais(valor_cents),
+            'quantidade_parcelas':n,
+            'taxa_juros_mensal':format(rate,'.4f'),
+            'cet_anual_estimado_pct':cet_anual,
+            'valor_parcela':reais(pmt_cents),
+            'total_juros':reais(total_juros),
+            'valor_total_pagar':reais(total_pagar),
+            'desconto_direto_fgts':body.codigo_modalidade=='SAQUE_FGTS',
+            'percentual_nova_parcela_pct':format(Decimal(peso_nova_bps)/100,'.2f'),
+            'comprometimento_atual_pct':format(Decimal(comp_atual_bps)/100,'.2f'),
+            'comprometimento_projetado_pct':format(Decimal(comp_proj_bps)/100,'.2f'),
+            'capacidade_mensal_residual':reais(capacidade_residual),
+            'parcela_maxima_segura':reais(parcela_max_segura),
+            'alerta_40_pct_projetado':alerta_40,
+            'recomendacao':recomendacao,
+        }
+        with self.db.transaction() as db:
+            auditoria=self._record_painel_evidence(db,client,correlation_id,body.consumidor,'SIMULACAO_CREDITO',resumo,alertas)
+        return {
+            'consumidor':body.consumidor,
+            'simulacao':resumo,
+            'alertas_risco':alertas,
+            'limite_alerta_pct':'40.00',
+            'evolucao_futura':evolucao_futura,
+            'ciencia_formal_obrigatoria':True,
+            'auditoria':auditoria,
+        }
+
     def accounts(self,client):
         with self.db.connect() as db:
             self.client(db,client)

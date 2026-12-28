@@ -73,6 +73,24 @@ class ExternalAuthorizationInput(Input):
     servico_externo: Literal['CAIXA_FGTS', 'RECEITA_IRPF', 'OPEN_FINANCE', 'SCR']
 
 
+ModalityCode = Literal[
+    'CONSIGNADO',
+    'EMPRESTIMO_CLT',
+    'CREDITO_PESSOAL',
+    'ANTECIPACAO_CREDITO',
+    'CREDITO_IMOBILIARIO',
+    'FINANCIAMENTO_VEICULOS_BENS',
+    'SAQUE_FGTS',
+]
+
+
+class PainelSimulationInput(Input):
+    codigo_modalidade: ModalityCode
+    valor_solicitado: Money
+    quantidade_parcelas: Annotated[int, Field(strict=True, ge=1, le=360)]
+    consumidor: Annotated[str, Field(min_length=2, max_length=40)] = 'APP_PF_BANESTES'
+
+
 class Meta(BaseModel):
     correlation_id: str
     call_id: str

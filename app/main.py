@@ -1,4 +1,4 @@
-"""Simulador Banestes: vinte e quatro operações internas, quatro externas simuladas e três técnicas, em uma porta."""
+"""Simulador Banestes: vinte e cinco operações internas, quatro externas simuladas e três técnicas, em uma porta."""
 import os
 import sqlite3
 from contextlib import asynccontextmanager
@@ -142,6 +142,16 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
             of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
             scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
         return changed(request,operations.painel_dividas_evolucao(id_cliente,request.state.correlation,consumidor,of_payload,scr_payload),200)
+    @app.post('/api/v1/capacidades/painel-dividas/{id_cliente}/simular',response_model=m.Envelope,tags=['Painel de Dívidas'])
+    async def painel_dividas_simular(request:Request,id_cliente:m.Id,body:m.PainelSimulationInput):
+        client(request,id_cliente)
+        if operations.has_painel_gold_snapshot(id_cliente):
+            of_payload=scr_payload=None
+        else:
+            status=operations.painel_dividas_sources_status(id_cliente)
+            of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
+            scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
+        return changed(request,operations.simulate_painel_dividas(id_cliente,body,request.state.correlation,of_payload,scr_payload),200)
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
     async def accounts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
