@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (proposta aguardando aprovação)
+
+[Proposta e dois critérios de aceite](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md) · RF-141, RF-142 e RNF-59.
+
+- [x] T-373 · Diagnosticar timeout de `GET /` via Cloudflare e especificar `CHG-51` sincronizando documentos-base SDD.
+- [x] T-374 · Obter aprovação explícita do usuário para `CHG-51` e para publicar a correção em `origin/main`.
+- [ ] T-375 · Adicionar `--protocol http2` em `tools/colab_runtime.py`, habilitar `GZipMiddleware` em `app/main.py`, otimizar as 3 imagens pesadas e cachear `render_page()` em `app/web/rendering.py`.
+- [ ] T-376 · Adicionar testes para `CA141-01` e `CA142-01`, rodar `pytest` completo, registrar `validation/chg51.md`, commitar e publicar `git push origin main`.
+
 ## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · RF-139, RF-140 e RNF-58.

@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-51 — GZip e preservação dos contratos no túnel Cloudflare HTTP/2 (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código. Preserva integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas, habilitando compressão HTTP padrão (`GZipMiddleware`) e `GET /` leve para carregamento rápido via Cloudflare.
+
 ## CHG-50 — Preservação dos contratos na publicação Colab + Cloudflare (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Preservados integralmente os **33 caminhos / 35 operações** OpenAPI 3.0.3 e as 22 tabelas, expondo o aplicativo e `/docs` também via URL pública temporária Cloudflare.

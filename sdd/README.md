@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (proposta aguardando aprovação)
+
+[Diagnóstico, requisitos e dois BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código e do `git push`. Corrige o timeout de `GET /` no túnel público Cloudflare reduzindo o HTML inline de `5,63 MB` para `< 1 MB` bruto / `< 450 KB` com `GZipMiddleware`, adicionando cache em `render_page()` e forçando `--protocol http2` no `cloudflared`.
+
 ## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
 [Requisitos e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Aprovado explicitamente antes do código e do `git push`. Adicionado helper `iniciar_tunel_cloudflare` em `tools/colab_runtime.py` com captura determinística da URL `trycloudflare.com` e drenagem em segundo plano, atualizado o notebook enxuto de 4 células + túnel em `colab/simulador_banestes.ipynb` e validada a suíte completa (45 testes) com auditoria de privacidade para publicação em `origin/main`.

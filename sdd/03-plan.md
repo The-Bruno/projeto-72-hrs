@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-51 — Otimização do payload HTML inline, GZip e HTTP/2 no Cloudflare (proposta aguardando aprovação)
+
+[Plano e dois BDD](changes/CHG-51-otimizacao-payload-html-e-http2-cloudflare.md). Proposta Spec-First aguardando aprovação explícita antes do código: `--protocol http2` em `tools/colab_runtime.py`, `GZipMiddleware` em `app/main.py`, otimização de `fundo-app-menina`/`logo-app.png`/`logo-sicoob.png` e `@lru_cache` em `app/web/rendering.py`.
+
 ## CHG-50 — Publicação no Google Colab e túnel público Cloudflare (aprovado, implementado e publicado)
 
 [Plano e dois BDD](changes/CHG-50-publicacao-colab-e-tunel-cloudflare.md) · [Validação](../validation/chg50.md). Implementado na branch `main`: `iniciar_tunel_cloudflare` em `tools/colab_runtime.py`, notebook regenerado em `tools/build_notebook.py` → `colab/simulador_banestes.ipynb`, 45 testes aprovados em `pytest` e publicação em `origin/main`.
